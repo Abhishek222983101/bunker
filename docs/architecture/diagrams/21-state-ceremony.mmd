@@ -1,0 +1,12 @@
+stateDiagram-v2
+  [*] --> requested
+  requested --> shown: QR rendered
+  shown --> signed: phone approves, animated QR read
+  shown --> denied: phone denies
+  shown --> expired: tx valid window passed (180 s)
+  signed --> submitted: chain tx sent
+  submitted --> onchain: receipt SUCCESS
+  submitted --> failed: receipt error
+  onchain --> executed: schedule fired or request completed
+  failed --> requested: retry with new body
+  expired --> requested: rebuild

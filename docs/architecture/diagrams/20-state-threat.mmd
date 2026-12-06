@@ -1,0 +1,12 @@
+stateDiagram-v2
+  [*] --> L0
+  L0 --> L1: score at least 1
+  L1 --> L2: score at least 2
+  L2 --> L3: score at least 3 or canary
+  L1 --> L0: below 1 for 24 h
+  L2 --> L1: below 2 for 24 h
+  L3 --> L2: below 3 for 24 h and no canary
+  note right of L3
+    fire exits, lockdown,
+    pq.status evacuating, call
+  end note

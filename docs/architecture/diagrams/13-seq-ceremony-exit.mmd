@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant G as guard server
+  participant L as /ceremony laptop
+  participant P as Bunker Key phone offline
+  participant H as Hedera
+  Note over G,P: Calm: commit the exit
+  G->>L: frozen ScheduleCreate body: Transfer vault to sealed-1, memo EXIT-1
+  L->>P: QR: body bytes, summary, request hash
+  P->>P: decode body, destination in own exit list, show plain words
+  P->>P: hold Approve: secp256k1 over keccak256(body), PQ attestation
+  P-->>L: animated QR, about 11.3 KB
+  L->>G: phone signature and attestation
+  G->>H: submit ScheduleCreate with payer signature
+  H-->>G: schedule id, waiting: phone signed, guard not yet
+  Note over G,H: Threat L3: fire the exit
+  G->>H: ScheduleSign by guard key
+  H-->>G: executed: vault to sealed-1

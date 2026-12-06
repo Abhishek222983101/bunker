@@ -1,0 +1,21 @@
+flowchart LR
+  subgraph V["Vercel project: bunker (Next.js 16, Node 22 functions, iad1)"]
+    P["Pages (RSC + client islands)"]
+    RH["Route handlers<br/>x402, free, MCP, tick, ceremony, drill, data"]
+    PWA["/key PWA<br/>service worker, CSP connect-src none"]
+  end
+  GH["GitHub Actions<br/>heartbeat cron every 10 min"] -->|"POST /api/agent/tick"| RH
+  RH --> N[("Neon Postgres<br/>us-east-1, serverless driver")]
+  P --> RH
+  RH --> HED["Hedera: consensus nodes via SDK,<br/>mirror node REST, hashio JSON-RPC"]
+  RH --> SEP["Sepolia RPC, ENS contracts"]
+  RH --> BASE["Base Sepolia RPC, Bloxchain"]
+  RH --> FAC["Blocky402 API"]
+  RH --> RZ["Rhizo API (x402)"]
+  RH --> TW["Twilio API"]
+  L["Laptop browser<br/>/ceremony + webcam"] --> P
+  PH["Phone browser<br/>/key installed, airplane mode"] -. "no network: QR only" .- L
+  CLI["scripts/* run locally by the owner<br/>setup, owner-signed actions"] --> HED
+  CLI --> SEP
+  CLI --> BASE
+  RUST["crates/pqverify<br/>independent verifier CLI"] -. "reads reports" .- P

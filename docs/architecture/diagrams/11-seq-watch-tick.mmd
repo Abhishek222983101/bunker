@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant GH as GitHub Actions cron
+  participant T as /api/agent/tick
+  participant W as watch
+  participant S as Feeds
+  participant R as Rhizo x402
+  participant H as HCS threat
+  participant E as ENS threat.level
+  participant G as guard
+  GH->>T: POST with CRON_SECRET, every 10 min
+  T->>W: run (lease held)
+  W->>S: fetch new items (ETag, dedupe by url hash)
+  W->>R: classify batch of up to 5
+  W->>W: score, level, hysteresis
+  W->>H: signed level envelope
+  opt level changed
+    W->>E: setText threat.level (watch's EAC right only)
+    W->>G: onLevel(new level)
+  end

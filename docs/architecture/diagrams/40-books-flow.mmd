@@ -1,0 +1,15 @@
+flowchart TB
+  T["mirror tx for one of our accounts"] --> Q1{"both sides ours?"}
+  Q1 -->|"yes"| INT["internal"]
+  Q1 -->|"no"| Q2{"labelled owner source, before books open?"}
+  Q2 -->|"yes"| SEED["seed"]
+  Q2 -->|"no"| Q3{"USDC into desk via facilitator, matches a payment?"}
+  Q3 -->|"yes"| TRAIL{"payer funding trail touches OURS?"}
+  TRAIL -->|"yes"| RO["revenue, ours (excluded from profit)"]
+  TRAIL -->|"no"| RX["revenue, outside"]
+  Q3 -->|"no"| Q4{"USDC out to a known seller?"}
+  Q4 -->|"inference"| CI["cost.inference"]
+  Q4 -->|"data"| CD["cost.data"]
+  Q4 -->|"no"| Q5{"DeFi contract?"}
+  Q5 -->|"yes"| DF["defi"]
+  Q5 -->|"no"| OT["other, shown"]

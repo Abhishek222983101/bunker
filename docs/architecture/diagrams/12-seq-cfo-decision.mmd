@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant T as tick
+  participant C as cfo
+  participant I as Inputs
+  participant R as Rhizo LLM x402
+  participant P as Policy engine
+  participant X as Hedera DeFi
+  participant H as HCS decisions
+  T->>C: run
+  C->>I: snapshot: Chainlink, SaucerSwap quote, Bonzo, balances, burn, threat, odds
+  C->>R: snapshot, options, rules summary
+  R-->>C: action, amount_pct, reasons
+  C->>P: caps, slippage, allow-list, health factor, threat gates
+  P-->>C: allow, clip or veto
+  alt allowed and small
+    C->>X: swap, deposit, withdraw or repay
+    X-->>C: tx ids
+  else vault-sized move
+    C->>C: build ScheduleCreate proposal, open ceremony
+  end
+  C->>H: decision envelope (inputs, options, choice, reasons, policy, txs)

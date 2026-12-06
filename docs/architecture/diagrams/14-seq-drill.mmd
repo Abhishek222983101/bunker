@@ -1,0 +1,23 @@
+sequenceDiagram
+  participant O as Operator /drill
+  participant W as watch
+  participant G as guard
+  participant A as Attacker bot (old keys, labelled drill)
+  participant H as Hedera
+  participant E as ENS Sepolia
+  participant B as Base Sepolia
+  O->>W: drill input, labelled, level 3
+  W->>G: level 3
+  G->>H: fire EXIT-1, funds to sealed-1
+  G->>B: broadcast pre-signed lockdown to the fleet
+  G->>E: pq.status evacuating
+  A->>H: transfer with the old desk key
+  H-->>A: INVALID_SIGNATURE at precheck
+  A->>B: request with the agent key after lockdown
+  B-->>A: revert NoPermission
+  A->>B: call a contract that is not whitelisted
+  B-->>A: revert TargetNotWhitelisted
+  A->>E: set addr with the stolen watch key
+  E-->>A: revert EACUnauthorizedAccountRoles
+  O->>G: regrow guard from pq.next
+  G->>E: new pq.key, hash matches the old pq.next

@@ -1,0 +1,83 @@
+erDiagram
+  AGENT_KEYS ||--o{ LEDGER_LINES : "account"
+  PQ_KEYS ||--o{ REPORTS : "signs"
+  PAYMENTS ||--|| REPORTS : "pays for"
+  THREAT_ITEMS }o--|| THREAT_LEVELS : "scored into"
+  THREAT_LEVELS ||--o{ DECISIONS : "context for"
+  DECISIONS ||--o{ SCHEDULES : "may propose"
+  CEREMONIES ||--o| SCHEDULES : "creates"
+  LEDGER_LINES }o--|| COUNTERPARTIES : "classified by"
+  FLEET_NAMES ||--o{ PAYMENTS : "service earns"
+  PROOFS }o--o{ LEDGER_LINES : "links"
+  AGENT_KEYS {
+    text agent
+    text account_id
+    text chain
+    int version
+    text status
+  }
+  PAYMENTS {
+    text payment_tx_id
+    text payer
+    text route
+    numeric amount
+    text status
+  }
+  REPORTS {
+    text id
+    text target
+    text grade
+    text payload_sha384
+    int hcs_seq
+  }
+  DECISIONS {
+    text id
+    jsonb inputs
+    jsonb choice
+    jsonb policy
+    jsonb txs
+  }
+  CEREMONIES {
+    text id
+    text kind
+    text request_hash
+    text status
+  }
+  SCHEDULES {
+    text schedule_id
+    text purpose
+    text status
+  }
+  LEDGER_LINES {
+    text tx_id
+    text category
+    numeric usd
+    text counterparty_class
+  }
+  COUNTERPARTIES {
+    text account
+    text class
+    jsonb funding_trail
+  }
+  FLEET_NAMES {
+    text name
+    text status
+  }
+  PROOFS {
+    text row_id
+    text url
+  }
+  THREAT_ITEMS {
+    text url_hash
+    real severity
+  }
+  THREAT_LEVELS {
+    int level
+    real score
+    bool drill
+  }
+  PQ_KEYS {
+    text agent
+    int generation
+    text key_id
+  }

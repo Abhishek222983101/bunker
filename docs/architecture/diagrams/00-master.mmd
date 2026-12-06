@@ -1,0 +1,97 @@
+flowchart LR
+  subgraph PEOPLE["People and outside agents"]
+    OWNER["Owner on laptop"]
+    PHONE["Bunker Key<br/>offline phone PWA"]
+    BUYERS["Other teams' agents<br/>x402 buyers"]
+    JUDGE["Judge or cold agent<br/>starts from a name"]
+  end
+
+  subgraph WEB["apps/web on Vercel"]
+    UI["Control room UI<br/>/ check threat books decisions<br/>fleet drill proofs how"]
+    CER["/ceremony<br/>QR out, webcam in"]
+    PAID["x402 routes<br/>/api/x402/check threat notary"]
+    OPEN["free, MCP, discovery<br/>/api/free /api/mcp /.well-known /llms.txt"]
+    TICK["/api/agent/tick<br/>cron, CRON_SECRET"]
+  end
+
+  subgraph AGENTS["packages/agents"]
+    WATCH["watch<br/>threat level 0-3"]
+    DESK["desk<br/>check, notary"]
+    CFO["cfo<br/>DeFi decisions"]
+    GUARD["guard<br/>rotate, exits, lockdown, drill"]
+  end
+
+  subgraph CORE["packages/core"]
+    PQ["PQ envelopes<br/>ML-DSA-65 + SLH-DSA-128s"]
+    POLICY["policy engine<br/>caps, vetoes, exits only"]
+  end
+
+  DB[("Neon Postgres<br/>encrypted keys, reports, ledger,<br/>decisions, ceremonies, proofs")]
+
+  subgraph HEDERA["Hedera testnet"]
+    ACCTS["accounts<br/>desk watch cfo guard<br/>vault KeyList 2 of 2<br/>sealed-1 sealed-2 hollow"]
+    HCS["HCS topics<br/>threat reports decisions books ceremony"]
+    SCHED["Schedules<br/>EXIT-1 and proposals"]
+    DEFI["SaucerSwap V2, Bonzo,<br/>Chainlink HBAR/USD"]
+    IDENT["ERC-8004 registry<br/>HCS-11 profile, HCS-14 UAID"]
+    MIRROR["Mirror node REST"]
+  end
+
+  subgraph ECON["x402 economy"]
+    B402["Blocky402 facilitator<br/>and bazaar directory"]
+    RHIZO["Rhizo inference<br/>0.003 USD per call"]
+  end
+
+  subgraph ENS["Ethereum Sepolia, ENSv2"]
+    NAMES["parent.eth + subnames<br/>UserRegistry"]
+    RESOLVERS["PermissionedResolver per agent<br/>EAC record rights"]
+  end
+
+  subgraph BLOX["Base Sepolia, Bloxchain"]
+    VAULTS["BasicAccount fleet<br/>Bunker Vault, Client Vault"]
+  end
+
+  FEEDS["Evidence feeds<br/>NIST NSA CISA ePrint arXiv<br/>Polymarket odds"]
+  TWILIO["Twilio voice<br/>owner's number only"]
+
+  BUYERS -->|"pay USDC over x402"| PAID
+  PAID -->|"verify, settle"| B402
+  PAID --> DESK
+  JUDGE --> NAMES
+  JUDGE --> OPEN
+  OWNER --> UI
+  OWNER --> CER
+  PHONE <-->|"QR in, animated QR out"| CER
+  TICK --> WATCH
+  TICK --> CFO
+  TICK --> GUARD
+  WATCH --> FEEDS
+  WATCH -->|"x402"| RHIZO
+  DESK -->|"x402"| RHIZO
+  CFO -->|"x402"| RHIZO
+  DESK --> PQ
+  WATCH --> PQ
+  CFO --> POLICY
+  GUARD --> POLICY
+  DESK --> HCS
+  WATCH --> HCS
+  CFO --> HCS
+  CFO --> DEFI
+  CFO --> SCHED
+  GUARD --> SCHED
+  GUARD --> ACCTS
+  CER --> SCHED
+  CER --> VAULTS
+  GUARD --> VAULTS
+  WATCH -->|"threat.level"| RESOLVERS
+  GUARD -->|"pq.status pq.key"| RESOLVERS
+  GUARD --> NAMES
+  DESK --> IDENT
+  GUARD --> TWILIO
+  UI --> MIRROR
+  WATCH --> DB
+  DESK --> DB
+  CFO --> DB
+  GUARD --> DB
+  UI --> DB
+  B402 -->|"settles USDC"| ACCTS

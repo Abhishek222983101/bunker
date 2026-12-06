@@ -1,0 +1,8 @@
+flowchart TB
+  DEV["Owner laptop<br/>pnpm, tsx scripts, cargo, Playwright"] -->|"git push main"| GHR["GitHub: Abhishek222983101/bunker (public)"]
+  GHR -->|"Vercel Git integration"| VC["Vercel Hobby<br/>bunker-*.vercel.app"]
+  GHR --> GHA["GitHub Actions<br/>heartbeat.yml, ci.yml"]
+  GHA -->|"every 10 min"| VC
+  VC --> NEON[("Neon free tier<br/>project bunker")]
+  VC --> NETS["Hedera testnet · Sepolia · Base Sepolia"]
+  PHONE["Bunker Key phone<br/>PWA cached once, then airplane mode"] -. "QR only" .- DEV

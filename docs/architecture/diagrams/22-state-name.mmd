@@ -1,0 +1,9 @@
+stateDiagram-v2
+  [*] --> spawned: createSubname
+  spawned --> active: records written, registry linked
+  active --> winding_down: no outside buyer for N hours or zero runway
+  winding_down --> pruned: deleteSubname
+  pruned --> spawned: regrow with a new offer
+  active --> compromised: drill or key leak
+  compromised --> regrown: new pq.key matches pq.next
+  regrown --> active

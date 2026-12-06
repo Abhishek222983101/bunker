@@ -1,0 +1,6 @@
+stateDiagram-v2
+  [*] --> PENDING: executeWithTimeLock (agent requester)
+  PENDING --> COMPLETED: phone meta-approve, broadcaster submits
+  PENDING --> CANCELLED: phone meta-cancel
+  [*] --> COMPLETED: routine requestAndApproveExecution
+  [*] --> REVERTED: TargetNotWhitelisted or NoPermission (skip simulation)

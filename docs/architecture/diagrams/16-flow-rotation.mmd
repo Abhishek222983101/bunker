@@ -1,0 +1,7 @@
+flowchart LR
+  A["level reaches L1 or a drill"] --> B["generate key v+1, store encrypted, status pending"]
+  B --> C["AccountUpdate setKey v+1, signed by v and v+1"]
+  C -->|"SUCCESS"| D["v+1 active, v retired (kept for the drill)"]
+  C -->|"fail or timeout"| E["read the live key from the mirror node"]
+  E -->|"matches v+1"| D
+  E -->|"matches v"| F["v+1 failed, retry next tick"]

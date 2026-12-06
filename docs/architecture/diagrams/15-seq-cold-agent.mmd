@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant C as Cold agent (scripts/demo/cold-agent.ts)
+  participant U as Universal Resolver Sepolia
+  participant R as ERC-8004 registry Hedera
+  participant A as check endpoint
+  C->>U: resolve check.parent.eth: agent-endpoint web, agent-registration, accounts, payment-preference, pq.key
+  C->>R: tokenURI(agentId) points back to the name
+  C->>C: verify consents (EIP-712), pq.key against pq.next history
+  C->>A: pay per payment-preference (USDC on Hedera) and buy a Check
+  A-->>C: signed report, verified locally

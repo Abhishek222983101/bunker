@@ -1,0 +1,25 @@
+sequenceDiagram
+  autonumber
+  participant B as Buyer agent
+  participant A as /api/x402/check
+  participant F as Blocky402
+  participant D as desk check engine
+  participant M as Mirror node and RPCs
+  participant R as Rhizo x402
+  participant N as Neon
+  participant H as HCS reports
+  B->>A: GET target=0.0.123
+  A-->>B: 402 PAYMENT-REQUIRED (0.01 USDC, payTo desk)
+  B->>A: GET with payment signature (signed USDC transfer)
+  A->>F: verify
+  F-->>A: valid
+  A->>N: insert payments row (unique payment tx id)
+  A->>D: run check
+  D->>M: keys, token keys, nonce, ENS pq records
+  D->>R: plain-words summary, pays 0.003
+  D->>D: grade, ML-DSA-65 sign
+  A->>F: settle
+  F-->>A: settled tx id
+  A-->>B: 200 report, envelope, settle header
+  A->>H: after(): anchor sha384 and URL
+  A->>N: after(): SLH-DSA-128s countersign, store
