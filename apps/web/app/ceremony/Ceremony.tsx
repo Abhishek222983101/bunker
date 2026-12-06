@@ -251,7 +251,7 @@ export default function Ceremony() {
                   <div className="cer-bar" aria-hidden><i style={{ width: `${Math.max(0, Math.min(100, (left / total) * 100))}%` }} /></div>
 
                   <h2 className="cer-h2" style={{ marginTop: 32 }}>2. Scan the phone</h2>
-                  <p className="cer-small" style={{ marginTop: 6 }}>After the phone signs it shows an animated code. Read it with a camera, or capture the window that mirrors the phone.</p>
+                  <p className="cer-small" style={{ marginTop: 6 }}>After the phone signs it shows an animated code. No webcam? Mirror the phone first (<span className="cer-mono">scrcpy</span> over USB), then press <b>Capture a window</b> and pick the scrcpy window.</p>
                   <div className="cer-scan">
                     <video ref={videoRef} muted playsInline aria-label="Scanner preview" />
                     {!scanning && <div className="ph">{busy === "submit" ? "Code read." : "The preview appears here."}</div>}
@@ -270,7 +270,7 @@ export default function Ceremony() {
                       <span className="cer-mono">{pct}%{elapsed != null ? ` in ${(elapsed / 1000).toFixed(1)} s` : ""}</span>
                     </div>
                     <div className="bar" aria-hidden><i style={{ width: `${pct}%` }} /></div>
-                    {scanning && stalled && <p className="cer-small" style={{ marginTop: 8 }}>Nothing new for 5 s. Move the phone closer and raise its brightness.</p>}
+                    {scanning && stalled && <p className="cer-small" style={{ marginTop: 8, color: "var(--warn)" }}>{scan ? "Nothing new for 5 s. Keep the phone code in view and raise its brightness." : "No code found in this picture. Pick the scrcpy window that mirrors the phone, not this browser tab."}</p>}
                   </div>
                   <div className="cer-row" style={{ marginTop: 16 }}>
                     {!scanning ? (

@@ -298,7 +298,7 @@ function QrStream({ frame, onDone }: { frame: Uint8Array; onDone: () => void }) 
       <div className="kc-actions">
         <div className="kc-speed" style={{ gridTemplateColumns: "1fr 1fr", marginTop: 0 }}>
           <button aria-pressed={frag === 250} onClick={() => setFrag((f) => (f === 250 ? FRAGMENT_DEFAULT : 250))}>{frag === 250 ? "Larger codes" : "Smaller codes"}</button>
-          <button onClick={onDone} style={{ background: "#09090b", color: "#fff" }}>Stop</button>
+          <button onClick={onDone} style={{ background: "#fff", color: "#09090b" }}>Done</button>
         </div>
       </div>
     </main>

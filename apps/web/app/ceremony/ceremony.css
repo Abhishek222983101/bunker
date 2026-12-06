@@ -6,14 +6,14 @@
   --brand-tint: rgb(29 60 255 / 0.06); --brand-tint-strong: rgb(29 60 255 / 0.12);
   --good: #0f7b4b; --good-soft: rgb(15 123 75 / 0.09); --warn: #92560a; --warn-soft: rgb(180 110 20 / 0.10); --risk: #c2261b; --risk-soft: rgb(194 38 27 / 0.07);
   --radius: 10px; --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --f-sans: var(--font-allo), var(--font-plex-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
-  --f-mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --f-sans: var(--font-allo, var(--font-plex-sans, ui-sans-serif)), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display: var(--font-instrument-serif, ui-serif), ui-serif, Georgia, serif;
+  --f-mono: var(--font-plex-mono, ui-monospace), ui-monospace, "SF Mono", Menlo, monospace;
   background: var(--bg); color: var(--ink); font-family: var(--f-sans); min-height: 100dvh; -webkit-font-smoothing: antialiased; color-scheme: light;
 }
 .cer *, .cer *::before, .cer *::after { box-sizing: border-box; }
 .cer :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 6px; }
-.cer-wrap { max-width: 1200px; margin: 0 auto; padding: 32px 16px 64px; }
+.cer-wrap { max-width: 1240px; margin: 0 auto; padding: 32px 16px 64px; }
 .cer-h1 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 32px; line-height: 36px; letter-spacing: -0.012em; text-wrap: balance; }
 .cer-sub { margin: 8px 0 0; max-width: 68ch; color: var(--ink-muted); font-size: 16px; line-height: 24px; }
 .cer-grid { display: grid; gap: 24px; margin-top: 32px; grid-template-columns: 1fr; }
@@ -24,7 +24,7 @@
 .cer-h2 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 500; }
 .cer-h3 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; }
 .cer-small { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
-.cer-cap { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.cer-cap { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
 
 /* Stepper */
 .cer-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -48,6 +48,9 @@
 .cer-field input, .cer-field select, .cer-field textarea { min-height: 44px; padding: 0 12px; border: 1px solid var(--hairline-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
 .cer-field textarea { padding: 10px 12px; min-height: 96px; font-family: var(--f-mono); font-size: 13px; }
 .cer-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.cer-row > * { min-width: 0; }
+.cer-row > .cer-field { flex: 1 1 160px; }
+.cer-field input, .cer-field select { width: 100%; }
 .cer-seg { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--hairline-strong); border-radius: var(--radius); overflow: hidden; }
 .cer-seg button { min-height: 44px; padding: 0 16px; border: 0; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
 .cer-seg button + button { border-left: 1px solid var(--hairline-strong); }
@@ -87,7 +90,7 @@
 .cer-sigs { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--hairline-strong); }
 .cer-sigs li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--hairline); }
 .cer-sigs .name { font-size: 16px; line-height: 22px; font-weight: 500; }
-.cer-sigs .meta { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.cer-sigs .meta { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
 .cer-sigs .v { font-size: 14px; font-weight: 500; }
 .cer-mark { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--hairline-strong); position: relative; }
 .cer-mark[data-s="run"] { border-color: var(--signal); border-top-color: transparent; animation: cer-rot 900ms linear infinite; }
@@ -116,9 +119,9 @@
 /* Right column */
 .cer-dl { margin: 16px 0 0; border-top: 1px solid var(--hairline-strong); }
 .cer-dl > div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hairline); font-size: 14px; line-height: 20px; }
-.cer-dl dt { color: var(--ink-muted); } .cer-dl dd { margin: 0; word-break: break-all; }
+.cer-dl dt { color: var(--ink-muted); } .cer-dl dd { margin: 0; overflow-wrap: break-word; } .cer-dl dd.cer-mono, .cer-dl dd .cer-mono { overflow-wrap: anywhere; }
 .cer-log { list-style: none; margin: 12px 0 0; padding: 0; max-height: 260px; overflow: auto; }
-.cer-log li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 13px; line-height: 18px; }
+.cer-log li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--hairline); font-size: 14px; line-height: 18px; }
 .cer-log time { font-family: var(--f-mono); color: var(--ink-muted); }
 .cer-proof { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--hairline-strong); }
 
