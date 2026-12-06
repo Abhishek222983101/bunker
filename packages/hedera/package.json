@@ -15,7 +15,8 @@
     "./books": "./src/books/index.ts",
     "./schedule": "./src/schedule/index.ts",
     "./vault": "./src/vault/index.ts",
-    "./identity": "./src/identity/index.ts"
+    "./identity": "./src/identity/index.ts",
+    "./defi": "./src/defi/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

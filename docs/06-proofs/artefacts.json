@@ -649,19 +649,19 @@
     "name": "blox.rearm.guard.215F0a",
     "kind": "tx",
     "chain": "base-sepolia",
-    "url": "https://sepolia.basescan.org/tx/0x3279aae8a8c36a7a6659fb99ba73949f1659c7df26cff4cec377a00f6f5a9280",
-    "id": "0x3279aae8a8c36a7a6659fb99ba73949f1659c7df26cff4cec377a00f6f5a9280",
+    "url": "https://sepolia.basescan.org/tx/0xd334e2f5d614fce2867fba1d01b72507d9e5fc77a481c038c5a70e980c993be2",
+    "id": "0xd334e2f5d614fce2867fba1d01b72507d9e5fc77a481c038c5a70e980c993be2",
     "note": "rearm.guard: success / inner COMPLETED",
-    "at": "2026-12-06T06:56:47.719Z"
+    "at": "2026-12-06T09:22:59.672Z"
   },
   {
     "name": "blox.rearm.role.215F0a",
     "kind": "tx",
     "chain": "base-sepolia",
-    "url": "https://sepolia.basescan.org/tx/0x36b6719bd8efd9ec5142b23971bd42337b673c72aed865a3ae0588a2f06e4f3e",
-    "id": "0x36b6719bd8efd9ec5142b23971bd42337b673c72aed865a3ae0588a2f06e4f3e",
+    "url": "https://sepolia.basescan.org/tx/0x97b03a61dd3f82f0127c5f8de5532fbd5af5fb1f658db5456d12be054bdf61c8",
+    "id": "0x97b03a61dd3f82f0127c5f8de5532fbd5af5fb1f658db5456d12be054bdf61c8",
     "note": "rearm.role: success / inner COMPLETED",
-    "at": "2026-12-06T06:56:49.327Z"
+    "at": "2026-12-06T09:23:00.149Z"
   },
   {
     "name": "blox.lockdown.presigned.stale-owner-nonce.215F0a",
@@ -1236,5 +1236,117 @@
     "url": "https://hashscan.io/testnet/topic/0.0.11757074/message/8",
     "note": "HCS ceremony topic",
     "at": "2026-12-06T08:30:43.465Z"
+  },
+  {
+    "name": "drill.rotate.desk.1796548492928",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757048%401796548476.414488918",
+    "note": "P8.1 key rotation in place: desk 0.0.11757048: key v1 retired, v2 active; 2 topic submit key(s) follow [drill]",
+    "at": "2026-12-06T09:14:52.932Z"
+  },
+  {
+    "name": "drill.attacker.a",
+    "kind": "drill-attempt",
+    "chain": "hedera",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757048%401796548916.105869230",
+    "note": "DRILL ATTACKER: transfer from desk signed with the retired key: rejected INVALID_SIGNATURE [drill attacker bot, labelled]",
+    "at": "2026-12-06T09:22:16.153Z"
+  },
+  {
+    "name": "drill.attacker.c",
+    "kind": "drill-attempt",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x2806e9e5898494d5f426505d6ab8e3dba48a66676a968f42fcffe76081ee2afd",
+    "note": "DRILL ATTACKER: agent approves its own pending withdrawal: rejected NoPermission [drill attacker bot, labelled]",
+    "at": "2026-12-06T09:22:05.622Z"
+  },
+  {
+    "name": "drill.attacker.d",
+    "kind": "drill-attempt",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x9cc67a2d11150ef706e6dabb9f4b928e82772a6d13fccc945a2e2532855284a4",
+    "note": "DRILL ATTACKER: transfer on a non-whitelisted token: rejected TargetNotWhitelisted [drill attacker bot, labelled]",
+    "at": "2026-12-06T09:22:09.137Z"
+  },
+  {
+    "name": "drill.attacker.b",
+    "kind": "drill-attempt",
+    "chain": "hedera",
+    "url": "https://hashscan.io/testnet/schedule/0.0.11760009",
+    "note": "DRILL ATTACKER: ScheduleCreate vault -> attacker (50 HBAR): rejected PENDING_NEVER_EXECUTES [drill attacker bot, labelled]",
+    "at": "2026-12-06T09:22:10.577Z"
+  },
+  {
+    "name": "drill.attacker.e",
+    "kind": "drill-attempt",
+    "chain": "ens-sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x4b6f7ffb4357a6b36ca12bf7e0ca6ac5011493a94b799d528a1c41a3c35a1a27",
+    "note": "DRILL ATTACKER: ENS setAddress with the stolen watch key: rejected EACUnauthorizedAccountRoles [drill attacker bot, labelled]",
+    "at": "2026-12-06T09:22:17.258Z"
+  },
+  {
+    "name": "drill.run.last",
+    "kind": "drill",
+    "chain": "multi",
+    "url": "https://bunker-delta-two.vercel.app/ceremony",
+    "note": "P8.2/P8.6 drill drill-mxbmu839: level=done rotate=done tighten=done exit=needs_owner lockdown=done ens=done alert=idle owner-cancel=needs_owner regrow=idle; 34 s; attacker 5/5 rejected [drill]",
+    "at": "2026-12-06T09:22:31.480Z"
+  },
+  {
+    "name": "drill.alert.test-call",
+    "kind": "alert",
+    "chain": "twilio",
+    "url": "https://bunker-delta-two.vercel.app/drill",
+    "note": "P8.5 one test call to the owner's own phone (number hash 29ab3231, sid hash 89af618376c5, status queued) [drill]",
+    "at": "2026-12-06T09:23:35.787Z"
+  },
+  {
+    "name": "cfo-inference-topup",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757052%401796549020.810744733",
+    "note": "internal, ours: 0.1 USDC watch -> cfo so the CFO can pay Rhizo for decisions",
+    "at": "2026-12-06T09:23:46.403Z"
+  },
+  {
+    "name": "drill.regrow.reveal.1796549085241",
+    "kind": "ens-tx",
+    "chain": "ens-sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x55a87349d018fe93315eb524843175694b0bedf3eb0297dab3a2443236dce3c8",
+    "note": "P8.4 generation 1 revealed on ENS (equals the earlier pq.next); the owner commits generation 2 as pq.next: pnpm tsx scripts/demo/drill-regrow-owner.ts [drill]",
+    "at": "2026-12-06T09:24:45.241Z"
+  },
+  {
+    "name": "drill.regrow.owner-commit.g2",
+    "kind": "ens-tx",
+    "chain": "ens-sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x9f468f7b1c329264dfc1b2560d099256a99aba3d96a4a27eaebf53ba090f5e9d",
+    "note": "P8.4: owner commits guard generation 2 as pq.next after the reveal [drill]",
+    "at": "2026-12-06T09:25:03.935Z"
+  },
+  {
+    "name": "cfo-swap-1",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796549086.500860913",
+    "note": "SaucerSwap swap decided by the CFO graph (decision 01M95AQBYFZ41JRXZ2E5C956ZQ)",
+    "at": "2026-12-06T09:37:27.543Z"
+  },
+  {
+    "name": "cfo-swap-probe",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796548346.508216593",
+    "note": "first 1 HBAR router swap (setup check, not a decision)",
+    "at": "2026-12-06T09:37:27.862Z"
+  },
+  {
+    "name": "cfo-bonzo-deposit-reverted",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796548369.401569344",
+    "note": "Bonzo deposit reverts CALLER_NOT_AUTHORIZED for all callers (mirror shows other accounts' deposits failing the same way since ~5 Dec)",
+    "at": "2026-12-06T09:37:28.165Z"
   }
 ]

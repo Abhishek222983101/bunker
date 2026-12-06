@@ -4,6 +4,7 @@
 import { createServer } from "node:http";
 import { db, workerHeartbeats } from "@bunker/db";
 import { drainResumes, registerDefaultGraphs, registeredAgents } from "@bunker/agents/runtime";
+import { registerCfo } from "@bunker/agents/cfo";
 import { EventPoller } from "./events.ts";
 import { Runner } from "./runner.ts";
 
@@ -14,6 +15,7 @@ const poller = new EventPoller();
 const runner = new Runner();
 let lastBeat = 0; let lastPoll = 0; let polls = 0;
 
+registerCfo();
 registerDefaultGraphs();
 
 async function beat() {

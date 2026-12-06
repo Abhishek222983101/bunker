@@ -11,7 +11,9 @@
     "./watch": "./src/watch/index.ts",
     "./runtime": "./src/runtime/index.ts",
     "./market": "./src/market/index.ts",
-    "./guard": "./src/guard/index.ts"
+    "./guard": "./src/guard/index.ts",
+    "./cfo": "./src/cfo/index.ts",
+    "./alert": "./src/alert/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

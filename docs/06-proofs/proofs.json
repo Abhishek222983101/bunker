@@ -234,9 +234,24 @@
   {
     "id": "SDA-Q1",
     "title": "Agent decides and executes a DeFi action",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796549086.500860913",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "CFO graph run: HCS level L2 → LLM chose SWAP_HBAR_TO_USDC 25% → policy clipped → SaucerSwap V2 router swap of 4.55 HBAR for 6.264327 USDC (0.0.5449), scored +1 against the QuoterV2 quote. Bonzo deposit is vetoed by its simulation (the live pool reverts CALLER_NOT_AUTHORIZED for every caller since ~5 Dec)",
+    "links": [
+      {
+        "label": "decision envelope on HCS decisions (seq 3)",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/3"
+      },
+      {
+        "label": "Bonzo deposit reverted (USDC), evidence",
+        "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796548369.401569344"
+      },
+      {
+        "label": "Bonzo deposit reverted (WHBAR), evidence",
+        "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796548459.030454395"
+      }
+    ]
   },
   {
     "id": "SDA-Q2",
@@ -283,16 +298,54 @@
   {
     "id": "SDA-X3",
     "title": "Decision audit trail on HCS",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/3",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "every CFO decision is a PQ-signed envelope (ML-DSA-65 + SLH-DSA) anchored on the HCS decisions topic with inputs, options, rejected alternatives, expected value, policy checks and tx ids; full record at /api/data/decisions?id=",
+    "links": [
+      {
+        "label": "decision anchor seq 3",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/3"
+      },
+      {
+        "label": "decision anchor seq 4",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/4"
+      },
+      {
+        "label": "decision anchor seq 5",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/5"
+      },
+      {
+        "label": "decision anchor seq 6",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/6"
+      },
+      {
+        "label": "decision anchor seq 12",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/12"
+      }
+    ]
   },
   {
     "id": "SDA-X4",
     "title": "Multiple agents coordinating",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/6",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "watch → cfo → guard: the CFO reads watch's level from the HCS threat topic (0.0.11757064 seq 10, not the DB) and posts a CFO→guard vault-release proposal on HCS decisions (drill-labelled L3 override); only the human ceremony can act on it",
+    "links": [
+      {
+        "label": "watch threat level read by the CFO (HCS seq 10)",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757064/message/10"
+      },
+      {
+        "label": "CFO→guard proposal (seq 6, drill)",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/6"
+      },
+      {
+        "label": "CFO→guard proposal (seq 12, drill, differs from naive rule)",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/12"
+      }
+    ]
   },
   {
     "id": "SDA-X5",
@@ -340,9 +393,10 @@
   {
     "id": "SDA-H2",
     "title": "News trader idea (stretch)",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/3",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "partial: news-driven trading. The CFO acts on watch's news-and-odds-derived threat level (CISA/NSA/NIST/IACR/arXiv + Polymarket), de-risking HBAR to USDC at L2"
   },
   {
     "id": "SDA-H3",

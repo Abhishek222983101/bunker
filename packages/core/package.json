@@ -5,7 +5,8 @@
   "description": "Shared types, policy engine, PQ envelopes, books",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./policy": "./src/policy/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
