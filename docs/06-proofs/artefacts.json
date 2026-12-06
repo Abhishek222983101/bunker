@@ -1211,5 +1211,30 @@
     "url": "https://hashscan.io/testnet/topic/0.0.11757064/message/11",
     "note": "PE.6 baseline alert pushed by the watch graph on the Railway worker for the paid registration",
     "at": "2026-12-06T07:16:02.017Z"
+  },
+  {
+    "name": "Real-phone exit EXIT-1 (schedule)",
+    "kind": "kind",
+    "chain": "hedera",
+    "id": "0.0.11759370",
+    "url": "https://hashscan.io/testnet/schedule/0.0.11759370",
+    "note": "owner's real phone signed ECDSA + ML-DSA-65 + SLH-DSA offline; laptop verified all 3; guard co-signed; 1 HBAR vault -> sealed-1",
+    "at": "2026-12-06T08:30:41.214Z"
+  },
+  {
+    "name": "Real-phone exit fired (ScheduleSign by guard)",
+    "kind": "kind",
+    "chain": "hedera",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757057%401796545766.788209165",
+    "note": "executed 1796545771.787",
+    "at": "2026-12-06T08:30:42.129Z"
+  },
+  {
+    "name": "Real-phone ceremony record",
+    "kind": "kind",
+    "chain": "hedera",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757074/message/8",
+    "note": "HCS ceremony topic",
+    "at": "2026-12-06T08:30:43.465Z"
   }
 ]

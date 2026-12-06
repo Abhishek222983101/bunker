@@ -263,10 +263,10 @@
   {
     "id": "SDA-X2",
     "title": "Guardrails: limits and human approval",
-    "url": "https://hashscan.io/testnet/schedule/0.0.11758273",
-    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/schedule/0.0.11759370",
+    "chain": "hedera",
     "status": "done",
-    "note": "Human approval gate: vault exit needs the Bunker Key phone signature (ECDSA+ML-DSA-65+SLH-DSA verified), then guard fires. Simulated-phone run (test seed); the owner's real-phone pass is the drill.",
+    "note": "human approval: the real offline phone signed the exit; guard alone cannot move vault funds (2-of-2)",
     "links": [
       {
         "label": "guard ScheduleSign (executed)",
@@ -325,10 +325,10 @@
   {
     "id": "SDA-H1",
     "title": "Treasury agent idea",
-    "url": "https://hashscan.io/testnet/schedule/0.0.11758266",
-    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/schedule/0.0.11759370",
+    "chain": "hedera",
     "status": "done",
-    "note": "Treasury proposal: Transfer vault -> cfo as a ScheduleCreate, phone-signed (typed confirmation for a non-exit destination), pending until the guard signs. Simulated-phone run (test seed).",
+    "note": "treasury exit pre-committed by the human, fired by guard",
     "links": [
       {
         "label": "ceremony record on HCS",

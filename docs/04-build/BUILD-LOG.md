@@ -3,6 +3,11 @@
 Newest entry first. Add one entry per sub-phase, or every 1–2 hours. Times are IST.
 
 
+
+## 6 Dec 14:00 IST: real-phone ceremony passed
+- Owner's phone (offline Bunker Key) signed EXIT-1 with ECDSA + ML-DSA-65 + SLH-DSA; laptop read the 11,279 B animated QR via scrcpy window capture, verified all three, desk paid the ScheduleCreate (D35); guard fired: schedule 0.0.11759370 executed, 1 HBAR vault 0.0.11758134 -> sealed-1 0.0.11758135. HCS ceremony topic msg 8.
+- UI fixes: /ceremony font fallback bug (undefined CSS var dropped the whole font list), form overflow, sizes, scrcpy hints; phone screen in brand blue. Operator token rotated (it was pasted in chat).
+
 ## 6 Dec 13:30 IST: PE, P4, P5, P6 done (four parallel lanes)
 - **P5 Bloxchain:** Bunker + Client vaults on Base Sepolia; allowed, 2 mined rejections, review cancel/approve, lockdown. Lockdown is bound to the owner nonce, not txCounter (D44). Notes: `lanes/bloxchain.md`.
 - **P4 ENS:** bunkerdesk.eth + 6 subnames, per-agent resolvers with EAC, mined EAC reverts, ERC-8004 agentIds 501–504 on Hedera, ENSIP-28 consents, spawn/prune/regrow (labelled test customer), HCS-11 profile. `pnpm cold-agent check.bunkerdesk.eth` passes live. Notes: `lanes/ens.md`.
