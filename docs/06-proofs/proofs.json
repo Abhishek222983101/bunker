@@ -426,23 +426,26 @@
   {
     "id": "ENS-Q3",
     "title": "Functional demo, no hard-coded values",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.app.ens.domains/check.bunkerdesk.eth",
+    "chain": "sepolia",
+    "status": "done",
+    "note": "cold-agent.ts resolves endpoints, keys, consents and payee live from ENS; nothing hard-coded"
   },
   {
     "id": "ENS-Q4",
     "title": "Working live demo link",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://bunker-delta-two.vercel.app/api/data/ens",
+    "chain": "web",
+    "status": "done",
+    "note": "live app reads the bunkerdesk.eth fleet; full UI in P9"
   },
   {
     "id": "ENS-H1",
     "title": "A name others can find, verify and pay",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.app.ens.domains/check.bunkerdesk.eth",
+    "chain": "sepolia",
+    "status": "done",
+    "note": "cold agent: name -> verify (ERC-8004, consents, pq.key) -> x402 402 challenge payTo = addr(3030)"
   },
   {
     "id": "ENS-H2",
