@@ -16,7 +16,13 @@ When the math under the agent economy starts to crack, Bunker's agents move firs
 
   Each commitment is signed with two post-quantum (PQ) signature families and anchored on HCS and ENS.
 - **Under threat, an agent may only trigger an exit that was committed in advance.** It is tighten-only: an agent never writes a destination, loosens a rule or picks a successor key.
-- **Result:** on all three chains, neither a stolen agent key nor a prompt-injected agent can send money anywhere new.
+- **Result (accurate claim):**
+  - Pre-committed exits make the *agents* unable to pick destinations.
+  - On Hedera the vault needs the phone co-signature.
+  - On Base the loss is bounded by a small float (Bloxchain gates target and selector, not recipient or amount).
+  - PQ signatures (ML-DSA-65 + SLH-DSA-128s) are attestations and evidence. On-chain enforcement is classical ECDSA until Hedera ships PQ keys.
+  - The sealed (hollow, never-signed) accounts are the one quantum-safe-at-rest part.
+  - Key rotation is hygiene, not quantum protection.
 
 ## Threat levels (0–3)
 | Level | Meaning | Automatic response |
@@ -73,14 +79,16 @@ Drill inputs carry `drill: true` in every record, screen and HCS message.
 **HCS topics.** `threat`, `reports`, `decisions`, `books`, `ceremony`. Each submit key is the posting agent's key.
 
 **Assets.**
-- USDC testnet `0.0.429274` (6 decimals).
+- USDC testnet `0.0.429274` (6 decimals): the x402 revenue asset. The DeFi USDC is a different token, `0.0.5449` (see DeFi).
 - Facilitator: Blocky402 testnet `https://api.testnet.blocky402.com` (fee payer `0.0.7162784`).
 - SDK: `@hiero-ledger/sdk` **2.90.1, pinned**, because `@x402/hedera` 2.33.0 pins it.
 
-**DeFi (CFO).**
+**DeFi (CFO).** The CFO holds two USDCs: `0.0.429274` (x402 revenue) and `0.0.5449` / `0x0000000000000000000000000000000000001549` (SaucerSwap and Bonzo) `[OBSERVED 6 Dec]`.
 - SaucerSwap V2 SwapRouter `0.0.1414040`, QuoterV2 `0.0.1390002`, WHBAR `0.0.15058`.
 - Bonzo LendingPool `0.0.4999355` (an Aave v2 fork, called directly).
-- Chainlink HBAR/USD testnet feed `0x59bC155EB6c6C415fE43255aF66EcF0523c92B4a`.
+- Bonzo reserves: XSAUCE, USDC (5449), KARATE, HBARX, SAUCE, WHBAR. No WHBAR → 429274 pool exists. WHBAR → 5449 exists only at fee 3000 `[OBSERVED 6 Dec]`.
+- Chainlink HBAR/USD testnet feed `0x59bC155EB6c6C415fE43255aF66EcF0523c92B4a`: a staleness-checked **context** input. The testnet pool price is about 3.5× off Chainlink (100 HBAR → 1.41 USDC vs $0.0496), so Chainlink is never a veto.
+- **Slippage rule:** ≤ 1% against the pool's own QuoterV2 quote. Chainlink deviation is shown and logged, not used as a veto.
 
 **Identity.**
 - ERC-8004 IdentityRegistry `0x8004A818BFB912233c491871b3d84c89A494BD9e` (`0.0.7919997`) on the Hedera testnet; Sepolia has the same address and is the fallback.
@@ -135,7 +143,7 @@ Drill inputs carry `drill: true` in every record, screen and HCS message.
 
 **Fleet.**
 - A UserRegistry under the parent. The orchestrator holds `ROLE_REGISTRAR` and `ROLE_UNREGISTER`.
-- It spawns names, prunes a service that has had no outside buyer for N hours, and regrows a name from `pq.next` after a drill compromise.
+- It spawns names, spawns a `watch-<customer>` subname when an outside agent buys the Watchlist, prunes it on expiry, and regrows a name from `pq.next` after a drill compromise.
 
 **Key ENSv2 Sepolia addresses:**
 - ETHRegistrar `0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3`.
@@ -187,7 +195,7 @@ Drill inputs carry `drill: true` in every record, screen and HCS message.
 
 **Local policy:** the phone signs a transfer only if its destination is an exit it created. It shows the amount and destination in plain words.
 
-**No network:** the `/key` route sets the CSP `connect-src 'none'`, so the app cannot make network requests even when the phone is online.
+**No network:** the `/key` route sets the CSP `connect-src 'none'`, which blocks network APIs (fetch, XHR, WebSocket) even when the phone is online. That alone is not "offline by construction". Airplane mode, `default-src 'self'` and `form-action 'none'` complete it.
 
 ## Repo layout (code paths named in all docs)
 ```
@@ -197,7 +205,7 @@ packages/core       types, zod schemas, PQ envelopes (sign/verify), threat model
 packages/hedera     client, key manager, HCS, schedules, mirror node, books, x402 seller/buyer, DeFi
 packages/ens        viem ENSv2: records, EAC, UserRegistry, ERC-8004 + ERC-7930, ENSIP-28 consent
 packages/bloxchain  @bloxchain/sdk wrappers: fleet mint, roles, guard, requests, review, lockdown
-packages/agents     watch, desk, cfo and guard loops; prompts; policies
+packages/agents     LangGraph graphs: runtime/, watch/, market/ (lane E), cfo/ (lane C), desk/, llm/ (lane A), guard; prompts; policies
 crates/pqverify     Rust: an independent ML-DSA/SLH-DSA verifier CLI (+ optional WASM signer)
 contracts/          stretch: Solidity PQGate on Base Sepolia (Foundry)
 scripts/            setup/* (owner-run, reads key files by path), demo/*, ops/*
@@ -205,7 +213,7 @@ docs/05-sponsors/<x>/       README (overview + proof table), INTEGRATION (end to
 ```
 
 ## Measured on 6 Dec
-Setup: Node 22.23.2, Intel i5-13420H, `@noble/post-quantum` 0.7.1.
+Setup: Node 22.23.2 (the project now needs 22.23.4 or newer for Agent Kit), Intel i5-13420H, `@noble/post-quantum` 0.7.1.
 
 | Algorithm | Keygen | Sign | Verify | Signature | Public key |
 |---|---|---|---|---|---|
@@ -217,5 +225,5 @@ Setup: Node 22.23.2, Intel i5-13420H, `@noble/post-quantum` 0.7.1.
 
 ## Honest limits
 - Hedera, Base and ENS keys are classical today. Our PQ signatures are evidence and approvals; they are enforced on-chain only where a verifier exists. Hedera's native PQ keys are planned for 2027.
-- "ECDSA fell" is a labelled drill: the attacker bot is handed the old key.
+- The **key-compromise drill** is a labelled simulation: the attacker bot is handed an old key.
 - The threat level is a judgement, not a proof. The canary is the only proof, and it fires late.

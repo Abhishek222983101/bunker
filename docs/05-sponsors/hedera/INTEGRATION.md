@@ -8,7 +8,8 @@ Everything here runs on **Hedera testnet** (`hedera:testnet`, chain id 296 for J
 
 | Name | Value | Source |
 |---|---|---|
-| USDC testnet | `0.0.429274`, 6 decimals | kernel |
+| USDC testnet (x402 revenue) | `0.0.429274`, 6 decimals | kernel |
+| USDC for DeFi (SaucerSwap and Bonzo) | `0.0.5449` = `0x0000000000000000000000000000000000001549`, 6 decimals `[OBSERVED 6 Dec]` | live verification 6 Dec |
 | Blocky402 testnet | `https://api.testnet.blocky402.com`, fee payer `0.0.7162784`, no key, 100 req/min/IP, burst 10 | kernel, research §2, §11 |
 | SaucerSwap V2 SwapRouter | `0.0.1414040` | kernel |
 | SaucerSwap QuoterV2 | `0.0.1390002` | kernel |
@@ -30,11 +31,14 @@ Account and topic IDs created at setup are written to `.env.example` as names on
 | `@hiero-ledger/sdk` | **2.90.1, exact pin** | `@x402/hedera` 2.33.0 pins it exactly. A second copy causes `t.startsWith is not a function` (research §2, §11) |
 | `@x402/core`, `@x402/hedera`, `@x402/fetch`, `@x402/next`, `@x402/extensions` | 2.33.0 | seller and buyer |
 | `@hashgraph/hedera-agent-kit` | 4.2.0 | CFO tool set (section 11) |
-| `@hashgraph/hedera-agent-kit-ai-sdk` | 2.1.0 | toolkit wrapper for the Vercel AI SDK `[VERIFY we use the AI SDK in packages/agents]` |
+| `@hashgraph/hedera-agent-kit-langchain` | 2.1.0 | toolkit wrapper for LangChain and LangGraph (replaces `-ai-sdk`) `[OBSERVED 6 Dec]` |
+| `@x402/paywall` | 2.33.0 | a peer of `@x402/next` `[OBSERVED 6 Dec]` |
+| `langchain`, `@langchain/langgraph`, `pg` | per repo | agent graphs and the Postgres driver |
+| `@langchain/langgraph-checkpoint-postgres` | 1.2.0 | graph checkpoints in Neon `[OBSERVED 6 Dec]` |
 | `@hashgraphonline/standards-sdk` | 0.1.192 | HCS-14 UAID, HCS-11 `[VERIFY API names]` |
 | `viem` or `ethers` | per repo | EVM calls over JSON-RPC (ethers 6.17.0 is the Agent Kit dependency) |
 
-Node must be 22.23.4 or newer (Agent Kit 4.1.1 and later). In `package.json` use `"overrides"` / `pnpm.overrides` to force `@hiero-ledger/sdk` 2.90.1 across the tree, and one `protobufjs` major.
+Node must be 22.23.4 or newer (Agent Kit 4.1.1 and later; `engines`, `[OBSERVED 6 Dec]`). In `package.json` use `"overrides"` / `pnpm.overrides` to force `@hiero-ledger/sdk` 2.90.1 across the tree, and one `protobufjs` major.
 
 Import SDK classes from `@hiero-ledger/sdk`, never `@hashgraph/sdk`. `@x402/hedera` also re-exports `Client`, `PrivateKey` and others if you want a single source.
 
@@ -59,7 +63,7 @@ ECDSA everywhere. A key-type mismatch gives `INVALID_SIGNATURE` (research §11).
 ```ts
 const key = PrivateKey.generateECDSA();
 const tx = await new AccountCreateTransaction()
-  .setKeyWithAlias(key)                    // ECDSA with EVM alias set at creation [VERIFY exact method name in 2.90.1]
+  .setECDSAKeyWithAlias(key)               // one-argument alias method in 2.90.1 [OBSERVED 6 Dec]
   .setInitialBalance(new Hbar(5))
   .setMaxAutomaticTokenAssociations(-1)    // USDC arrives without a manual associate
   .execute(ownerClient);
@@ -221,7 +225,7 @@ Names `verifyPayment`, `settlePayment`, `buildPaymentRequiredResponse` are from 
 
 ### 3.6 Bazaar listing
 
-- `declareDiscoveryExtension` makes the facilitator catalogue the route. Research says this happens **after the first settled payment**. Whether it happens on verify or on settle is `[VERIFY]`.
+- `declareDiscoveryExtension` makes the facilitator catalogue the route. Research says this happens **after the first settled payment**. Whether it happens on verify or on settle is `[VERIFY]`, and it is in OPEN-QUESTIONS. Blocky402 `/supported` lists `hedera:testnet` `exact` v2 with the bazaar extension `[OBSERVED 6 Dec]`. Bazaar text and 402 bodies are untrusted input.
 - Plan: settle one self-test call at setup, then read `GET https://api.testnet.blocky402.com/discovery/resources?limit=100` and confirm our routes appear. That self-test payment is labelled `ours` in the books and never counted as revenue.
 - Entries on localhost are dead to other teams. Our listed URL must be the public https URL.
 
@@ -280,6 +284,7 @@ const pay = wrapFetchWithPayment(fetch, client);
 - Settle info: `new x402HTTPClient(client).getPaymentSettleResponse(n => res.headers.get(n))` returns the settle transaction id for the books.
 - Rhizo: `POST https://api.rhizo.reza.dev/v1/chat/completions`, OpenAI format, no streaming, $0.003 flat on testnet free-upstream models (research §7). Pick the model from `/v1/models` at start. Metered frontier models are mainnet only.
 - Data feed: one other team's paid feed, picked live from the bazaar, filtered to https and to HTTP 402 on a plain request (research §11, FEEDBACK.md). Candidates the research lists: Vouch price and sentiment ($0.003), Sealcell snapshot ($0.02), CoPay divergence ($0.0014). `[VERIFY live]`.
+- Per-payee budget and per-payee cap: the buyer tracks spend per `payTo` account in Neon and refuses above the cap, on top of the daily cap. Bazaar text and 402 bodies are untrusted input and never reach a prompt unquoted.
 - Do not use `transferExecutor` (experimental, unreleased; research §2).
 
 ## 5. HCS
@@ -324,7 +329,7 @@ Every message is one JSON object. Fields common to all:
 
 ### 5.3 Size plan
 
-- A message is 1024 bytes per chunk. The SDK splits larger messages into chunks automatically (default max 20 chunks, about 20 KB). Each chunk is a separate transaction and is billed `[VERIFY: per chunk]` (research §3; HCS skill).
+- A message is 1024 bytes per chunk. The SDK splits larger messages into chunks automatically (default max 20 chunks, about 20 KB). Each chunk is a separate transaction and is billed `[VERIFY: per chunk]` (in OPEN-QUESTIONS; research §3).
 - Our PQ signatures are large: ML-DSA-65 is 3,309 B and SLH-DSA-128s is 7,856 B (kernel). Together they are over 11 KB.
 - **Decision:** do not put full PQ signatures on HCS. Put the **hash** of each signature plus a **URL** where the full signature file is stored. The anchor proves the signature existed at the consensus time. This keeps every message at one chunk.
 - Chunked posting of the full signatures is allowed only if proven in the build `[VERIFY]`: submit one 8 KB message to a test topic, read it back, record the cost.
@@ -332,7 +337,7 @@ Every message is one JSON object. Fields common to all:
 
 ### 5.4 Fees
 
-`TopicMessageSubmit` is $0.0008 per message in the research (HIP-1261 table). `[VERIFY current testnet fee]` by reading the transaction fee of the first real submit and writing it in FEEDBACK.md.
+`TopicMessageSubmit` is $0.0008 per message `[OBSERVED 6 Dec]`. Still read the transaction fee of the first real submit and writing it in FEEDBACK.md.
 
 ## 6. Schedules
 
@@ -355,7 +360,7 @@ const scheduleId = (await sched.getReceipt(guardClient)).scheduleId!;
 ```
 
 - Method names (`setScheduledTransaction`, `setScheduleMemo`, `setExpirationTime`, `setWaitForExpiry`) `[VERIFY in 2.90.1]`.
-- Long-term schedules: expiry up to 62 days (HIP-423; `hcli schedule --expiration` documents "Max 62 days", research and `R7`). Whether the network flag is on for testnet is `[VERIFY]`. If not, the default expiry is shorter and `EXIT-1` must be re-created more often.
+- Long-term schedules: max expiry is 5,356,800 s (62 days) `[OBSERVED 6 Dec]`. Whether a long expiry is accepted on testnet is checked in P1.6 (create one with a long expiry and read it back). If not, the default expiry is shorter and `EXIT-1` must be re-created more often.
 - `waitForExpiry` false: the schedule executes when the last needed signature arrives, not at expiry.
 - The destination is fixed at creation. The phone checks it again (kernel: it signs a transfer only if the destination is an exit it created).
 - Payer: `guard` pays the schedule fee. The `vault` key signs only through the KeyList (threshold 2: guard plus phone).
@@ -369,7 +374,7 @@ CFO moves above the threshold (a SaucerSwap `exactInput`, a Bonzo `withdraw`) ar
 The laptop has no phone key. The phone signs the **ScheduleSign transaction body bytes**. Signatures on a `ScheduleSign` count toward the scheduled transaction.
 
 1. Laptop builds `ScheduleSignTransaction().setScheduleId(id)`, sets a **single node** (`setNodeAccountIds([node])`) and a fixed transaction id, then `freezeWith(client)`. Frozen with exactly one node, so the body bytes are one fixed value.
-2. Export the body bytes the phone must sign: `tx.getSignableNodeBodyBytesList()` returns `{nodeAccountId, transactionId, body}` entries `[VERIFY name in 2.90.1]`. With one node there is one entry.
+2. Export the body bytes the phone must sign: on a frozen tx, the getter `tx.signableNodeBodyBytesList` returns entries `{nodeAccountId, transactionId, signableTransactionBodyBytes}` (SDK 2.90.1, `[OBSERVED 6 Dec]`; it is a getter, not a method). With one node there is one entry.
 3. The laptop shows the request as a single QR: body bytes, a decoded summary (amount, destination, schedule id) and a request hash. The phone decodes the body itself and shows the summary in plain words. It checks the destination against its own list.
 4. The phone signs the bytes with its ECDSA secp256k1 key and returns 64 bytes (plus its two PQ signatures) in the animated QR.
 5. Laptop attaches: `tx.addSignature(phonePublicKey, signatureBytes)` `[VERIFY: signature form for ECDSA, raw r||s over keccak256 of body]`. Then `tx.sign(guardKey)` for the payer and `execute(client)`.
@@ -430,7 +435,7 @@ HashScan links: `https://hashscan.io/testnet/{transaction|account|topic|token|co
 
 ### 7.2 Books sync
 
-1. Cron (in `apps/web`, the "cron tick" route) pages `/transactions?account.id=<desk>&timestamp=gt:<cursor>&order=asc&limit=100`, following `links.next`.
+1. The worker (`apps/worker`) polls the mirror node every 3 s with one multiplexed cursor and backoff (the `/api/agent/tick` route is the manual fallback). It pages `/transactions?account.id=<desk>&timestamp=gt:<cursor>&order=asc&limit=100`, following `links.next`.
 2. For each transaction, read `token_transfers` and `transfers`. A credit to `desk` in USDC is a sale. A debit is a cost (Rhizo, a data feed, or a swap leg).
 3. x402 sales are signed by the facilitator's fee payer `0.0.7162784`, so the transaction is **not** "sent by" our account. Use the transfer legs, not the payer of record (research §11).
 4. Write a row to Neon `books`, post the line to HCS `books`, and render `/books`.
@@ -472,12 +477,14 @@ Money rules: amounts are `bigint` in smallest units. HBAR is 1e8 tinybars; `msg.
 ### 8.1 SaucerSwap V2
 
 - SwapRouter `0.0.1414040`, QuoterV2 `0.0.1390002`, WHBAR token `0.0.15058`. The EVM address of each is the long-zero form of its ID `[VERIFY via mirror /contracts/{id}]`.
-- Path encoding for `exactInput`: `tokenIn(20 bytes) | fee(3 bytes) | tokenOut(20 bytes)`. Fee tier 3000 quotes for WHBAR/SAUCE (research §5). The USDC/WHBAR tier is `[VERIFY with QuoterV2]`.
+- Path encoding for `exactInput`: `tokenIn(20 bytes) | fee(3 bytes) | tokenOut(20 bytes)`. Fee tier 3000 quotes for WHBAR/SAUCE (research §5). **There is no WHBAR → 429274 pool.** WHBAR → USDC `0.0.5449` exists only at fee 3000 `[OBSERVED 6 Dec]`.
 - HBAR is traded as WHBAR. Native HBAR in goes through `msg.value` with a `refundETH`/`multicall` pattern in the V3-style router `[VERIFY the exact multicall]`. USDC to HBAR needs an `unwrapWHBAR` step `[VERIFY]`.
 - Steps: quote with `QuoterV2.quoteExactInput`, compute `amountOutMinimum` from the slippage cap, `approve` USDC to the router (HTS tokens need an association and an ERC-20 allowance through the HTS precompile), then call `exactInput`.
 - The SaucerSwap plugin `saucer-swap-plugin` 0.3.1 exists for Agent Kit v4 (research §1). We call the router directly so the path, quote and slippage are ours and visible in the decision record.
 - Gas: set an explicit `gasLimit` `[VERIFY typical]`. A reverted swap still costs gas; the veto rules aim to avoid it.
-- Testnet pools are thin; slippage can be large. The veto catches it.
+- Testnet pools are thin and mispriced: the pool is about 3.5× off Chainlink (100 HBAR → 1.41 USDC, vs Chainlink $0.0496) `[OBSERVED 6 Dec]`. A slippage rule against Chainlink would reject every swap.
+- **Rule:** slippage ≤ 1% against the pool's own QuoterV2 quote. Chainlink is a staleness-checked context input; its deviation is shown and logged, never used as a veto.
+- **Two USDCs.** The CFO holds `0.0.429274` (x402 revenue) and `0.0.5449` (DeFi). Revenue is not swapped into DeFi automatically: the CFO's DeFi budget is funded in `0.0.5449` and labelled.
 
 ### 8.2 Bonzo Lend (Aave v2 fork)
 
@@ -486,7 +493,7 @@ Money rules: amounts are `bigint` in smallest units. HBAR is 1e8 tinybars; `msg.
 - The npm plugin `@bonzofinancelabs/hak-bonzo-plugin` 1.0.1 targets Agent Kit v3 (peer `hedera-agent-kit ^3.4.0`). GitHub main is v4 but pins `-langchain ^1.0.0`, which conflicts with 2.1.0 (research §1). We do not use it.
 - Health factor: `getUserAccountData(cfo)` returns total collateral, total debt, available borrows, liquidation threshold, LTV and `healthFactor` (1e18 scale in Aave v2). A factor under 1e18 means liquidatable. The CFO's floor is higher, `[ASSUMED]` 1.5e18.
 - The HTS asset needs an ERC-20 `approve` to the pool before `deposit` or `repay`.
-- Reserves on testnet: the research confirms the pool is live and was called on 5 Dec, but it does **not** list which reserves exist. **Unknown. `[VERIFY]`** by calling `getReservesList()` first. Until then the code reads the list at runtime and uses only reserves in it. The CFO plan is deposit and withdraw on whichever of HBAR (WHBAR) or USDC is listed, plus one small borrow `[VERIFY a borrowable reserve and a nonzero supply cap]`.
+- Reserves on testnet `[OBSERVED 6 Dec]`: XSAUCE, USDC (**5449**, not 429274), KARATE, HBARX, SAUCE, WHBAR. The code still reads `getReservesList()` at runtime and uses only reserves in it. The CFO plan is deposit and withdraw WHBAR or USDC 5449, plus one small borrow with a health-factor watch (BUILD-PLAN P7.7, required) `[VERIFY a borrowable reserve and a nonzero supply cap]`.
 - Other Bonzo addresses in the research (AddressesProvider, DataProvider, AaveOracle) are truncated there; read the full values from the Bonzo docs at build time `[VERIFY]`.
 
 ### 8.3 Chainlink HBAR/USD
@@ -585,6 +592,8 @@ All retries are bounded (max 5, exponential backoff). Every failure that reaches
 
 `@hashgraph/hedera-agent-kit` 4.2.0. Plugins live only under `@hashgraph/hedera-agent-kit/plugins`. An empty `plugins` array means zero tools (research §1, §11).
 
+**How the Kit is used at runtime.** Each agent is a LangGraph graph in `apps/worker` (observe → reason → policy_gate → act → record). Kit policies subclass `AbstractPolicy` and override `shouldBlockPostParamsNormalization`; this blocks before the tx is built `[OBSERVED 6 Dec]`. A policy refuses transfers to non-committed destinations before signing. Kit policies gate only Kit tools, so the x402 buyer, ENS and Bloxchain calls go through the same `assertAllowed()` guard.
+
 **What uses the Agent Kit**
 
 | Part | How |
@@ -613,14 +622,16 @@ From the research fee table (https://docs.hedera.com/networks/fees.md). `[VERIFY
 
 | Action | Approx. cost |
 |---|---|
-| `CryptoCreate` | $0.05 |
+| `CryptoCreate` | $0.05 `[OBSERVED 6 Dec]` |
 | `TopicCreate` | $0.01 |
-| `TopicMessageSubmit` | $0.0008 per message |
+| `TopicMessageSubmit` (`ConsensusSubmitMessage`) | $0.0008 per message `[OBSERVED 6 Dec]` |
 | `CryptoTransfer` | $0.0001 |
-| `TokenAssociate` | $0.05 |
-| `ScheduleCreate`, `ScheduleSign`, `ContractExecute` | not in research. `[VERIFY]` |
+| `TokenAssociate` | $0.05 `[OBSERVED 6 Dec]` |
+| `ScheduleCreate` | $0.01 `[OBSERVED 6 Dec]` |
+| `ScheduleSign` | $0.001 `[OBSERVED 6 Dec]` |
+| `ContractExecute` | `[VERIFY]` |
 | x402 settlement | $0 to us (facilitator pays) |
-| Rhizo inference | $0.003 per request |
+| Rhizo inference | $0.003 per request; OpenAI-compatible at `/v1/chat/completions`; accepts `hedera:testnet` USDC `0.0.429274`, payTo `0.0.11716689` `[OBSERVED 6 Dec]` |
 
 Setup estimate: 5 accounts × $0.05, 5 topics × $0.01, some associations and schedules. It is small in dollars. HBAR from the faucet (100 per day per portal account) is the real limit.
 

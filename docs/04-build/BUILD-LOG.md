@@ -14,6 +14,15 @@ Newest entry first. Add one entry per sub-phase, or every 1–2 hours. Times are
 - Next:
 ```
 
+## 6 Dec 11:15 IST: P1 Hedera foundation done (accounts, topics, doctor, schedule spike OK)
+- Phase / sub-phase: P1.1–P1.7 (+ P2.1 core started: envelopes)
+- Built: typed mirror client (zod, paging, backoff); AES-256-GCM key store with crash-safe reconciliation; 4 ECDSA agent accounts seeded once from owner sources; 5 HCS topics (submit key = poster, admin = guard); `pnpm doctor` all green; `/api/data/fleet`; proof recording (`scripts/lib/proofs.ts`, `pnpm proofs:sync` → PROOFS.md + ADDRESSES.md)
+- Proof: desk 0.0.11757048 · watch 0.0.11757052 · cfo 0.0.11757056 · guard 0.0.11757057; topics threat 0.0.11757064 · reports 0.0.11757068 · decisions 0.0.11757070 · books 0.0.11757073 · ceremony 0.0.11757074; spike schedule 0.0.11757098 (pending → executed by guard), payer-rule schedule 0.0.11757101. All in docs/06-proofs/ADDRESSES.md
+- Broken or mocked: none. First spike run failed (noble curves v1 Signature object) → fixed by D36
+- Decisions: D35 (exit ScheduleCreate paid by desk), D36 (shared ECDSA signer), D37 (no runtime export)
+- Tests: core 9 ✓, hedera 13 ✓ (offline fixtures)
+- Next: P2 revenue
+
 ## 6 Dec 10:15 IST: P0 bootstrap done; live health endpoint, CI green
 - Phase / sub-phase: P0.1–P0.8
 - Built: six workspace packages + `apps/worker`; Next 16.5.0 app (`/api/health`, strict `/key` CSP placeholder); every dependency installed with `@hiero-ledger/sdk` at exactly 2.90.1 (`pnpm why`); LangGraph 1.7.7 + checkpoint-postgres 1.2.0 + Agent Kit 4.2.0 / langchain toolkit 2.1.0 for lane E; Neon project `bunker` with 23 tables (ARCH §10's 19 + §25's `agent_runs`, `decision_scores`, `watchlist`, `worker_heartbeats`); `gen-secrets` and `env-push` (names only printed); CI + heartbeat (off) workflows

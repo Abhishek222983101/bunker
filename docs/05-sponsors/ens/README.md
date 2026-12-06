@@ -2,7 +2,7 @@
 
 Prize: "Best Integration of AI Agents with ENSv2" (ETHGlobal Agentic Markets).
 Network: Sepolia ENSv2. Mainnet is a bonus (ENS-X1).
-Parent name: placeholder `bunkerdesk.eth`, picked in phase E1. It is the only name in config. Everything else resolves live.
+Parent name: placeholder `bunkerdesk.eth` (available, 1 year = 8.000021 MockUSDC, `[OBSERVED 6 Dec]`), picked in phase E1. It is the only name in config. Everything else resolves live.
 
 Status legend: ⬜ not started, ⏳ waiting for proof, ✅ proven, ❌ failed.
 Nothing below is proven yet. Every proof slot is `⏳`.
@@ -42,8 +42,8 @@ Code lives in `packages/ens/src/`. File names are the plan. The build agent may 
 | `createSubname` with `roleBitmap` | Spawn an agent name | `fleet.ts` | ⏳ PROOF:ENS-H2 |
 | `ROLE_UNREGISTER` | Prune a name | `fleet.ts` | ⏳ PROOF:ENS-H3 |
 | PermissionedResolver, one per agent | Per-agent record rights | `resolver.ts` | ⏳ PROOF:ENS-H4 |
-| EAC `grantRoles` on text-key resources | Delegate one key to one agent | `eac.ts` | ⏳ PROOF:ENS-H4 |
-| EAC role sharing | `watch` shares `threat.level` with a backup | `eac.ts` | ⏳ PROOF:ENS-H5 |
+| EAC `grantSetterRoles` on text-key resources (`grantRoles` is disabled on PermissionedResolver) | Delegate one key to one agent | `eac.ts` | ⏳ PROOF:ENS-H4 |
+| Owner-granted backup watcher | the owner grants a backup watcher the `threat.level` setter role directly | `eac.ts` | ⏳ PROOF:ENS-H5 |
 | ENSIP-26 text records | MCP, A2A and web endpoints, context | `ensip26.ts` | ⏳ PROOF:ENS-H6 |
 | ENSIP-25 + ERC-8004 + ERC-7930 | Two-way name-to-registry link | `erc7930.ts`, `ensip25.ts` | ⏳ PROOF:ENS-H7 |
 | ENSIP-28 data records + EIP-712 consent | Accounts the agent operates | `ensip28.ts` | ⏳ PROOF:ENS-H8 |
@@ -66,9 +66,9 @@ Requirement text is copied from the official prize text (`research/sources/ethgl
 | ENS-Q4 | "Submit with a link to a working live demo, as a video alone won't qualify." | Deployed web app. A judge resolves, inspects and runs a free Check with none of our keys. Needs owner OK to deploy | `apps/web` | ⏳ PROOF:ENS-Q4 |
 | ENS-H1 | "a name others can find, verify, and pay" | Find: ENSIP-26. Verify: ENSIP-25, ENSIP-28, `pq.*`. Pay: ENSIP-31 plus `addr(3030)` | `packages/ens/src/resolve.ts` | ⏳ PROOF:ENS-H1 |
 | ENS-H2 | "Manage your agent fleet as a subtree of your namespace: spawn new agents under it" | UserRegistry under the parent. The orchestrator holds `ROLE_REGISTRAR` and calls `createSubname` | `packages/ens/src/registry.ts`, `fleet.ts` | ⏳ PROOF:ENS-H2 |
-| ENS-H3 | "or let an evolutionary loop prune the weak ones and regrow the fleet" | A service with no outside buyer for N hours is pruned (`ROLE_UNREGISTER`) and regrown with a new offer. A drill-compromised identity is regrown from `pq.next` | `packages/ens/src/fleet.ts` | ⏳ PROOF:ENS-H3 |
+| ENS-H3 | "or let an evolutionary loop prune the weak ones and regrow the fleet" | A `watch-<customer>` subname is spawned when an outside agent buys the Watchlist and pruned (`ROLE_UNREGISTER`) when it expires. (The old "no outside buyer for N hours" trigger would never fire.) A drill-compromised identity is regrown from `pq.next` | `packages/ens/src/fleet.ts` | ⏳ PROOF:ENS-H3 |
 | ENS-H4 | "Use Enhanced Access Control to delegate the rights to edit specific records of your name to an agent" | `watch`: `threat.level` only. `guard`: `pq.status` and `pq.key` only. Own resolver per agent. Editing `addr` reverts with `EACUnauthorizedAccountRoles` | `packages/ens/src/eac.ts`, `scripts/demo/forbidden-edit.ts` | ⏳ PROOF:ENS-H4 |
-| ENS-H5 | "or let agents share them with each other" | `watch` grants a backup watcher the same `threat.level` right. The backup writes while the primary is down. Needs `watch` to hold the admin role for that key [VERIFY] | `packages/ens/src/eac.ts` | ⏳ PROOF:ENS-H5 |
+| ENS-H5 | "or let agents share them with each other" | the owner grants a backup watcher the same `threat.level` setter right with `grantSetterRoles`. The backup writes while the primary is down. "Watch passes its role on" is unworkable without root admin, so it was dropped | `packages/ens/src/eac.ts` | ⏳ PROOF:ENS-H5 |
 | ENS-H6 | "Publish what an agent does and how to reach it over MCP or A2A" | `agent-context`, `agent-endpoint[mcp]` (check, threat, notary), `agent-endpoint[a2a]` (agent card), `agent-endpoint[web]` | `packages/ens/src/ensip26.ts` | ⏳ PROOF:ENS-H6 |
 | ENS-H7 | "link its name to its entry in an onchain agent registry" | `agent-registration[<ERC-7930 registry>][<agentId>]` = `"1"`, pointing at ERC-8004 on Hedera testnet. Sepolia is the fallback. The app checks both directions | `packages/ens/src/erc7930.ts`, `ensip25.ts` | ⏳ PROOF:ENS-H7 |
 | ENS-H8 | "list the accounts it operates with each account's signed consent" | `accounts[<chainId>]` plus an EIP-712 consent per account. The Bloxchain vault is a contract: listed only if it answers ERC-1271 [UNVERIFIED], else FEEDBACK says so | `packages/ens/src/ensip28.ts` | ⏳ PROOF:ENS-H8 |
@@ -85,7 +85,7 @@ A buyer agent knows one string: `check.bunkerdesk.eth` (placeholder parent). It 
    - Registry to name: read the ERC-8004 entry's `agentURI` JSON and find `services` with `name: "ENS"` and the same name.
    - Both must agree.
 4. **Verify ENSIP-28 consents.** For each listed account, read the consent data record, rebuild the EIP-712 message, check the signature (ecrecover, or ERC-1271 for contracts), check `expiresAt`.
-5. **Check `pq.key` against the `pq.next` history.** Read `pq.key`. Walk the `TextChanged` logs for `pq.next` and `pq.key`. The current key set must hash to the `pq.next` that was live before it was revealed. Also read `pq.status`.
+5. **Check `pq.key` against the `pq.next` history.** Read `pq.key`. Walk the `TextUpdated` logs for `pq.next` and `pq.key`. The current key set must hash to the `pq.next` that was live before it was revealed. Also read `pq.status`.
 6. **Read ENSIP-31.** Read `payment-preference`. Pick the first asset and chain the buyer can pay. Read `addr(3030)` for Hedera, or `addr(60)` for EVM.
 7. **Pay with x402 on Hedera.** Call `GET /api/x402/check?target=...` from the endpoint found in step 2. Pay USDC `0.0.429274` through the Blocky402 facilitator. Receive the signed report.
 
@@ -106,7 +106,7 @@ sequenceDiagram
     C->>UR: data accounts[...] + consents
     C->>C: verify EIP-712 / ERC-1271
     C->>UR: text pq.key, pq.next, pq.status
-    C->>R: TextChanged logs for pq.next
+    C->>R: TextUpdated logs for pq.next
     C->>C: hash(pq.key set) == previous pq.next
     C->>UR: data payment-preference, addr(3030)
     C->>D: GET /api/x402/check
@@ -173,7 +173,7 @@ Resolver roles come from `research/sponsors/ens.md` §3. The roles are `ROLE_SET
 
 | Step | Who | Call | What changes |
 |---|---|---|---|
-| Spawn | orchestrator (`ROLE_REGISTRAR`) | deploy resolver, `createSubname`, grants, records | New name resolves with all records |
+| Spawn (on a Watchlist purchase) | orchestrator (`ROLE_REGISTRAR`) | deploy resolver, `createSubname`, grants, records | New name resolves with all records |
 | Prune | orchestrator (`ROLE_UNREGISTER`) | unregister | Name stops resolving. Old resolver keeps its records, but no name points at it |
 | Regrow (weak service) | orchestrator | spawn again with a new offer or price | New name or same label with new records |
 | Regrow (compromised) | orchestrator, owner-committed `pq.next` | unregister, `createSubname`, restore records from the committed set | Name returns with the new key set. `pq.key` equals the old `pq.next` preimage hash |
@@ -183,7 +183,7 @@ Rule: the orchestrator never invents a successor key. It restores exactly the se
 ```mermaid
 stateDiagram-v2
     [*] --> active: spawn (createSubname + records)
-    active --> winding_down: no outside buyer for N hours
+    active --> winding_down: Watchlist subscription expires
     winding_down --> pruned: ROLE_UNREGISTER
     winding_down --> active: buyer returns
     pruned --> active: regrow with new offer

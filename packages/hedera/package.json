@@ -5,7 +5,12 @@
   "description": "Hedera SDK, x402, HCS, schedules, DeFi",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./constants": "./src/constants.ts",
+    "./registry": "./src/registry.ts",
+    "./mirror": "./src/mirror/index.ts",
+    "./keys": "./src/keys/index.ts",
+    "./hcs": "./src/hcs/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -19,6 +24,10 @@
     "@x402/fetch": "2.33.0",
     "@x402/hedera": "2.33.0",
     "openai": "7.71.0",
-    "viem": "2.58.10"
+    "viem": "2.58.10",
+    "@bunker/core": "workspace:*",
+    "@bunker/db": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "zod": "4.6.7"
   }
 }

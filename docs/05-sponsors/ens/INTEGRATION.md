@@ -18,7 +18,7 @@ Sources: `research/sponsors/ens.md` (call it R-ENS), docs.ens.domains, `@ensdoma
 | 5 | EAC grants | `eac.ts` |
 | 6 | Writing records | `records.ts`, `ensip25.ts`, `ensip26.ts`, `ensip28.ts`, `ensip31.ts`, `erc7930.ts`, `data.ts` |
 | 7 | Reading live | `resolve.ts` |
-| 8 | Prune and regrow | `fleet.ts` |
+| 8 | Prune, spawn per customer and regrow | `fleet.ts` |
 | 9 | Forbidden-edit proof | `scripts/demo/forbidden-edit.ts` |
 | 10 | Gas and cost | n/a |
 | 11 | Failure modes | n/a |
@@ -63,8 +63,8 @@ Steps (all signed by the owner wallet, script `scripts/setup/ens-register.ts`):
 
 | # | Call | Notes |
 |---|---|---|
-| 1 | `MockUSDC.mint(owner, amount)` | No access control. `amount` at or above `getRegisterPrice(label, duration, token)` |
-| 2 | `MockUSDC.approve(ETHRegistrar, price)` | Forget it and `register` reverts |
+| 1 | `MockUSDC.mint(owner, amount)` | No access control. `getRegisterPrice(label, duration, token)` returns a tuple `(base, premium)`. Mint at least `base + premium` (live: `bunkerdesk` for 1 year = 8.000021 MockUSDC `[OBSERVED 6 Dec]`) |
+| 2 | `MockUSDC.approve(ETHRegistrar, base + premium)` | Forget it and `register` reverts |
 | 3 | Predict or deploy the resolver first (§4) | Needed to avoid the zero-resolver trap |
 | 4 | `ETHRegistrar.makeCommitment(label, owner, secret, subregistry, resolver, duration, referrer)` | View call. `secret` is random 32 bytes. Save it to a file with mode 600 |
 | 5 | `ETHRegistrar.commit(commitment)` | Wait for it to be mined |
@@ -80,19 +80,22 @@ Sketch:
 
 ```ts
 // register.ts (sketch; ABI fragments [VERIFY] against the deployed ETHRegistrar)
-const price = await pc.readContract({ address: ETH_REGISTRAR, abi, functionName: 'getRegisterPrice',
-  args: [label, duration, MOCK_USDC] });
+const [base, premium] = await pc.readContract({ address: ETH_REGISTRAR, abi, functionName: 'getRegisterPrice',
+  args: [label, duration, MOCK_USDC] });   // tuple (base, premium)
+const price = base + premium;
 await wc.writeContract({ address: MOCK_USDC, abi: erc20, functionName: 'mint', args: [owner, price] });
 await wc.writeContract({ address: MOCK_USDC, abi: erc20, functionName: 'approve', args: [ETH_REGISTRAR, price] });
 const commitment = await pc.readContract({ address: ETH_REGISTRAR, abi, functionName: 'makeCommitment',
-  args: [label, owner, secret, ZERO_ADDR /* subregistry: set later */, resolver, duration, ZERO_ADDR /* referrer */] });
+  args: [label, owner, secret, ZERO_ADDR /* subregistry: set later */, resolver, duration, zeroHash /* referrer: bytes32 */] });
 await wc.writeContract({ address: ETH_REGISTRAR, abi, functionName: 'commit', args: [commitment] });
 await sleep(70_000);
 await wc.writeContract({ address: ETH_REGISTRAR, abi, functionName: 'register',
-  args: [label, owner, secret, ZERO_ADDR, resolver, duration, MOCK_USDC, ZERO_ADDR] });
+  args: [label, owner, secret, ZERO_ADDR, resolver, duration, MOCK_USDC, zeroHash] });
 ```
 
-`[VERIFY]` the referrer type (bytes32 or address) and whether a zero `subregistry` is accepted at register time. Alternative: pass the UserRegistry address at register time if it is deployed first. Pick one and keep it identical in both calls.
+Types `[OBSERVED 6 Dec]`: `referrer` is `bytes32` (use `zeroHash`) and `duration` is `uint64`. `[VERIFY]` whether a zero `subregistry` is accepted at register time. Alternative: pass the UserRegistry address at register time if it is deployed first. Pick one and keep it identical in both calls.
+
+`bunkerdesk.eth` is available `[OBSERVED 6 Dec]`.
 
 ## 3. UserRegistry and subnames
 
@@ -100,7 +103,7 @@ await wc.writeContract({ address: ETH_REGISTRAR, abi, functionName: 'register',
 |---|---|---|---|
 | 1 | Deploy UserRegistry under the parent | `deploySubregistry` (via VerifiableFactory) | owner |
 | 2 | Set it as the parent's subregistry | `setSubregistry` | owner (holds `ROLE_SET_SUBREGISTRY`) |
-| 3 | Grant the orchestrator `ROLE_REGISTRAR` and `ROLE_UNREGISTER` on the UserRegistry | `grantRoles` | owner |
+| 3 | Grant the orchestrator `ROLE_REGISTRAR` and `ROLE_UNREGISTER` on the UserRegistry | `grantRoles` (works on the UserRegistry; it is disabled only on PermissionedResolver) `[VERIFY]` | owner |
 | 4 | Spawn a name | `createSubname({ registryAddress, label, owner, subregistryAddress, resolverAddress, roleBitmap, expires })` | orchestrator |
 
 Registry roles (R-ENS §3):
@@ -153,6 +156,8 @@ Use a deterministic salt per agent label so the address can be predicted before 
 
 ## 5. EAC grants
 
+`grantRoles` is **disabled** on PermissionedResolver: it reverts `EACCannotGrantRoles` `[OBSERVED 6 Dec]`. Use `grantSetterRoles(bytes setter, address account)` (ensjs `grantResolverRoles({ scope: 'setter' })`).
+
 Resolver roles (R-ENS §3):
 
 | Role | Bit |
@@ -174,14 +179,14 @@ Resource for a text key: `BigInt(keccak256(toHex("threat.level")))`. `[VERIFY]` 
 
 Not granted to anyone but the owner: `pq.next`, `pq.alg`, `addr`, `payment-preference`, `accounts[...]`, all `agent-*`.
 
-ENS-H5 sharing: `watch` can pass the role only if it holds the admin role (`ROLE_SET_TEXT << 128n`) for that resource. Grant `watch` the admin role for `threat.level` in step one `[VERIFY]`. Then:
+ENS-H5, redesigned: the old idea ("watch passes its role on") is unworkable without root admin. Instead, **the owner grants the backup watcher directly** with `grantSetterRoles`. The owner holds the root, so no admin role is handed to `watch`.
 
 ```ts
 // eac.ts (sketch)
 const resource = BigInt(keccak256(toHex('threat.level')));
-await ownerWallet.grantResolverRoles({ /* resolver, resource, roles: 1n << 4n, account: watchAddr */ });
-// watch shares with the backup (signed by the watch key):
-await watchWallet.grantResolverRoles({ /* same resource and role, account: backupAddr */ });
+await ownerWallet.grantResolverRoles({ scope: 'setter', /* resolver, setter for threat.level, account: watchAddr */ });
+// the owner grants the backup watcher directly (signed by the owner key):
+await ownerWallet.grantResolverRoles({ scope: 'setter', /* same setter, account: backupAddr */ });
 ```
 
 Hard limit: 15 holders per role per resource.
@@ -197,7 +202,7 @@ ABI names below are from R-ENS §5 and §6. `[VERIFY]` signatures before use.
 | Record type | Resolver call | ensjs `setRecords`? |
 |---|---|---|
 | text | `setText(bytes dnsName, string key, string value)` `[VERIFY]` | yes |
-| addr (coin type) | `setAddr(bytes dnsName, uint256 coinType, bytes value)` `[VERIFY]` | yes (coins) |
+| addr (coin type) | `setAddress(bytes name, uint256 coinType, bytes value)` (not `setAddr`) `[OBSERVED 6 Dec]` | yes (coins) |
 | data (ENSIP-24) | `setData(bytes dnsName, string key, bytes value)`, interface id `0xeb4b73bb` | **no**: hand-roll |
 | batch | `multicall(bytes[])` `[VERIFY]` | n/a |
 
@@ -323,7 +328,7 @@ The buyer client reads the record, picks the first entry it can pay, then reads 
 | Coin type | Value |
 |---|---|
 | 60 | the agent's 20-byte EVM address |
-| 3030 (SLIP-44 Hedera) | `[VERIFY]` the byte encoding. Candidates: (a) the 20-byte EVM alias of the account; (b) the long-zero address; (c) ASCII `0.0.N`. ENS stores `bytes`; no ENSIP defines Hedera. Our pick for the build: (a) for ECDSA agent accounts, written as raw bytes, and say so in `agent-context`. Record the choice in FEEDBACK |
+| 3030 (SLIP-44 Hedera) | `[VERIFY]` the byte encoding (in OPEN-QUESTIONS). Candidates: (a) the 20-byte EVM alias of the account; (b) the long-zero address; (c) ASCII `0.0.N`. ENS stores `bytes`; no ENSIP defines Hedera. Our pick for the build: (a) for ECDSA agent accounts, written as raw bytes, and say so in `agent-context`. Record the choice in FEEDBACK |
 
 The x402 `payTo` is a Hedera account ID. If the buyer needs `0.0.N`, it derives it from the alias through the mirror node. This is a documented gap, not a solved one.
 
@@ -347,7 +352,7 @@ Rules:
 - Reads go through the Universal Resolver proxy. viem 2.35 or newer knows the address for Sepolia.
 - Text: `getEnsText`. Address: `getEnsAddress` with `coinType`. Data: hand-rolled (§6.7).
 - Roles: ensjs `hasRoles`, `getNameRolesForAccount`, `getRecordKeys`.
-- History: `getLogs` on the agent's resolver for `TextChanged` (`pq.next`, `pq.key`). `[VERIFY]` the v2 event signature (the setter takes a DNS name; the event may still index the node).
+- History: `getLogs` on the agent's resolver for `TextUpdated(uint256 indexed recordId, string indexed keyHash, string key, string value)` (`pq.next`, `pq.key`) `[OBSERVED 6 Dec]`. It is not `TextChanged`.
 - Use finalized blocks for the succession check.
 
 Sketch of `resolve.ts` return shape:
@@ -393,7 +398,7 @@ sequenceDiagram
     H->>R: set new pq.next (owner only)
 ```
 
-Weak-service prune (ENS-H3, first branch): the orchestrator reads buyer counts from HCS `books`. A service with no outside buyer for N hours (N is set in config) is pruned. `[ASSUMED]` that `books` carries a per-service buyer count; check with the Hedera package owner.
+Fleet lifecycle (ENS-H3, replaces the "no outside buyer for N hours" trigger, which would never fire): when an outside agent buys the Watchlist, the orchestrator spawns a subname `watch-<customer>.<parent>` with its own resolver, and prunes it when the subscription expires. The expiry is read from HCS `books`. `[ASSUMED]` that `books` carries the Watchlist purchase and its expiry; check with the Hedera package owner.
 
 ## 9. The forbidden-edit revert proof
 
@@ -403,7 +408,7 @@ Problem: wallets and viem call `eth_estimateGas` first. It reverts and the tx is
 
 ```ts
 // scripts/demo/forbidden-edit.ts (sketch)
-const data = encodeFunctionData({ abi: resolverAbi, functionName: 'setAddr', args: [dns, 60n, newAddrBytes] }); // [VERIFY]
+const data = encodeFunctionData({ abi: resolverAbi, functionName: 'setAddress', args: [dns, 60n, newAddrBytes] }); // [VERIFY]
 const hash = await watchWallet.sendTransaction({ to: resolver, data, gas: 300_000n }); // explicit gas: no estimate, so it lands
 const receipt = await pc.waitForTransactionReceipt({ hash });
 // receipt.status === 'reverted'
@@ -433,7 +438,7 @@ All figures are guesses from comparable contracts. `[UNVERIFIED]` Measure in the
 | `setSubregistry` | 60k | 1 |
 | Deploy one per-agent resolver (proxy plus initialize) | 400k to 800k | 5 or 6 |
 | `createSubname` | 200k to 300k | 6 |
-| `grantRoles` | 60k to 90k | about 8 |
+| `grantSetterRoles` (resolver) and `grantRoles` (registry) | 60k to 90k | about 8 |
 | Record batch per agent (about 10 records) | 400k to 700k | 6 |
 | ERC-8004 `register` | 150k to 250k | 5 |
 | Prune and regrow | 700k to 1.3M | 1 drill |

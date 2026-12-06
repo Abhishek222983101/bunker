@@ -109,11 +109,11 @@ Free: `GET /api/free/check?target=` (grade only, unsigned, rate-limited) and the
 
 | Cost | Amount | Source |
 |---|---|---|
-| Rhizo inference, per request | $0.003 flat (USDC `0.0.429274` or HBAR), testnet free-upstream models | research/sponsors/hedera.md §7 |
-| HCS `TopicMessageSubmit` | $0.0008 per message | HIP-1261 fee table in research. `[VERIFY current testnet fee]` |
+| Rhizo inference, per request | $0.003 flat, OpenAI-compatible at `/v1/chat/completions`; accepts `hedera:testnet` USDC `0.0.429274` (payTo `0.0.11716689`) `[OBSERVED 6 Dec]` | live check 6 Dec |
+| HCS `TopicMessageSubmit` | $0.0008 per message `[OBSERVED 6 Dec]` | live check 6 Dec |
 | x402 settle network fee | $0 to us. The facilitator (fee payer `0.0.7162784`) pays it | research §2 |
 | `TransferTransaction` | $0.0001 | research §5 |
-| `ScheduleCreate` / `ScheduleSign` | not in research. `[VERIFY]` | — |
+| `ScheduleCreate` / `ScheduleSign` | $0.01 / $0.001 `[OBSERVED 6 Dec]` | live check 6 Dec |
 | Hosting | not paid on-chain. We state this | kernel and matrix MPA-H2 |
 
 ### Margin per Check
@@ -133,12 +133,12 @@ Measured signing time is ML-DSA-65 6.35 ms and SLH-DSA-SHA2-128s 1,291 ms on the
 
 | Loop | Rate | Cost per day |
 |---|---|---|
-| `watch`: one batched Rhizo call every 10 min | 144 × $0.003 | 0.432 |
-| `watch`: one HCS `threat` post every cycle | 144 × $0.0008 | 0.115 |
+| `watch`: one batched Rhizo call per batch of new items (event-woken; at most 144 a day, the planning ceiling) | 144 × $0.003 | 0.432 |
+| `watch`: one HCS `threat` post per change or cycle | 144 × $0.0008 | 0.115 |
 | `cfo`: 24 decisions (one Rhizo call + one HCS post each) | 24 × $0.0038 | 0.091 |
 | **Total** | | **≈ 0.64** |
 
-Break-even at this burn is 0.64 / 0.0062 ≈ 103 paid Checks per day. That is high for testnet. The adaptive rule below exists to close that gap: post to HCS on change only, and switch to a cheaper model.
+Break-even at this burn is 0.64 / 0.0062 ≈ 103 paid Checks per day. That is high for testnet. The adaptive rule below exists to close that gap: post to HCS on change only, classify only new items, cache, keep the free tier deterministic and switch to a cheaper model. A hard per-agent daily inference cap stops event-woken agents from overspending. A break-even chart ("N paid Checks per day") sits next to the real P&L. Extra revenue: the Watchlist ($0.05 per account per 24 h), offered to F-graded teams found by the exposure leaderboard.
 
 ### Runway
 
@@ -210,11 +210,13 @@ The CFO cannot pick a destination other than the Bunker accounts and the allow-l
   "threat_level": 0,
   "option": "BONZO_WITHDRAW",
   "asset_in": "0.0.0",
-  "asset_out": "0.0.429274",
+  "asset_out": "0.0.5449",
   "amount_in": "5000000000",
   "min_out": "230000000",
   "confidence": 0.74,
   "reasons": ["threat level rose to 2", "runway 2.4 days", "Bonzo supply rate below swap cost"],
+  "rejected": [{"option": "HOLD", "expected_value_usd": "-0.02"}],
+  "expected_value_usd": "0.05",
   "inputs": [{"name": "hbar_usd", "value": "0.047", "source": "chainlink", "updatedAt": "..."}]
 }
 ```
@@ -227,11 +229,11 @@ The LLM proposes. Code decides. A veto is posted to HCS with its reason like any
 
 | Rule | Effect |
 |---|---|
-| Asset allow-list: HBAR `0.0.0`, USDC `0.0.429274`, WHBAR `0.0.15058` | Veto if the schema names anything else |
+| Asset allow-list: HBAR `0.0.0`, USDC `0.0.429274` (revenue), USDC `0.0.5449` (DeFi), WHBAR `0.0.15058` | Veto if the schema names anything else |
 | Contract allow-list: router `0.0.1414040`, QuoterV2 `0.0.1390002`, LendingPool `0.0.4999355` | Veto otherwise |
-| Slippage cap (default 1%, `[ASSUMED]`) | Veto if `min_out` is below the quote × (1 − cap) |
+| Slippage cap (default 1%, `[ASSUMED]`) | Veto if `min_out` is below the pool's own QuoterV2 quote × (1 − cap). Chainlink deviation is shown and logged, not a veto (the testnet pool is about 3.5× off Chainlink) |
 | Per-decision cap and daily cap (USD, `[ASSUMED]` defaults in config) | Veto above the cap |
-| Chainlink stale (`updatedAt` too old) | Veto swaps. Withdraw and repay still allowed |
+| Chainlink stale (`updatedAt` too old; context input only) | Veto swaps. Withdraw and repay still allowed |
 | Health factor below the floor | Force `BONZO_REPAY` or `BONZO_WITHDRAW`, no LLM needed |
 | Threat L2 or higher | Veto `BONZO_DEPOSIT` and `SWAP_USDC_TO_HBAR` |
 | Drill input present | Allowed, but every record carries `drill: true` |
@@ -277,6 +279,7 @@ Bunker is a new repo started on 6 Dec 2026. The owner's earlier Hedera hackathon
 ## 9. Honest limits
 
 - Hedera keys are classical today. Our PQ signatures are evidence and approvals.
-- "ECDSA fell" is a labelled drill. The attacker bot is handed the old key.
+- The key-compromise drill is a labelled simulation. The attacker bot is handed an old key.
+- The agents cannot pick destinations, and the vault needs the phone co-signature. Enforcement on Hedera is classical ECDSA until PQ keys ship; the sealed hollow accounts are the one quantum-safe-at-rest part.
 - The threat level is a judgement, not a proof.
 - Testnet only unless MPA-X1 is run.

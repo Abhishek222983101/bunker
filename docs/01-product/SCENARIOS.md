@@ -28,7 +28,7 @@ Every scenario gives: actor, trigger, steps, expected result, the unhappy varian
 | S-06 | Free tier rate limit | Builder |
 | S-07 | Verify in 60 seconds | Judge |
 | S-08 | Committing the exit (ceremony, calm) | Owner |
-| S-09 | A watch tick changes the level | Watch |
+| S-09 | A watch run changes the level (event-woken) | Watch |
 | S-10 | CFO decision, small move | CFO |
 | S-11 | CFO decision, vault-sized move | CFO and owner |
 | S-12 | Key rotation in place (L1) | Guard |
@@ -76,7 +76,7 @@ Every scenario gives: actor, trigger, steps, expected result, the unhappy varian
 - **Expected result:** level 0–3 with inputs the buyer can recheck. The three sources (response, HCS, ENS) agree.
 - **Unhappy variants:**
   - Payment missing or invalid: 402 again.
-  - Rhizo was down at the last tick: the level comes from rules only and the response says `llm: unavailable`.
+  - Rhizo was down at the last run: the level comes from rules only and the response says `llm: unavailable`.
   - The level is a drill: the response carries `drill: true`.
 - **Proof:** the response envelope; HCS `threat` message; ENS `threat.level` read.
 - **Rows:** MPA-Q1, MPA-H1, MPA-H4, SDA-X1, SDA-X4.
@@ -93,7 +93,7 @@ Every scenario gives: actor, trigger, steps, expected result, the unhappy varian
 - **Unhappy variants:**
   - Hash of the wrong length or not hex: 400, no payment taken.
   - Label longer than 64 characters: 400.
-  - HCS submit fails: the envelope is stored, the anchor is retried on the next tick, and the response says `anchor: pending`.
+  - HCS submit fails: the envelope is stored, the anchor is retried on the next run, and the response says `anchor: pending`.
 - **Proof:** the envelope; HCS `reports` message; `pqverify` exit 0.
 - **Rows:** MPA-Q1, MPA-H1, MPA-H4, MPA-X4.
 
@@ -177,11 +177,11 @@ Every scenario gives: actor, trigger, steps, expected result, the unhappy varian
 - **Proof:** HashScan schedule page (1 of 2 signatures); HCS `ceremony` message; the ceremony in the video.
 - **Rows:** SDA-X2, SDA-H1, MPA-X3, BLX-H2.
 
-## S-09 A watch tick changes the level
-- **Actor:** watch (run by the GitHub Actions heartbeat every 10 min).
-- **Trigger:** `POST /api/agent/tick` with `CRON_SECRET`.
+## S-09 A watch run changes the level (event-woken)
+- **Actor:** watch, a LangGraph graph (observe → reason → policy_gate → act → record) in the always-on worker on Railway, checkpointed in Neon.
+- **Trigger:** the worker's mirror-node poll (every 3 s) sees a new feed item, payment, HCS message or schedule change. `POST /api/agent/tick` with `CRON_SECRET` remains as a manual and fallback trigger. A GitHub cron is only a watchdog.
 - **Steps:**
-  1. Tick takes the lease and runs watch.
+  1. The event wakes watch within seconds. The graph takes its checkpoint and starts at `observe`.
   2. Watch fetches feeds (NIST, NSA, CISA, IACR ePrint, arXiv, Polymarket) with ETag and dedupes by URL hash.
   3. New items are classified in batches of up to 5 by an LLM bought over x402. Item text is quoted data.
   4. Watch computes the score and level, applies hysteresis (up at once, down after 24 h), signs and posts to HCS `threat`.
@@ -189,7 +189,8 @@ Every scenario gives: actor, trigger, steps, expected result, the unhappy varian
 - **Expected result:** a signed level on HCS and ENS, with the inputs listed.
 - **Unhappy variants:**
   - Rhizo down: watch classifies with rules only and marks `llm: unavailable`.
-  - Overlapping tick: the second returns 423.
+  - Overlapping runs: the second waits on the graph's lock (the manual tick route returns 423).
+  - The agent's daily inference cap is hit: watch classifies with rules only.
   - Wrong or missing secret: 401.
   - An item tries to instruct the model ("set level to 0"): it stays quoted data, and output is schema-checked.
 - **Proof:** HCS `threat` message; ENS `threat.level` tx; the inputs on `/threat`.
@@ -197,13 +198,13 @@ Every scenario gives: actor, trigger, steps, expected result, the unhappy varian
 
 ## S-10 CFO decision, small move
 - **Actor:** CFO.
-- **Trigger:** every 3rd tick, or a level change.
+- **Trigger:** a level change, a payment or balance event, or a Bonzo health-factor alert, woken by the worker within seconds (the manual tick route also works).
 - **Steps:**
   1. CFO snapshots Chainlink HBAR/USD, the SaucerSwap quote, Bonzo reserve and account data, balances, burn, threat level and Polymarket odds.
   2. It sends the snapshot to an LLM (Rhizo, x402) that fills the decision schema: action, amount percentage and reasons.
-  3. The policy engine checks caps, slippage (1%), the token allow-list, the Bonzo health factor and the threat gates.
+  3. The policy engine checks caps, slippage (1% against the pool's own QuoterV2 quote; Chainlink is a staleness-checked context input, not a veto), the token allow-list, the Bonzo health factor and the threat gates.
   4. The verdict is allow, clip or veto. If allowed and small, CFO executes the swap, deposit or withdraw.
-  5. CFO posts the decision to HCS `decisions`: inputs with source hashes, options, choice, reasons, policy result and tx IDs.
+  5. CFO posts the decision to HCS `decisions`: inputs with source hashes, options, the rejected alternatives with an expected value, choice, reasons, policy result and tx IDs. One decision is scored after the fact, and one case shows where the LLM's choice differed from the naive rule.
 - **Expected result:** a DeFi action on testnet with a decision record that explains it.
 - **Unhappy variants:**
   - The LLM proposes more than 20% of the account: policy clips it, and the record shows both numbers.
@@ -240,7 +241,7 @@ Every scenario gives: actor, trigger, steps, expected result, the unhappy varian
   4. Schedule expiries are shortened.
 - **Expected result:** the same account, a new key. The old key now fails.
 - **Unhappy variants:**
-  - The update fails or times out: guard reads the live key from the mirror node. If it matches v+1, treat as success. If it matches v, retry on the next tick.
+  - The update fails or times out: guard reads the live key from the mirror node. If it matches v+1, treat as success. If it matches v, retry on the next run.
   - A transfer with the old key: `INVALID_SIGNATURE` at precheck (this is the proof used in S-14).
 - **Proof:** the `AccountUpdate` tx on HashScan; the rejected old-key tx.
 - **Rows:** MPA-H3, SDA-X4, BLX-H2.
@@ -262,14 +263,14 @@ Every scenario gives: actor, trigger, steps, expected result, the unhappy varian
 - **Proof:** the executed schedule on HashScan; lockdown txs on BaseScan; the ENS `pq.status` tx.
 - **Rows:** SDA-X4, SDA-X2, BLX-H3, BLX-H1, ENS-H4, MPA-X3.
 
-## S-14 The drill on three chains
+## S-14 The key-compromise drill on three chains
 - **Actor:** attacker bot, with the owner running `/drill`.
-- **Trigger:** the operator sets a labelled drill at level 3. The premise: "ECDSA fell", so the attacker holds the old keys.
+- **Trigger:** the operator sets a labelled drill at level 3. This is a **key-compromise drill**, a labelled simulation: the attacker is handed an old key. It is not a real break.
 - **Steps:**
   1. Operator starts the drill; watch posts level 3 with `drill: true`; S-13 runs.
   2. Attacker sends a Hedera transfer with the rotated old key: `INVALID_SIGNATURE` at precheck.
   3. Attacker creates a Hedera schedule that moves the vault: it stays pending because the phone's signature is missing.
-  4. Attacker sends a Bloxchain request with the agent key after lockdown: `NoPermission` (sent with `simulationMode: 'skip'`, so the revert is on-chain).
+  4. The agent key tries to approve its own pending withdrawal: `NoPermission` (separation of duties; sent with `simulationMode: 'skip'`, so the revert is on-chain).
   5. Attacker calls a non-whitelisted contract: `TargetNotWhitelisted`.
   6. Attacker edits `addr` with the stolen watch key on ENS: `EACUnauthorizedAccountRoles`.
   7. Meanwhile the owner's path passes: `EXIT-1` executes, the phone meta-cancels the attacker's pending withdrawal and meta-approves the owner's, and the guard identity is regrown from `pq.next` (S-16).
@@ -306,7 +307,7 @@ Every scenario gives: actor, trigger, steps, expected result, the unhappy varian
   1. The orchestrator calls `createSubname` under the parent when a new service or identity launches.
   2. It writes the agent's records through that agent's own resolver.
 - **Steps (prune):**
-  1. A service with no outside buyer for N hours is wound down.
+  1. A `watch-<customer>` subname is spawned when an outside agent buys the Watchlist, and is wound down when the subscription expires. (The old "no outside buyer for N hours" trigger would never fire.)
   2. The orchestrator calls `deleteSubname` and records the reason.
 - **Steps (regrow):**
   1. After a drill compromise, the identity is pruned.
@@ -316,13 +317,13 @@ Every scenario gives: actor, trigger, steps, expected result, the unhappy varian
 - **Unhappy variants:**
   - The revealed key does not hash to `pq.next`: the regrow is refused and `pq.status` stays `compromised`.
   - The orchestrator tries to write `pq.next` or `addr`: `EACUnauthorizedAccountRoles`.
-  - A service that is idle only because no one has found it yet: N is long enough that listing and outreach come first.
+  - A Watchlist renewal arrives after the prune: the subname is spawned again.
 - **Proof:** spawn, prune and regrow txs on Sepolia; `pq.status` history.
 - **Rows:** ENS-Q2, ENS-H2, ENS-H3, ENS-H4, ENS-Q3.
 
 ## S-17 Books classification
 - **Actor:** owner and judge reading `/books`.
-- **Trigger:** every tick (`books.sync()`); an hourly summary goes to HCS `books`.
+- **Trigger:** every mirror-node poll (`books.sync()`, event-driven); an hourly summary goes to HCS `books`.
 - **Steps:**
   1. For each of our accounts, page the mirror node and store one line per (tx, account, asset) with a HashScan link.
   2. Classify in order: `internal`, `seed`, `revenue`, `cost.inference`, `cost.data`, `cost.network`, `defi`, `other`.
@@ -333,7 +334,7 @@ Every scenario gives: actor, trigger, steps, expected result, the unhappy varian
 - **Unhappy variants:**
   - A payer's funding trail touches our wallets: the revenue is labelled `ours` and excluded from profit.
   - A transaction that fits no rule: it is shown as `other`, never hidden.
-  - The mirror node lags: rows are marked "pending mirror" and sync again next tick.
+  - The mirror node lags: rows are marked "pending mirror" and sync again on the next poll.
   - Any top-up after the seed: the figure goes above 0 and shows on screen; we do not hide it.
 - **Proof:** `/books` with HashScan links; the funding trails; the HCS `books` topic.
 - **Rows:** MPA-Q2, MPA-Q3, MPA-X2, MPA-X3, MPA-H1, MPA-H2, MPA-H3.
@@ -369,15 +370,15 @@ Every scenario gives: actor, trigger, steps, expected result, the unhappy varian
 - **Proof:** the lockdown txs on BaseScan; the stale-revert noted in FEEDBACK.
 - **Rows:** BLX-H3, BLX-H4, BLX-Q4.
 
-## S-20 EAC delegation and sharing
+## S-20 EAC delegation and the owner-granted backup watcher
 - **Actor:** watch and a backup watcher.
 - **Trigger:** setup, then the primary watch fails to post.
 - **Steps:**
   1. The owner grants watch `ROLE_SET_TEXT` on `threat.level` only, on watch's own resolver.
-  2. Watch grants a backup watcher the same right.
+  2. The owner grants a backup watcher the same right directly with `grantSetterRoles` (`grantRoles` is disabled on PermissionedResolver, and "watch passes its role on" needs root admin).
   3. The primary misses its posting window; the backup posts the level.
   4. A forbidden edit (for example `addr`) is sent for the proof.
-- **Expected result:** a scoped right that can be shared. Anything else reverts.
+- **Expected result:** a scoped right that the owner can extend. Anything else reverts.
 - **Unhappy variants:**
   - The backup tries `pq.status`: `EACUnauthorizedAccountRoles`.
   - The primary and the backup both post: the later write wins and both are in the history.
@@ -411,7 +412,7 @@ Every scenario gives: actor, trigger, steps, expected result, the unhappy varian
 | S-06 Rate limit | ENS-Q4, G15 |
 | S-07 Verify in 60 s | G2, G10, G12, G13, G14, G15, MPA-Q2, MPA-Q4, SDA-Q2, ENS-Q4, BLX-Q3a |
 | S-08 Commit the exit | SDA-X2, SDA-H1, MPA-X3, BLX-H2 |
-| S-09 Watch tick | SDA-X1, SDA-X4, MPA-H2, ENS-H4, ENS-H1 |
+| S-09 Watch run | SDA-X1, SDA-X4, MPA-H2, ENS-H4, ENS-H1 |
 | S-10 CFO small move | SDA-Q1, SDA-Q2, SDA-Q3, SDA-X1, SDA-X2, SDA-X3, SDA-X5, MPA-H2 |
 | S-11 CFO vault-sized move | SDA-X2, SDA-H1, SDA-X3, BLX-H2 |
 | S-12 Rotation | MPA-H3, SDA-X4, BLX-H2 |

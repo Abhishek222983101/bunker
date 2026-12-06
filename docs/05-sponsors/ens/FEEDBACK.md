@@ -151,7 +151,7 @@ Rules for this file:
 
 | Field | Detail |
 |---|---|
-| What happened | Our succession check needs the ordered history of `pq.next` and `pq.key` writes. We expect `TextChanged` logs but we have not confirmed the v2 event shape, given setters take a DNS name |
+| What happened | Our succession check needs the ordered history of `pq.next` and `pq.key` writes. We found `TextUpdated(uint256 indexed recordId, string indexed keyHash, string key, string value)` logs (not `TextChanged`) [OBSERVED 6 Dec]. We expected `TextChanged` logs but we have not confirmed the v2 event shape, given setters take a DNS name |
 | Evidence | R-ENS §3 and §5 (setter signature); event not checked |
 | Impact | If events omit the value or the key, a verifier needs an indexer |
 | Suggestion | Document the event signatures on the permissioned-resolver page |
@@ -223,7 +223,7 @@ Measured values to fill in:
 | `register` gas | 300k to 450k | ⏳ |
 | Resolver proxy deploy gas | 400k to 800k | ⏳ |
 | `createSubname` gas | 200k to 300k | ⏳ |
-| `grantRoles` gas | 60k to 90k | ⏳ |
+| `grantSetterRoles` gas | 60k to 90k | ⏳ |
 | Record batch gas per agent | 400k to 700k | ⏳ |
 | Text-key resource encoding | `keccak256` of key string | ⏳ |
 | `multicall` on the resolver | assumed present | ⏳ |

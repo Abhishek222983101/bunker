@@ -18,7 +18,8 @@
     "db:generate": "pnpm --filter @bunker/db db:generate",
     "db:migrate": "pnpm --filter @bunker/db db:migrate",
     "secrets": "tsx scripts/setup/gen-secrets.ts",
-    "env:push": "tsx scripts/ops/env-push.ts"
+    "env:push": "tsx scripts/ops/env-push.ts",
+    "proofs:sync": "tsx scripts/ops/proofs-sync.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
@@ -26,6 +27,17 @@
     "fast-check": "^4.11.0",
     "tsx": "4.23.15",
     "typescript": "^5.9.3",
-    "vitest": "5.1.2"
-  }
+    "vitest": "5.1.2",
+    "@bunker/core": "workspace:*",
+    "@bunker/hedera": "workspace:*",
+    "@bunker/db": "workspace:*",
+    "@hiero-ledger/sdk": "2.90.1",
+    "drizzle-orm": "0.45.4"
+  },
+  "pnpm": {
+    "overrides": {
+      "@hiero-ledger/sdk": "2.90.1"
+    }
+  },
+  "type": "module"
 }

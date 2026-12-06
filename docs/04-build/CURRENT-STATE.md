@@ -16,8 +16,8 @@ A module is `real` only when its proof link opens and shows the thing.
 ## `packages/core` (pure logic, no network)
 | Module | What it does | Status |
 |---|---|---|
-| `pq/` | Envelope format; ML-DSA-65 and SLH-DSA-128s sign and verify; key derivation | planned |
-| `canonical/` | RFC 8785 canonical JSON and SHA-384 payload hash | planned |
+| `pq/` | Envelope format; ML-DSA-65 and SLH-DSA-128s sign and verify; key derivation | real (envelopes, derivation, Hedera ECDSA; 9 tests) |
+| `canonical/` | RFC 8785 canonical JSON and SHA-384 payload hash | real (in `pq/canonical.ts`) |
 | `policy/` | Policy engine: caps, slippage, allow-list, health factor, threat gates, exit rule | planned |
 | `threat/` | Score, level and hysteresis | planned |
 | `grade/` | Quantum-exposure grade A–F | planned |
@@ -25,12 +25,12 @@ A module is `real` only when its proof link opens and shows the thing.
 ## `packages/hedera`
 | Module | What it does | Status |
 |---|---|---|
-| `client.ts` | SDK client, retries, timeouts | planned |
-| `keys/` | Encrypted key storage, in-place rotation, mirror reconciliation | planned |
-| `accounts/` | Agent accounts, 2-of-2 vault, sealed hollow accounts, USDC association | planned |
-| `hcs/` | Topics, envelope anchors, read-back | planned |
-| `schedules/` | `ScheduleCreate` for the phone, signature attach, `ScheduleSign` to fire | planned |
-| `mirror/` | Typed mirror-node client with paging and backoff | planned |
+| `client.ts` | SDK client, retries, timeouts | real |
+| `keys/` | Encrypted key storage, in-place rotation, mirror reconciliation | real (storage + reconcile; rotate() in P8.1) |
+| `accounts/` | Agent accounts, 2-of-2 vault, sealed hollow accounts, USDC association | real for 4 agents (`scripts/setup/hedera-accounts.ts`); vault + sealed in P6.1 |
+| `hcs/` | Topics, envelope anchors, read-back | real (5 topics, one-chunk anchors) |
+| `schedules/` | `ScheduleCreate` for the phone, signature attach, `ScheduleSign` to fire | spike real (P1.6, D35); module in P6 |
+| `mirror/` | Typed mirror-node client with paging and backoff | real |
 | `books/` | Ledger sync, classification, outside vs ours, runway | planned |
 | `x402/seller.ts` | Paid routes through Blocky402, bazaar listing | planned |
 | `x402/buyer.ts` | Paying fetch with caps and asset policy | planned |

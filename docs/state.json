@@ -1,8 +1,8 @@
 {
   "project": "bunker",
-  "phase": "P0 done",
-  "next": "P1.1 (lane A) \u00b7 B0 \u00b7 P5 \u00b7 P9a \u00b7 PE.1 when the owner says go",
-  "updated": "2026-12-06T10:15+05:30",
+  "phase": "P2",
+  "next": "P2.2 check engine",
+  "updated": "2026-12-06T11:15+05:30",
   "deadline": "2026-12-06T22:30+05:30",
   "submit_target": "2026-12-06T21:30+05:30",
   "lanes": {

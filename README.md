@@ -15,13 +15,14 @@
 <img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## The problem
-- **The agent economy runs on classical keys, and on Hedera they are public by design.** The mirror node publishes every account key and token key.
-- **This week, Q-Day moved from theory to planning.** The NSA said "immediately accelerate", NIST said "aggressively accelerate", and new lattice cryptanalysis was published. Dated sources are in [ARCH §2](docs/02-architecture/SYSTEM-ARCHITECTURE.md).
+- **Today's pain: nobody checks the counterparty before paying.** Before an agent pays or swaps, it needs to ask: who can mint, freeze or wipe this token, or move this account's money? Bunker's **Check** answers that in one call. Testnet USDC `0.0.429274` grades **F**, which is a real finding.
+- **The long-horizon reason is post-quantum exposure.** The agent economy runs on classical keys, and on Hedera they are public by design.** The mirror node publishes every account key and token key.
+- **This week, Q-Day moved from theory to planning.** The NSA said "immediately accelerate", NIST said "aggressively accelerate", and new lattice cryptanalysis was published. Dated sources are in [ARCH §2](docs/02-architecture/SYSTEM-ARCHITECTURE.md). `[VERIFY]` the Anthropic lattice-paper date and the NSA and NIST quotes against the primary URLs before filming.
 - **Agents are badly placed to respond.** They don't read papers, they can't keep an offline secret, and they sign around the clock.
 - **Today's post-quantum "canaries" all react after the break.**
 
 ## What Bunker does
-Bunker is a small company of agents. It runs four steps:
+Bunker is a small company of agents. They run always-on on Railway and wake within seconds of an event (see [How it runs](#how-it-runs)). Four steps:
 
 | Step | What happens |
 |---|---|
@@ -42,7 +43,13 @@ Bunker is a small company of agents. It runs four steps:
 
 Each commitment is signed with two post-quantum signature families and anchored on HCS and ENS.
 
-**Under threat, an agent can only trigger an exit that already exists.** It can never write a new destination, loosen a rule or choose a successor key. So a stolen agent key or a prompt-injected agent cannot send money anywhere new, on any of the three chains.
+**Under threat, an agent can only trigger an exit that already exists.** It can never write a new destination, loosen a rule or choose a successor key. What that buys, chain by chain:
+- **All chains:** the *agents* cannot pick a destination, so a prompt-injected agent has no way to name a new one.
+- **Hedera:** the vault needs the phone co-signature (2 of 2).
+- **Base:** the loss is bounded by a small float. Bloxchain gates target and selector, not recipient or amount.
+- **Post-quantum signatures** (ML-DSA-65 + SLH-DSA-128s) are attestations and evidence. On-chain enforcement is classical ECDSA until Hedera ships PQ keys.
+- **Sealed accounts** (hollow, never signed) are the one part that is quantum-safe at rest.
+- **Key rotation** is hygiene, not quantum protection.
 
 <img src="docs/02-architecture/visuals/02-pre-committed-exits.svg" width="100%" alt="Pre-committed exits: humans commit destinations, the lockdown and the next keys while calm; under threat agents can only fire them.">
 
@@ -53,13 +60,14 @@ Each commitment is signed with two post-quantum signature families and anchored 
 
 | Layer | Choice | Why |
 |---|---|---|
-| App + API | Next.js 16 on Vercel; Neon Postgres (Drizzle) | One deploy for UI, x402 routes, MCP and the cron tick; $0 hosting |
+| App + API | Next.js 16 on Vercel; Neon Postgres (Drizzle) | One deploy for UI, x402 routes and MCP. The tick route stays as a manual and fallback trigger |
+| Agent runtime | `apps/worker` on Railway: one LangGraph graph per agent (observe → reason → policy_gate → act → record), checkpointed in Neon; Hedera Agent Kit v4 policies | Always on. Mirror-node polling every 3 s wakes agents on payments, HCS messages, schedule changes and new feed items. The phone approval is a LangGraph `interrupt()`. Agent Kit policies refuse transfers to non-committed destinations before signing. GitHub cron is only a watchdog |
 | Hedera | `@hiero-ledger/sdk` 2.90.1, `@x402/hedera` via Blocky402, mirror node, HCS, Schedules | Native accounts, schedules and KeyLists make pre-committed exits possible |
 | ENS | viem on Sepolia ENSv2 (PermissionedResolver, UserRegistry, EAC) | Per-agent names with per-record permissions |
 | Bloxchain | `@bloxchain/sdk` on Base Sepolia (official BasicFactory) | Split authority and on-chain allow, reject and review |
 | Post-quantum | `@noble/post-quantum`: ML-DSA-65 + SLH-DSA-SHA2-128s | Two unrelated hardness assumptions (lattices and hashes) |
 | Independent verifier | Rust `crates/pqverify` | Proof that our envelopes verify outside our own stack |
-| Bunker Key | An installable PWA at `/key` under the CSP `connect-src 'none'` | Offline by construction: QR in, animated QR out |
+| Bunker Key | An installable PWA at `/key` under a strict CSP | The CSP blocks network APIs (`connect-src 'none'`). Airplane mode, `default-src 'self'` and `form-action 'none'` complete it. QR in, animated QR out |
 
 The full design is in [SYSTEM-ARCHITECTURE.md](docs/02-architecture/SYSTEM-ARCHITECTURE.md): modules, API, data model, sequence diagrams, state machines, threat model and costs. There are 17 Mermaid sources in [`docs/02-architecture/diagrams/`](docs/02-architecture/diagrams).
 
@@ -87,6 +95,9 @@ The full design is in [SYSTEM-ARCHITECTURE.md](docs/02-architecture/SYSTEM-ARCHI
 ## See it work
 <!-- P10: the 2 x 2 demo GIF table from docs/03-design/README-VISUALS.md §5 -->
 ⏳ Demo GIFs and the video link are added when the UI is live. Until then, follow the [demo script](docs/07-submission/DEMO-SCRIPT.md).
+
+## How it runs
+The agents are not a cron job. `apps/worker` on Railway is always on and polls the mirror node every 3 s. A payment, an HCS message, a schedule change or a new feed item wakes the right agent within seconds. Each agent is a LangGraph graph (observe → reason → policy_gate → act → record), checkpointed in Neon. The phone approval is a LangGraph `interrupt()`. The `/agents` page shows the nodes lighting up. The GitHub cron only checks that the worker is alive. `/api/agent/tick` remains as a fallback and a manual trigger.
 
 ## Verify it in 60 seconds
 You don't need any of our keys.
@@ -129,7 +140,7 @@ Proof links fill in as each phase lands. The live list is [docs/06-proofs/PROOFS
 | Agent records | ENSIP-25 (ERC-8004 link), ENSIP-26 endpoints (MCP, A2A, web), ENSIP-28 accounts with signed consent, ENSIP-31 payment preference, `addr(60)` and `addr(3030)` | `packages/ens/src/records/`, `packages/ens/src/consent/` | ⏳ |
 | Post-quantum succession | `pq.alg`, `pq.key`, `pq.next`, `pq.status`, plus a [draft ENSIP](docs/05-sponsors/ens/DRAFT-ENSIP-PQ-SUCCESSION.md) | `packages/ens/src/records/` | ⏳ |
 | Per-record permissions | One PermissionedResolver per agent, with an EAC role per text key. Watch may write only `threat.level`; a forbidden edit reverts on-chain | `packages/ens/src/eac/` | ⏳ |
-| Fleet lifecycle | Spawn, prune and regrow subnames; a compromised identity regrows from `pq.next` | `packages/ens/src/fleet/` | ⏳ |
+| Fleet lifecycle | A `watch-<customer>` subname is spawned when an outside agent buys the Watchlist and pruned on expiry. The owner grants the backup watcher directly. A compromised identity regrows from `pq.next` | `packages/ens/src/fleet/` | ⏳ |
 | Cold agent | Name only, then endpoints, then verify, then pay, then verify the report | `scripts/demo/cold-agent.ts` | ⏳ |
 
 ### ParticleCS / Bloxchain: governed vault fleet
@@ -138,7 +149,7 @@ Proof links fill in as each phase lands. The live list is [docs/06-proofs/PROOFS
 | Fleet | A **Bunker Vault** (our float) and a **Client Vault** (labelled demo client), minted from the official BasicFactory on Base Sepolia. Addresses are resolved from the package, never hard-coded | `packages/bloxchain/src/fleet/`, `scripts/setup/blox-fleet.ts` | ⏳ |
 | Split authority | Owner, broadcaster, recovery (derived on the phone), agent requester, phone reviewer | `packages/bloxchain/src/roles/` | ⏳ |
 | Routine versus review | Routine payments go through `requestAndApproveExecution`. Withdrawals go through a timelock and wait PENDING until the phone meta-approves or meta-cancels | `packages/bloxchain/src/requests/`, `packages/bloxchain/src/review/` | ⏳ |
-| On-chain rejects | `TargetNotWhitelisted` and `NoPermission`, mined (simulation skipped) so the revert has a link | `scripts/bloxchain/proofs.ts` | ⏳ |
+| On-chain rejects | Headline: separation of duties. The agent tries to approve its own pending withdrawal and hits `NoPermission`. Second: `TargetNotWhitelisted`. Both mined (simulation skipped) so the revert has a link | `scripts/bloxchain/proofs.ts` | ⏳ |
 | Lockdown at L3 | An owner-signed lockdown that the guard broadcasts across the fleet | `packages/bloxchain/src/lockdown/` | ⏳ |
 | Feedback | [`FEEDBACK.md`](FEEDBACK.md) (11 items) plus the builder form | `FEEDBACK.md` | ⏳ |
 
@@ -156,8 +167,15 @@ Each partner folder has an overview with proof slots, the end-to-end integration
 | **Gross margin** | **≈ $0.0062 (62%)** |
 
 **Other lines:**
-- **Threat feed** ($0.001 per read): one batched inference serves many reads, about $0.0003 of cost per read at 10 reads per tick.
-- **Hosting** costs $0 (Vercel Hobby, Neon free tier, GitHub Actions).
+- **Threat feed** ($0.001 per read): one batched inference serves many reads, about $0.0003 of cost per read at 10 reads per batch.
+- **Watchlist** ($0.05 per account per 24 h): an alert when a watched account or token changes keys. Alerts go over HCS.
+- **Hosting:** Vercel Hobby, Neon free tier and GitHub Actions cost $0. The Railway worker runs on a trial credit and is the one hosting line on the books.
+
+**How revenue is meant to grow:**
+- Watch grades the payee accounts in the x402 bazaar and the directory, and publishes an **agent-economy exposure leaderboard** (with HCS notices).
+- F-graded teams get offered the Watchlist.
+- Fixed spend is cut: classify only new items, cache, and keep the free tier deterministic.
+- A **break-even chart** ("N paid Checks per day") sits next to the real P&L.
 
 **How the books stay honest:**
 - **Outside versus ours.** Every payer is traced back two hops on the mirror node. Our own wallets and the labelled demo buyer count as **ours**, never as profit.
@@ -171,11 +189,13 @@ Each partner folder has an overview with proof slots, the end-to-end integration
    - a SaucerSwap quote;
    - Bonzo reserves and health factor;
    - the threat level (read from HCS, not from our database);
-   - Polymarket odds.
+   - Polymarket odds `[VERIFY]` the market and its odds against the primary URL before filming.
+
+   The CFO holds two USDCs: `0.0.429274` (x402 revenue) and `0.0.5449` (SaucerSwap and Bonzo). Each decision records the rejected alternatives and an expected value, and one is scored after the fact.
 2. **Propose.** An LLM, paid over x402, returns one action in a fixed JSON schema: `HOLD`, `SWAP_*`, `DEPOSIT_BONZO`, `WITHDRAW_BONZO`, `REPAY_BONZO`, `SWEEP_TO_VAULT` or `PROPOSE_VAULT_RELEASE`. It also returns an amount as a percentage, its reasons and its confidence. **It never names an address.**
 3. **Clip.** A deterministic policy enforces:
    - caps;
-   - slippage ≤ 1% against Chainlink;
+   - slippage ≤ 1% against the pool's own QuoterV2 quote (Chainlink is a staleness-checked context input: its deviation is shown and logged, never used as a veto, because the testnet pool price is far from Chainlink);
    - the allow-list;
    - health factor ≥ 1.6 after any borrow;
    - threat gates (at L3, exits only).
@@ -191,13 +211,14 @@ Each partner folder has an overview with proof slots, the end-to-end integration
 | Agents | Hot ECDSA keys, encrypted at rest |
 | Owner wallet | Used only by owner-run setup scripts; never on the server |
 | Phone | Holds its keys offline behind a PIN. Backed up as 24 words on paper |
-| Vault | Needs both the guard and the phone (2 of 2) |
+| Vault (Hedera) | Needs both the guard and the phone (2 of 2) |
+| Railway worker | Decrypted hot keys, `KEY_ENCRYPTION_KEY` and the database URL. Agent Kit policies and one `assertAllowed()` guard gate every spend |
 
 The full STRIDE table is in [ARCH §14](docs/02-architecture/SYSTEM-ARCHITECTURE.md).
 
 **Honest limits:**
 1. Hedera, Base and ENS keys are classical. Our post-quantum signatures are evidence and approvals; they are enforced on-chain only where a verifier exists (stretch: PQGate). Hedera's native PQ keys are planned for 2027.
-2. "ECDSA fell" is a labelled drill: the attacker is handed the old keys.
+2. The **key-compromise drill** is a labelled simulation: the attacker is handed an old key. It is not a real break.
 3. The threat level is a judgement, not a proof. The canary is the only proof, and it fires late.
 4. The Bunker Key runs in a browser sandbox, not a secure element. The CSP blocks network access, but the device itself is not hardened.
 5. The Bloxchain whitelist gates the contract and selector, not the amount or recipient. So the Bunker Vault on Base holds only a small float, withdrawals go through review, and the main reserve sits in the Hedera vault (2 of 2).

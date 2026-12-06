@@ -81,7 +81,7 @@ Description (verbatim): "An agent that costs money to run is a tool. An agent th
 | MPA-H3 | "keep running without you topping it up" | One labelled seed transfer at the start, and none after it | Books row "top-ups after seed: 0" | ⬜ |
 | MPA-H4 | Idea: "Service agent. Sells inference, research or data behind x402 and pays its own model costs from the earnings." | Bunker's core: Threat sells research, Check sells data, and earnings pay for the models | — | ⬜ |
 | MPA-H5 | Idea: "Subcontracting agent. Takes on a job, hires other agents for parts of it, and keeps the margin." | A Check buys parts from other agents (inference, plus a payee check or price feed when useful) and keeps the margin | Margin per job in the books | ⬜ |
-| MPA-H6 | Idea: "Adaptive agent. Raises prices, cuts spending or shuts down gracefully as its balance changes." | Price rises with demand and with inference cost. At low runway it switches to a cheaper model. At zero runway it sets ENS `status=winding-down` and delists itself | Books plus ENS status history | ⬜ |
+| MPA-H6 | Idea: "Adaptive agent. Raises prices, cuts spending or shuts down gracefully as its balance changes." | Price rises with demand and with inference cost. At low runway it switches to a cheaper model (one real adaptation is triggered before filming, scores seeded from real runs; BUILD-PLAN PE.8). At zero runway it sets ENS `status=winding-down` and delists itself | Books plus ENS status history | ⬜ |
 | — | Idea: "Market agent. Makes markets in HTS tokens and funds itself from the spread." | Not used: testnet pools are thin | — | — |
 
 ## 3. Hedera · 🧠 Smartest DeFi Agent ($4k / $2k / $1k)
@@ -92,7 +92,7 @@ Description (verbatim): "Most DeFi apps follow rules. We want ones that make dec
 | SDA-Q1 | "An AI agent that decides on and executes at least one DeFi action on Hedera testnet or mainnet, such as a trade, order, deposit, repayment or vote." | The CFO agent decides: an LLM via Rhizo fills a fixed decision schema, and rules can veto it. It then executes on testnet: a **SaucerSwap V2 swap** HBAR↔USDC (router `0.0.1414040`, live) and a **Bonzo deposit or withdraw** (LendingPool `0.0.4999355`, live) | HashScan txs plus the HCS decision record that caused them | ⬜ |
 | SDA-Q2 | "Public GitHub repo with a README covering setup, architecture and how the agent makes its decisions." | README section `How the CFO decides`: inputs, options, prompt, veto rules, thresholds, and three real decisions with links | README | ⬜ |
 | SDA-Q3 | "Demo video of five minutes or less showing the agent making a decision and acting on it." | Video 1:15–1:45: the threat level rises, the CFO states its reasons, then the swap and withdraw execute | Timestamp | ⬜ |
-| SDA-X1 | "Reacts to live data such as oracle prices, news or onchain events" | Chainlink HBAR/USD (testnet feed); Q-Day news from NIST, NSA, CISA, IACR ePrint and arXiv; Polymarket Q-Day odds; mirror-node events (token key changes, its own burn) | Each decision record lists its inputs with timestamps | ⬜ |
+| SDA-X1 | "Reacts to live data such as oracle prices, news or onchain events" | Chainlink HBAR/USD (testnet feed, as a staleness-checked context input); Q-Day news from NIST, NSA, CISA, IACR ePrint and arXiv; Polymarket Q-Day odds; mirror-node events (token key changes, its own burn) | Each decision record lists its inputs with timestamps | ⬜ |
 | SDA-X2 | "Guardrails like spending limits or human approval for large moves" | Per-payment cap (x402 `setSpendControls`), daily cap, token and pool allow-list, slippage cap. Moves above a threshold go to a **Hedera Schedule with a 2-of-2 KeyList** that the Bunker Key phone co-signs | One blocked over-limit attempt; one schedule waiting for the phone | ⬜ |
 | SDA-X3 | "Useful decision audit trail on HCS" | HCS topic `decisions`: input values and source hashes, options weighed, the choice, reasons, guardrail results, resulting tx ids. Signed with both PQ keys | HashScan topic + `/decisions` view | ⬜ |
 | SDA-X4 | "Multiple agents coordinating or competing" | Watcher, CFO and Guardian each have their own Hedera account and ENS subname, and coordinate over HCS. Bunker also buys from other teams' agents | HCS messages between the agents | ⬜ |
@@ -116,9 +116,9 @@ Description (verbatim): "AI agents need persistent, human-readable identities to
 | ENS-Q4 | "Submit with a link to a working live demo, as a video alone won't qualify." | A deployed web app. A judge can resolve, inspect and run a free Check without any of our keys | Live URL | ⬜ 👤 (deploy OK) |
 | ENS-H1 | "a name others can find, verify, and pay" | Find: ENSIP-26 endpoints. Verify: ENSIP-25 registry link, ENSIP-28 consents, `pq.*` keys. Pay: ENSIP-31 preference plus `addr(3030)` (Hedera) | The app's name page, all values live | ⬜ |
 | ENS-H2 | "Manage your agent fleet as a subtree of your namespace: spawn new agents under it" | A UserRegistry under the parent. The orchestrator holds `ROLE_REGISTRAR` and calls `createSubname` when it launches a service or a fresh identity | Spawn tx | ⬜ |
-| ENS-H3 | "or let an evolutionary loop prune the weak ones and regrow the fleet" | A service with no outside buyer in N hours is pruned (`ROLE_UNREGISTER`) and regrown with a new offer or price. An identity compromised in the drill is pruned and regrown from its pre-committed `pq.next` | Prune and regrow txs | ⬜ |
+| ENS-H3 | "or let an evolutionary loop prune the weak ones and regrow the fleet" | A `watch-<customer>` subname is spawned when an outside agent buys the Watchlist and pruned (`ROLE_UNREGISTER`) on expiry. An identity compromised in the drill is pruned and regrown from its pre-committed `pq.next` | Prune and regrow txs | ⬜ |
 | ENS-H4 | "Use Enhanced Access Control to delegate the rights to edit specific records of your name to an agent" | Guard gets `ROLE_SET_TEXT` on `pq.status` and `pq.key` only (`pq.next` stays owner-only, the pre-committed exit rule); watch gets `threat.level` only. Each agent has its own resolver, because resolver roles have no per-name scope. An attempt to edit `addr` reverts with `EACUnauthorizedAccountRoles` | One allowed tx and one revert tx | ⬜ |
-| ENS-H5 | "or let agents share them with each other" | The Watcher grants a backup watcher the same `threat.level` right; the backup posts while the primary is down | Grant tx and the backup's write | ⬜ |
+| ENS-H5 | "or let agents share them with each other" | The owner grants a backup watcher the same `threat.level` setter right directly (`grantSetterRoles`); the backup posts while the primary is down | Grant tx and the backup's write | ⬜ |
 | ENS-H6 | "Publish what an agent does and how to reach it over MCP or A2A" | ENSIP-26 `agent-context` plus `agent-endpoint[mcp]` (an MCP server exposing check, threat and notary), `agent-endpoint[a2a]` (an agent card) and `agent-endpoint[web]` | Resolve the name, then call the MCP endpoint | ⬜ |
 | ENS-H7 | "link its name to its entry in an onchain agent registry" | ENSIP-25 `agent-registration[<ERC-7930 registry>][<agentId>]` = "1", pointing at the ERC-8004 entry on Hedera testnet (Sepolia as fallback) | The app shows "registry ✓" from a live two-way check | ⬜ |
 | ENS-H8 | "list the accounts it operates with each account's signed consent" | ENSIP-28 `accounts[<chainId>]` plus a per-account EIP-712 consent for each agent key and the Hedera EVM alias. The Bloxchain vault has no ERC-1271 (checked 6 Dec), so it is linked by a text record instead of a consent, and both FEEDBACK files say so | The app verifies each signature live | ⬜ |
@@ -134,7 +134,7 @@ Description (verbatim): "Several actors. One or many Accounts. Rules enforced on
 | BLX-Q1 | "Build with the latest public @bloxchain/contracts and @bloxchain/sdk using the current official deployment addresses" | Install the latest npm versions on build day and record them. Resolve addresses in code from `official-deployed-addresses.json` via `resolveOfficialNetwork` → `getOfficialBasicMint`; nothing hard-coded | `package.json` + code | ⬜ |
 | BLX-Q2 | "Deploy on any officially supported network with at least one governed Account" | Base Sepolia (84532): a BasicAccount, "Bunker Vault", minted by BasicFactory | BaseScan account | ⬜ |
 | BLX-Q3a | "Submit a public GitHub repo (setup, architecture, and explorer/tx links)" | README section `Bloxchain` with a BaseScan link for every action | README | ⬜ |
-| BLX-Q3b | "a 2–4 minute demo video showing both an allowed and a rejected action enforced on-chain" | **Allowed:** the agent's requester role pays a whitelisted provider in USDC; the inner record is `COMPLETED`. **Rejected:** the attacker, holding the stolen old key, sends a payout to a non-whitelisted contract (`TargetNotWhitelisted`), and a wallet with no role tries an action (`NoPermission`). Both are sent with `simulationMode:'skip'` so the revert lands on-chain; by default the SDK blocks them locally | Two BaseScan links; video 2:20–2:50 | ⬜ |
+| BLX-Q3b | "a 2–4 minute demo video showing both an allowed and a rejected action enforced on-chain" | **Allowed:** the agent's requester role pays a whitelisted provider in USDC; the inner record is `COMPLETED`. **Rejected:** the agent tries to approve its own pending withdrawal (`NoPermission`, separation of duties, the headline), and a payout to a non-whitelisted contract is rejected (`TargetNotWhitelisted`). Both are sent with `simulationMode:'skip'` so the revert lands on-chain; by default the SDK blocks them locally | Two BaseScan links; video 2:20–2:50 | ⬜ |
 | BLX-Q4 | "Include a root-level `FEEDBACK.md` in that repository, complete the Bloxchain Builder Feedback Form with your repo URL and the link to that file, and note Form completion in your submission write-up" | `FEEDBACK.md` is written during the build from real friction. Candidates: the 1-day minimum timelock, gating by target not amount, ERC-1271 for ENSIP-28, PQ signers. The owner fills https://forms.gle/DKkTisEkeEeh7nay7. The write-up says "Bloxchain Builder Feedback Form completed" | File, form receipt, write-up line | ⬜ 👤 |
 | BLX-H1 | "Go beyond a single bot holding one key or off-chain checks that can be bypassed." | The rules live in the account (whitelist plus role grants). The agent cannot bypass them, even with its key stolen | The rejected tx | ⬜ |
 | BLX-H2 | "Multi-actor Accounts: Split permissions across agents, automated checks, or humans so no single key holds unchecked control." | Five actors:<br>• owner;<br>• broadcaster (relayer);<br>• agent, with a requester-only runtime role and never OWNER, BROADCASTER or RECOVERY;<br>• reviewer, the Bunker Key phone, which approves or cancels;<br>• recovery, a key generated on the offline Bunker Key and copied to paper by hand; it has never been on a networked app | Role table in the README + on-chain role reads | ⬜ |
@@ -145,15 +145,15 @@ Description (verbatim): "Several actors. One or many Accounts. Rules enforced on
 
 ## 6. One video for every partner
 
-> Video timestamps: `docs/07-submission/DEMO-SCRIPT.md` wins (MPA-Q5 at 0:30–1:00, SDA-Q3 at 1:20–1:48).
+> Video timestamps: `docs/07-submission/DEMO-SCRIPT.md` wins (MPA-Q5 at 0:08–0:56, SDA-Q3 at 1:14–1:44).
 **Length.** ETHGlobal and Bloxchain allow 2–4 min; Hedera allows up to 5 min. Target **3:30–3:50**.
 
 | Must show | Rule | Where |
 |---|---|---|
-| The agent earning and spending | MPA-Q5 | 0:45–1:15 |
-| A decision and the action it causes | SDA-Q3 | 1:15–1:45 |
-| An allowed and a rejected action, on-chain | BLX-Q3b | 2:20–2:50 |
-| Find, verify and pay by name; an EAC revert | ENS-Q1 (supporting; ENS also needs the live link) | 0:45–1:15, 2:20–2:50 |
+| The agent earning and spending | MPA-Q5 | 0:08–0:56 |
+| A decision and the action it causes | SDA-Q3 | 1:14–1:44 |
+| An allowed and a rejected action, on-chain | BLX-Q3b | 2:06–2:18 |
+| Find, verify and pay by name; an EAC revert | ENS-Q1 (supporting; ENS also needs the live link) | 1:44–2:02 |
 | No speed-up · no TTS · own voice · not shot on a phone · ≥720p | G4–G7 | whole video |
 
 ## 7. Judging criteria → where each one shows
@@ -163,7 +163,7 @@ Description (verbatim): "Several actors. One or many Accounts. Rules enforced on
 | Originality | Acts **before** the break, on evidence and market odds, instead of waiting for a canary. PQ readiness is sold to agents inside a live economy |
 | Practicality | Runs today on testnet with outside buyers; free Check tier for anyone |
 | Usability | One-screen economy map; Check report in plain words; one-tap phone ceremony |
-| WOW | The camera ceremony, then one drill rejected on three chains at once |
+| WOW | One live autonomous loop first, the camera ceremony, then one key-compromise drill rejected on three chains at once |
 
 ## 8. Owner actions and decisions (👤)
 1. Pick the direction and the name.

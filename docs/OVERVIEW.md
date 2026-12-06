@@ -19,7 +19,7 @@ This is for you, the owner, to read before you talk to judges. It explains what 
 ---
 
 ## 1. The idea in 5 sentences
-1. Every key in the agent economy is public, and this week the NSA and NIST said to move to post-quantum crypto faster.
+1. Agents pay and swap with no counterparty check today: who can mint, freeze or wipe this token, or move this account's money? The long-horizon reason is that every key is public and quantum-exposed (NSA and NIST said this week to move to post-quantum crypto faster `[VERIFY]` quotes against the primary URLs).
 2. Bunker is a small company of four AI agents and one offline phone that watches the evidence for a quantum break.
 3. It sells that readiness to other agents: a Check ($0.01), a Threat read ($0.001) and a Notary stamp ($0.002), paid over x402 on Hedera.
 4. It also practises what it sells: its own money moves to safe, pre-committed exits when the threat level rises.
@@ -35,7 +35,10 @@ What it means, in plain words:
 - There are three kinds of exit: the sealed accounts (where money is evacuated), the lockdown rule set (what gets switched off) and the next key set (`pq.next`).
 - Each commitment is signed with two post-quantum signature families. It is anchored on HCS and ENS.
 - Under threat, an agent can only fire an exit that already exists. It is tighten-only. An agent never writes a new destination, never loosens a rule and never picks a successor key.
-- So a stolen agent key, or an agent fooled by a prompt injection, cannot send money anywhere new. This holds on all three chains.
+- So the *agents* cannot pick destinations. A prompt-injected agent has no way to name a new one.
+- What stops money moving is different on each chain: on Hedera the vault needs the phone co-signature; on Base the loss is bounded by a small float (Bloxchain gates target and selector, not recipient or amount).
+- Post-quantum signatures (ML-DSA-65 + SLH-DSA-128s) are attestations and evidence. On-chain enforcement is classical ECDSA until Hedera ships PQ keys.
+- The sealed (hollow, never-signed) accounts are the one quantum-safe-at-rest part. Key rotation is hygiene, not quantum protection.
 
 The rule shows up differently on each chain:
 
@@ -43,7 +46,7 @@ The rule shows up differently on each chain:
 |---|---|---|---|
 | Hedera | `EXIT-1`: a schedule moving the vault to `sealed-1`, signed by the phone | Add the guard's signature (`ScheduleSign`) | The vault needs 2 of 2 (guard and phone). The schedule body cannot change |
 | ENS | `pq.next`: a hash of the next key set | Reveal the key and set `pq.status` | The revealed key counts only if it matches `pq.next`. EAC blocks writes to `pq.next` |
-| Bloxchain | The whitelist and a pre-signed lockdown | Request only, on whitelisted targets | The rules sit in the account contract. Withdrawals wait for the phone |
+| Bloxchain | The whitelist and a pre-signed lockdown | Request only, on whitelisted targets | The rules sit in the account contract. Withdrawals wait for the phone. The float is small, because the whitelist gates target and selector, not recipient or amount |
 
 What the rule does not do: it does not prove a break is coming. The threat level is a judgement. The canary is the only proof, and it fires late. Say this out loud. It makes the rest more believable.
 
@@ -199,7 +202,7 @@ The build day runs 09:20 to 21:30 IST (deadline 22:30). Phases run in three lane
 - **You will see:** `curl -i` on the Check route returns `402` with `payTo` = desk and price 10000 (USDC has 6 decimals). A Check on testnet USDC `0.0.429274` prints grade **F** with "single ED25519 supply key". A HashScan settlement link. `/books` with one revenue row labelled "ours" and one inference cost row.
 
 ### P3. Watch and the threat level
-- **What it is:** the evidence reader. It fetches feeds, dedupes, classifies items, scores them, applies hysteresis, signs a `threat` envelope and posts it to HCS. A tick runs every 10 minutes. A drill override sets a labelled level that expires.
+- **What it is:** the evidence reader. It fetches feeds, dedupes, classifies items, scores them, applies hysteresis, signs a `threat` envelope and posts it to HCS. The always-on worker wakes watch within seconds of a new feed item (mirror-node events and feed polling), as a LangGraph graph checkpointed in Neon. The GitHub cron is only a watchdog. A drill override sets a labelled level that expires.
 - **Why it matters:** this is the alarm. It also feeds the CFO, the guard and the paid Threat route.
 - **Key code (planned), `packages/core/src/threat/score.ts`:**
   ```ts
@@ -210,7 +213,7 @@ The build day runs 09:20 to 21:30 IST (deadline 22:30). Phases run in three lane
   const score  = paper + policy + market;
   const level  = canaryTripped ? 3 : clamp(Math.floor(score), 0, 3);
   ```
-- **You will see:** new feed items listed by a dry-run script, classified rows in the database, signed level messages on HashScan, a "last tick N min ago" label, and a drill row clearly labelled.
+- **You will see:** new feed items listed by a dry-run script, classified rows in the database, signed level messages on HashScan, a "last run N s ago" label, the graph nodes lighting up on `/agents`, and a drill row clearly labelled.
 
 ### B0. Bunker Key PWA (minimum) and QR loop spike
 - **What it is:** the first cut of the phone app at `/key` and a test that the laptop can read an animated QR from it. Seed, PIN, key derivation and a looping pairing QR.
@@ -227,15 +230,14 @@ The build day runs 09:20 to 21:30 IST (deadline 22:30). Phases run in three lane
 - **You will see:** Lighthouse says "installable", the browser shows no network calls from `/key`, the 24 words appear once, and the laptop webcam shows a progress bar to 100% and the decoded pairing JSON.
 
 ### P4. ENS identity
-- **What it is:** the parent name on Sepolia ENSv2, six subnames, a resolver per agent, Enhanced Access Control roles, the ENSIP-25/26/28/31 records, the ERC-8004 registration, a live resolver and the cold-agent script. Also the proof of a forbidden edit, share-a-right, and spawn, prune and regrow.
+- **What it is:** the parent name on Sepolia ENSv2, six subnames, a resolver per agent, Enhanced Access Control roles, the ENSIP-25/26/28/31 records, the ERC-8004 registration, a live resolver and the cold-agent script. Also the proof of a forbidden edit, an owner-granted backup watcher, and spawn, prune and regrow (a `watch-<customer>` subname is spawned when an outside agent buys the Watchlist and pruned on expiry).
 - **Why it matters:** ENS is how a buyer finds, verifies and pays Bunker with only a name. No hard-coded values: only the parent name is config.
 - **Key code (planned), `packages/ens/src/eac.ts`:**
   ```ts
   // Give `watch` the right to edit ONE text key, on its OWN resolver.
-  // Resolver roles are not scoped per name, so each agent gets a resolver.
-  await resolver.write.grantRoles([
-    resource('text', 'threat.level'),   // resource id for that key
-    ROLE_SET_TEXT,                      // 1 << 4
+  // PermissionedResolver disables grantRoles (EACCannotGrantRoles): use the setter grant.
+  await resolver.write.grantSetterRoles([
+    setter('text', 'threat.level'),    // bytes setter for that key [VERIFY encoding]
     watchAddress,
   ]);
   const ok = await resolver.read.hasRoles([resourceId, ROLE_SET_TEXT, watchAddress]);
@@ -243,8 +245,8 @@ The build day runs 09:20 to 21:30 IST (deadline 22:30). Phases run in three lane
 - **You will see:** the name in the Sepolia ENS app, records visible there, `hasRoles` true for the allowed keys only, a terminal transcript of the full cold-agent walk, and a failed transaction on Sepolia Etherscan with `EACUnauthorizedAccountRoles`.
 
 ### P5. Bloxchain fleet
-- **What it is:** two governed accounts (Bunker Vault, Client Vault) minted from BasicFactory on Base Sepolia, a guard batch that whitelists USDC `transfer`, a role batch, a float, then four flows: allowed, rejected, review-before-settle and lockdown.
-- **Why it matters:** this is what makes the rejection **on-chain**. The rules sit in the account, so a stolen agent key still reverts.
+- **What it is:** two governed accounts (Bunker Vault, Client Vault) minted from BasicFactory on Base Sepolia, a guard batch that whitelists USDC `transfer`, a role batch, a float, then four flows: allowed, rejected, review-before-settle and lockdown. The headline rejection is separation of duties: the agent tries to approve its own pending withdrawal and gets `NoPermission`.
+- **Why it matters:** this is what makes the rejection **on-chain**. The rules sit in the account, so a stolen agent key still reverts. The vault holds a small float, because Bloxchain gates target and selector, not recipient or amount.
 - **Key code (planned), `packages/bloxchain/src/requests.ts` (pseudocode, API names `[VERIFY]`):**
   ```ts
   // Proof of a rejected action: skip the SDK's local check so the revert is mined.
@@ -253,7 +255,7 @@ The build day runs 09:20 to 21:30 IST (deadline 22:30). Phases run in three lane
   });
   // Expect the inner record to fail:
   //   non-whitelisted contract -> TargetNotWhitelisted
-  //   wallet with no role      -> NoPermission
+  //   agent approves its OWN pending withdrawal -> NoPermission  (headline)
   recordProof('BLX-Q3b', basescanUrl(tx.hash));
   ```
 - **You will see:** the resolved factory address printed (nothing hard-coded), two accounts on BaseScan, role reads matching the actor table, an allowed BaseScan tx with a `Transfer` event, two reverted txs, `PENDING` then `CANCELLED` and `PENDING` then `COMPLETED`, and a lockdown tx after which a routine request reverts `NoPermission`.
@@ -275,7 +277,7 @@ The build day runs 09:20 to 21:30 IST (deadline 22:30). Phases run in three lane
 - **You will see:** `/ceremony` with one QR and a countdown, plain words on the phone, an animated QR loop of about 11.3 KB, then on HashScan the schedule `EXIT-1` pending with the phone's signature. Later, executed with the transfer to `sealed-1`. Then `PENDING` to `CANCELLED` by the phone, and `pq.next` on ENS.
 
 ### P7. CFO and DeFi (Smartest DeFi Agent)
-- **What it is:** the CFO. It builds a snapshot (Chainlink price, SaucerSwap quote, Bonzo data, balances, burn, threat level, odds). An LLM fills a fixed form. A policy engine allows, clips or vetoes. Then it executes and records the decision on HCS. Also a liquidation guard (optional) and three real decisions for the README.
+- **What it is:** the CFO. It builds a snapshot (Chainlink price as context, SaucerSwap quote, Bonzo data, balances, burn, threat level, odds). It holds two USDCs: `0.0.429274` (x402 revenue) and `0.0.5449` (DeFi). Slippage is checked against the pool's own QuoterV2 quote. An LLM fills a fixed form. A policy engine allows, clips or vetoes. Then it executes and records the decision on HCS. Also a liquidation guard (required: a Bonzo borrow with a health-factor watch; each decision records rejected alternatives and an expected value, and one is scored after the fact) and three real decisions for the README.
 - **Why it matters:** this is the "agent that decides" proof. The LLM never writes an address. Property tests show no intent can bypass the exit rule.
 - **Key code (planned), `packages/core/src/policy/evaluate.ts`:**
   ```ts
@@ -400,7 +402,7 @@ Follow `docs/07-submission/DEMO-SCRIPT.md` (3:45). Dry run at 19:00, record 19:3
 | **Envelope** | Our signed record format: the payload hash plus two post-quantum signatures, a kind label for domain separation and optional anchors |
 | **Sealed account** | A hollow account whose key lives only on the phone. The evacuation target |
 | **Bunker Key** | The offline phone PWA at `/key`. It signs ceremonies |
-| **Drill** | A labelled simulation of "ECDSA fell". Marked `drill: true` everywhere |
+| **Key-compromise drill** | A labelled simulation where the attacker is handed an old key. Marked `drill: true` everywhere |
 | **Rhizo** | The inference seller we pay over x402 for classification and summaries |
 | **OURS list** | Accounts we own. Payments from them are labelled "ours" and never count as outside revenue |
 | **Canary** | A tripwire that fires when a break is observed. It is the only proof, and it fires late |
@@ -429,5 +431,5 @@ Paths are relative to `docs/`.
 - **The sentence:** "Agents can pull the alarm. They can never pick the exit."
 - **The numbers:** Check $0.01. ML-DSA-65 3,309 B. SLH-DSA-128s 7,856 B. Animated QR about 11.3 KB. Four agents, one phone, three chains, five HCS topics.
 - **The proof habit:** point at a link, not at a claim. `/proofs` has them.
-- **The honest lines:** testnet only. Drills are labelled. Our own purchases are "ours". PQ signatures are evidence and approvals, not on-chain enforcement. The threat level is a judgement.
-- **If asked "what's mocked?":** the attacker in the drill is handed old keys, and the L3 jump is a drill input. Say it first.
+- **The honest lines:** testnet only. Drills are labelled. Our own purchases are "ours". PQ signatures are evidence and approvals, not on-chain enforcement. The agents cannot pick destinations; the vault needs the phone; Base loss is bounded by a small float. The threat level is a judgement.
+- **If asked "what's mocked?":** the attacker in the key-compromise drill is handed an old key, and the L3 jump is a drill input. Say it first.

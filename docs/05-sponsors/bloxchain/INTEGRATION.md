@@ -49,7 +49,7 @@ await assertOwnedAccount(publicClient, bunkerVault, owner.address);
 ```
 - `cloneBloxDeterministic` parameter shape for `index` and `salt`: `[VERIFY]` against the SDK types. Docs say default `salt = 0` and a stepped `index`; the address binds minter, index and salt. Use `cloneBlox` if the deterministic call misbehaves; the prize does not need deterministic addresses.
 - `initialOwner` must equal `msg.sender`. Otherwise `RestrictedOwner`. So the owner EOA sends the mint directly. No relayer, Safe, 4337 wallet or multicall.
-- Always pass `basicFactorySendGasLimit(network)`. Mint uses about 16.2M gas against the 2^24 (16,777,216) cap: about 108k of headroom. If `eth_call` pre-flight fails, switch RPC (some public RPCs cap call gas).
+- Always pass `basicFactorySendGasLimit(network)`. Mint needs about 16.3M gas `[OBSERVED 6 Dec]`, against the 2^24 (16,777,216) cap: about 108k of headroom. If `eth_call` pre-flight fails, switch RPC (some public RPCs cap call gas).
 - `RECOVERY_ADDRESS` is the paper key's address. The owner pastes the address into setup; the key itself never touches the machine.
 - Time lock on BasicAccount: 1 to 90 days. We use the minimum, 86,400 s.
 - Do not use `TestAccount` (1-second floor). It is not official and is not eligible.
@@ -93,7 +93,7 @@ async function signAs(wallet, signerAddr, a) {
 - For an existing pending request: `createUnsignedMetaTransactionForExisting(txId, metaTxParams)` then sign, or `createSignedMetaTransactionForExisting(txId, params, signer, key)` as in the docs.
 - Agent signing: the agent's Base key signs `TxAction.SIGN_META_REQUEST_AND_APPROVE` for routine payments. The relayer submits. The agent never submits.
 - Phone signing: the phone is an EOA; its meta-signature is plain `ecrecover`. The laptop builds the unsigned meta-tx and shows the digest on a QR code; the phone signs the digest with `sign({ hash })` and returns the 65-byte signature (inside the animated QR, with the ML-DSA and SLH-DSA signatures). The phone shows the decoded rows (action, target, amount, recipient, account, expiry), never only the hash. No ERC-1271: the signer must be an EOA.
-- Signing details for a raw-digest signer on the phone `[VERIFY]`: the kernel says `connect-src 'none'`, so the unsigned meta-tx must be built on the laptop and carried by QR.
+- Signing details for a raw-digest signer on the phone `[VERIFY]`: the kernel sets `connect-src 'none'` (network APIs blocked), so the unsigned meta-tx must be built on the laptop and carried by QR.
 - The handler selector signed must equal the function used to submit; `handlerContract` must equal the vault address.
 - Nonce is per signer and sequential. Use `getSignerNonce(signer)`. Submit in order.
 
@@ -108,6 +108,9 @@ async function signAs(wallet, signerAddr, a) {
 | Meta-cancel | handler name `[VERIFY]` (the SDK `createSignedMetaTransactionForExisting` with `TxAction.SIGN_META_CANCEL`) | phone signs; relayer submits | n/a |
 
 - Security note: meta-approve collapses the time lock. The phone is the control, so the phone's key and local policy (sign only to an exit it created) matter. Say this in the demo, not only here.
+- BasicFactory on Base Sepolia: `0xd0b7fb73518a6f02a06213c909ecb9f410c48da8` `[OBSERVED 6 Dec]`. The mint needs about 16.3M gas, so always pass `basicFactorySendGasLimit`.
+- Headline rejection is separation of duties: the agent requests a withdrawal and then tries to approve it itself, which reverts `NoPermission`. `TargetNotWhitelisted` is the second. The vault holds a small float, because the whitelist gates target and selector, not recipient or amount.
+- Spike by 12:00: check the REVIEWER mapping and the `txCounter` lockdown (a pre-signed lockdown goes stale after the next vault transaction, so sign it right before each take).
 - Rejected demos: pass `{ simulationMode: 'skip', gas: 500_000n }` in the write options so the revert is mined. `'warn-only'` logs and sends. Default `'strict'` blocks locally and no tx appears.
   - `TargetNotWhitelisted`: same agent and selector, a target not on the list.
   - `NoPermission`: a fresh wallet with no role.
@@ -124,7 +127,7 @@ await waitForTransactionAndAssertInner(publicClient, hash /* ...args per SDK */)
 
 ## 8. Base Sepolia USDC
 
-- Circle's testnet USDC on Base Sepolia is `0x036CbD53842c5426634e7929541eC2318f3dCF7e` `[VERIFY]`. Source: Circle's USDC contract-address page (not fetched in this pass; check it and BaseScan before whitelisting). 6 decimals.
+- Circle's testnet USDC on Base Sepolia is `0x036CbD53842c5426634e7929541eC2318f3dCF7e` `[OBSERVED 6 Dec]`. Still check it on BaseScan before whitelisting. 6 decimals.
 - Get test USDC from Circle's faucet. Never assume the vault holds any until a BaseScan read says so.
 - Fund the vault by sending USDC to the account address. For ETH use `call{value}`; the cold clone fails a `transfer` with the 2,300-gas stipend.
 

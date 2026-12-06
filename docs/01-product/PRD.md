@@ -13,14 +13,15 @@
 | The official sponsor and ETHGlobal texts, copied word for word on 6 Dec | **Appendix A** below. Never edit it |
 
 ## 1. Product
-**Problem.** The agent economy runs on classical keys that are public by design. On Hedera, every account and token key is published by the mirror node.
-- This week the NSA ("immediately accelerate"), NIST ("aggressively accelerate") and new lattice cryptanalysis moved Q-Day risk from theory to planning.
+**Problem.** Today, an agent that is about to pay or swap has no counterparty preflight: who can mint, freeze or wipe this token, or move this account's money? Bunker's Check answers that. Testnet USDC `0.0.429274` grading F is a real finding.
+- The long-horizon reason: the agent economy runs on classical keys that are public by design. On Hedera, every account and token key is published by the mirror node.
+- This week the NSA ("immediately accelerate"), NIST ("aggressively accelerate") and new lattice cryptanalysis moved Q-Day risk from theory to planning (`[VERIFY]` the lattice-paper date and the quotes against the primary URLs).
 - Agents can't read the research, can't keep an offline secret, and sign around the clock.
 - Every existing PQ "canary" reacts **after** a break.
 
 **Product.** Bunker is a company of agents that:
 1. sells post-quantum readiness to other agents over x402: Check, Threat, Notary;
-2. moves its own money before the break, under a rule humans set while calm: **pre-committed exits**;
+2. moves its own money before the break, under a rule humans set while calm: **pre-committed exits**. The agents cannot pick destinations; on Hedera the vault needs the phone co-signature; on Base the loss is bounded by a small float. PQ signatures are attestations and evidence; on-chain enforcement is classical ECDSA until Hedera ships PQ keys;
 3. proves all of it on Hedera, ENS and Bloxchain.
 
 **Success today:**
@@ -62,8 +63,8 @@ Every FR maps to matrix rows. ✅ is decided only by the matrix and proofs, neve
 | FR-17 | ENS parent + subnames on Sepolia ENSv2 that resolve | ENS-Q2, ENS-H1 |
 | FR-18 | No hard-coded values: only the parent name is config | ENS-Q3 |
 | FR-19 | ENSIP-25 registry link, ENSIP-26 endpoints, ENSIP-28 accounts with signed consent, ENSIP-31 payment preference, `addr(3030)` | ENS-H1, H6, H7, H8, H9 |
-| FR-20 | EAC: agents may edit only their records; a forbidden edit reverts on-chain; a right shared between agents | ENS-H4, ENS-H5 |
-| FR-21 | Fleet subtree: spawn, prune and regrow (services without outside buyers; compromised identities from `pq.next`) | ENS-H2, ENS-H3 |
+| FR-20 | EAC: agents may edit only their records; a forbidden edit reverts on-chain; the owner grants a backup watcher the same right directly | ENS-H4, ENS-H5 |
+| FR-21 | Fleet subtree: spawn, prune and regrow (a `watch-<customer>` subname per Watchlist buyer, pruned on expiry; compromised identities from `pq.next`) | ENS-H2, ENS-H3 |
 | FR-22 | ERC-8004 registration on Hedera testnet + HCS-14 UAID / HCS-11 profile | MPA-X5, SDA-X6 |
 | FR-23 | Bloxchain fleet minted by the official BasicFactory on Base Sepolia with the latest SDK and contracts | BLX-Q1, BLX-Q2 |
 | FR-24 | Five actors with split authority (owner, broadcaster, recovery, agent requester, phone reviewer) | BLX-H2 |
@@ -76,19 +77,21 @@ Every FR maps to matrix rows. ✅ is decided only by the matrix and proofs, neve
 | FR-31 | In-place Hedera key rotation (same account ID) at L1+ | Technicality |
 | FR-32 | Sealed hollow accounts as evacuation targets (public key never revealed) | Originality |
 | FR-33 | Bunker Key ceremony: QR in, animated QR out, offline phone, the phone signs what it decodes | WOW, SDA-X2 |
-| FR-34 | Q-Day drill: the attacker's attempts rejected on 3 chains while the owner's path passes | BLX-Q3b, ENS-H4, WOW |
+| FR-34 | Key-compromise drill (a labelled simulation: the attacker is handed an old key): the attacker's attempts rejected on 3 chains while the owner's path passes | BLX-Q3b, ENS-H4, WOW |
 | FR-35 | L3 alert call to the owner's own number only, capped | — (owner request) |
 | FR-36 | README with setup, architecture, economic model, how the CFO decides, Bloxchain explorer links | MPA-Q4, SDA-Q2, BLX-Q3a |
 | FR-37 | One 3:30–3:50 video covering every partner's must-show beats | G3–G8, MPA-Q5, SDA-Q3, BLX-Q3b |
 | FR-38 | AI use disclosed file by file; spec, prompts and planning artefacts in the repo | G13, G14 |
 | FR-39 | Working live demo URL | ENS-Q4 |
+| FR-40 | Always-on agent runtime: `apps/worker` on Railway; each agent is a LangGraph graph (observe → reason → policy_gate → act → record) checkpointed in Neon; woken within seconds by mirror-node events; the phone approval is an `interrupt()`; Agent Kit policies refuse non-committed destinations before signing | SDA-X4, WOW |
+| FR-41 | **Watchlist** ($0.05 per account per 24 h) with alerts over HCS; Watch grades bazaar and directory payees and publishes an agent-economy exposure leaderboard | MPA-H6, SDA-X4 |
 
 ## 4. Non-functional requirements
 | NFR | Target |
 |---|---|
 | Latency | Free check p50 ≤ 1.5 s; paid check p50 ≤ 7 s end to end (ARCH §16) |
 | Honesty | Every number is live or labelled (`demo`, `drill`). Our own purchases are labelled "ours" |
-| Security | No secrets in the repo or the client. Keys are encrypted at rest. Agents cannot pick exits. The CSP blocks network access on `/key` |
+| Security | No secrets in the repo or the client. Keys are encrypted at rest. Agents cannot pick exits. The CSP blocks network APIs on `/key` (airplane mode completes it). A hard per-agent daily inference cap applies |
 | Accessibility | WCAG AA contrast; keyboard reachable; `prefers-reduced-motion` honoured |
 | Responsiveness | 390 px and 1440 px designs for every route |
 | Cost | $0 hosting; Rhizo at most $0.75; Twilio at most 10 calls; testnet gas only |

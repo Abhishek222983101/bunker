@@ -16,9 +16,15 @@
     "@hashgraph/hedera-agent-kit-langchain": "2.1.0",
     "@langchain/core": "1.5.2",
     "@langchain/langgraph": "1.7.7",
+    "@langchain/langgraph-checkpoint": "1.2.3",
     "@langchain/langgraph-checkpoint-postgres": "1.2.0",
     "@langchain/openai": "1.8.6",
+    "langchain": "^1.6.10",
+    "pg": "^8.23.1",
     "twilio": "6.4.0",
     "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
   }
 }

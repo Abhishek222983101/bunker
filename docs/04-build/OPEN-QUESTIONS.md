@@ -32,3 +32,25 @@ Close a row by writing the answer and its source (link, tx or docs page), then u
 | B-7 | `@x402/next` route-handler wrapper fits Next 16 route handlers? (10-minute time box) | P2.3 | open |
 | B-8 | Bloxchain selector names for meta-approve and meta-cancel on a runtime REVIEWER role | P5.5 | open |
 | B-9 | Rhizo `llms.txt`: exact path and model names | P2.5 | open |
+
+## Added 6 Dec ~10:45 IST (review and live verification)
+| ID | Question | Phase | Status |
+|---|---|---|---|
+| B-10 | HCS chunk billing: is a message over 1,024 B billed per chunk? Submit one 8 KB message to a test topic and read the fee | P2 | open `[VERIFY]` |
+| B-11 | Does the Blocky402 bazaar list a route on verify or on settle? (`/supported` lists the bazaar extension `[OBSERVED 6 Dec]`) | P2.3 | open `[VERIFY]` |
+| B-12 | Mirror-node public rate limit (not documented). The worker polls every 3 s with one multiplexed cursor and backoff on 429 | P1.1 | open `[VERIFY]` |
+| B-13 | Hollow-key display: what does the mirror node and HashScan show for a hollow account's key (null or placeholder)? Record the view as proof | P1.5 | open `[VERIFY]` |
+| B-14 | Hedera `addr(3030)` encoding (EVM alias, long-zero or ASCII `0.0.N`) | P4.4 | open `[VERIFY]` (same as B-5) |
+| B-15 | Phone SLH-DSA-128s sign time in Chrome Android (laptop: 1,291 ms) | P6 | open `[VERIFY]` (same as V9) |
+| B-16 | A long schedule expiry (up to 5,356,800 s) accepted on testnet? | P1.6 | open `[VERIFY]` |
+| B-17 | Open the primary URLs before filming: the NSA and NIST quotes, the lattice-paper date, the Polymarket market and odds | P12 | open `[VERIFY]` |
+
+## Closed by the 6 Dec live verification (all `[OBSERVED 6 Dec]`)
+| ID | Answer |
+|---|---|
+| B-2 | WHBAR → USDC `0.0.5449` exists only at fee 3000. No WHBAR → 429274 pool. Slippage uses the pool's QuoterV2 quote (D29) |
+| B-3 | Circle USDC on Base Sepolia is `0x036CbD53842c5426634e7929541eC2318f3dCF7e` |
+| B-6 | `ConsensusSubmitMessage` is $0.0008. Also: ScheduleCreate $0.01, ScheduleSign $0.001, CryptoCreate $0.05, TokenAssociate $0.05 |
+| B-9 | Rhizo is OpenAI-compatible at `/v1/chat/completions`, $0.003 per call, accepts `hedera:testnet` USDC `0.0.429274` (payTo `0.0.11716689`) |
+| V5 | Bonzo reserves: XSAUCE, USDC (5449), KARATE, HBARX, SAUCE, WHBAR |
+| V6 | See B-2 |

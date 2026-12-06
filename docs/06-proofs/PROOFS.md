@@ -4,6 +4,8 @@ Generated from `docs/06-proofs/proofs.json` by `scripts/ops/proofs-sync.ts`. Do 
 
 Legend: ⏳ planned, ✅ proof link opens and shows the thing, ❌ cut (reason in the matrix).
 
+**0 of 68 rows proven.** On-chain artefacts (accounts, topics, schedules): [ADDRESSES.md](ADDRESSES.md).
+
 | ID | Requirement (short) | Proof | Status |
 |---|---|---|---|
 | G1 | Submit by deadline (target 21:30 IST) | - | ⏳ |

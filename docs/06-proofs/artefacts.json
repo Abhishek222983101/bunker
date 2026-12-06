@@ -1,0 +1,155 @@
+[
+  {
+    "name": "hedera:desk",
+    "kind": "account",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757048",
+    "url": "https://hashscan.io/testnet/account/0.0.11757048",
+    "note": "ECDSA + EVM alias 0xd7c1b5f8023ad1dbcc794f115def0c770b5042ff; USDC associated",
+    "at": "2026-12-06T05:12:46.728Z"
+  },
+  {
+    "name": "hedera:watch",
+    "kind": "account",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757052",
+    "url": "https://hashscan.io/testnet/account/0.0.11757052",
+    "note": "ECDSA + EVM alias 0x0b280ba0a5ac9014d2db45b571922c2108f03abc; USDC associated",
+    "at": "2026-12-06T05:12:47.458Z"
+  },
+  {
+    "name": "hedera:cfo",
+    "kind": "account",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757056",
+    "url": "https://hashscan.io/testnet/account/0.0.11757056",
+    "note": "ECDSA + EVM alias 0xaadfda696d1091772cb6b651f1f8a367b6d87c46; USDC associated",
+    "at": "2026-12-06T05:12:47.688Z"
+  },
+  {
+    "name": "hedera:guard",
+    "kind": "account",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757057",
+    "url": "https://hashscan.io/testnet/account/0.0.11757057",
+    "note": "ECDSA + EVM alias 0x0d95b9c940616e18f8a6e75e278d0193fbb0a080; USDC associated",
+    "at": "2026-12-06T05:12:47.917Z"
+  },
+  {
+    "name": "hcs:threat",
+    "kind": "topic",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757064",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757064",
+    "note": "submit key = posting agent; admin key = guard",
+    "at": "2026-12-06T05:12:48.162Z"
+  },
+  {
+    "name": "hcs:reports",
+    "kind": "topic",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757068",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757068",
+    "note": "submit key = posting agent; admin key = guard",
+    "at": "2026-12-06T05:12:48.387Z"
+  },
+  {
+    "name": "hcs:decisions",
+    "kind": "topic",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757070",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757070",
+    "note": "submit key = posting agent; admin key = guard",
+    "at": "2026-12-06T05:12:48.620Z"
+  },
+  {
+    "name": "hcs:books",
+    "kind": "topic",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757073",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757073",
+    "note": "submit key = posting agent; admin key = guard",
+    "at": "2026-12-06T05:12:48.845Z"
+  },
+  {
+    "name": "hcs:ceremony",
+    "kind": "topic",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757074",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757074",
+    "note": "submit key = posting agent; admin key = guard",
+    "at": "2026-12-06T05:12:49.078Z"
+  },
+  {
+    "name": "seed:0.0.11332739:1796533697.955402081",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "id": "0.0.11332739@1796533697.955402081",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11332739%401796533697.955402081",
+    "note": "labelled seed from an owner source (before books open)",
+    "at": "2026-12-06T05:12:49.307Z"
+  },
+  {
+    "name": "seed:0.0.11332739:1796533701.959312789",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "id": "0.0.11332739@1796533701.959312789",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11332739%401796533701.959312789",
+    "note": "labelled seed from an owner source (before books open)",
+    "at": "2026-12-06T05:12:49.532Z"
+  },
+  {
+    "name": "seed:0.0.11332739:1796533707.778652090",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "id": "0.0.11332739@1796533707.778652090",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11332739%401796533707.778652090",
+    "note": "labelled seed from an owner source (before books open)",
+    "at": "2026-12-06T05:12:49.760Z"
+  },
+  {
+    "name": "seed:0.0.11332739:1796533713.890074212",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "id": "0.0.11332739@1796533713.890074212",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11332739%401796533713.890074212",
+    "note": "labelled seed from an owner source (before books open)",
+    "at": "2026-12-06T05:12:49.985Z"
+  },
+  {
+    "name": "seed:0.0.11333306:1796533717.509673489",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "id": "0.0.11333306@1796533717.509673489",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11333306%401796533717.509673489",
+    "note": "labelled seed from an owner source (before books open)",
+    "at": "2026-12-06T05:12:50.210Z"
+  },
+  {
+    "name": "spike:phone-signed-schedule",
+    "kind": "schedule",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757098",
+    "url": "https://hashscan.io/testnet/schedule/0.0.11757098",
+    "note": "P1.6: phone-style ECDSA signature on a frozen ScheduleCreate body; pending until guard ScheduleSign; 60-day expiry accepted",
+    "at": "2026-12-06T05:12:50.436Z"
+  },
+  {
+    "name": "spike:guard-fires-schedule",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757057@1796533909.020272698",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757057%401796533909.020272698",
+    "note": "P1.6: guard ScheduleSign → executed",
+    "at": "2026-12-06T05:12:50.662Z"
+  },
+  {
+    "name": "spike:payer-signature-counts",
+    "kind": "schedule",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757101",
+    "url": "https://hashscan.io/testnet/schedule/0.0.11757101",
+    "note": "P1.6: guard as ScheduleCreate payer executes at once → payer must be outside the vault KeyList",
+    "at": "2026-12-06T05:12:50.890Z"
+  }
+]
