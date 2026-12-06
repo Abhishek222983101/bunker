@@ -54,3 +54,8 @@ Close a row by writing the answer and its source (link, tx or docs page), then u
 | B-9 | Rhizo is OpenAI-compatible at `/v1/chat/completions`, $0.003 per call, accepts `hedera:testnet` USDC `0.0.429274` (payTo `0.0.11716689`) |
 | V5 | Bonzo reserves: XSAUCE, USDC (5449), KARATE, HBARX, SAUCE, WHBAR |
 | V6 | See B-2 |
+
+## Added 6 Dec 12:30 (P2/P3)
+- **B-18:** arXiv API rate-limits (429) and times out from the laptop; it works intermittently. Watch carries on without it. [OBSERVED] Consider `rss.arxiv.org` on weekdays.
+- **B-19:** Polymarket Gamma is unreachable from the owner's network but works from Vercel. Local runs score without the market term. [OBSERVED]
+- **B-20:** NSA and NIST-cyber RSS feeds return no items today; CISA, NIST news and IACR carry the signal. [OBSERVED]

@@ -4,7 +4,7 @@ Generated from `docs/06-proofs/proofs.json` by `scripts/ops/proofs-sync.ts`. Do 
 
 Legend: ⏳ planned, ✅ proof link opens and shows the thing, ❌ cut (reason in the matrix).
 
-**5 of 68 rows proven.** On-chain artefacts (accounts, topics, schedules): [ADDRESSES.md](ADDRESSES.md).
+**6 of 68 rows proven.** On-chain artefacts (accounts, topics, schedules): [ADDRESSES.md](ADDRESSES.md).
 
 | ID | Requirement (short) | Proof | Status |
 |---|---|---|---|
@@ -42,7 +42,7 @@ Legend: ⏳ planned, ✅ proof link opens and shows the thing, ❌ cut (reason i
 | SDA-Q1 | Agent decides and executes a DeFi action | - | ⏳ |
 | SDA-Q2 | Public repo: setup, architecture, decision logic | - | ⏳ |
 | SDA-Q3 | Demo video of a decision and its action | - | ⏳ |
-| SDA-X1 | Reacts to live data | - | ⏳ |
+| SDA-X1 | Reacts to live data <br><sub>watch reacts to live data: CISA/NSA/NIST/IACR/arXiv feeds + Polymarket 'quantum breaks Bitcoin by 2027' (7.5%), scored and anchored on HCS threat</sub> | [open](https://bunker-delta-two.vercel.app/api/data/threat) | ✅ |
 | SDA-X2 | Guardrails: limits and human approval | - | ⏳ |
 | SDA-X3 | Decision audit trail on HCS | - | ⏳ |
 | SDA-X4 | Multiple agents coordinating | - | ⏳ |

@@ -245,9 +245,10 @@
   {
     "id": "SDA-X1",
     "title": "Reacts to live data",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://bunker-delta-two.vercel.app/api/data/threat",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "watch reacts to live data: CISA/NSA/NIST/IACR/arXiv feeds + Polymarket 'quantum breaks Bitcoin by 2027' (7.5%), scored and anchored on HCS threat"
   },
   {
     "id": "SDA-X2",

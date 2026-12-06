@@ -187,5 +187,23 @@
     "url": "https://hashscan.io/testnet/transaction/0.0.7162784%401796535681.032066301",
     "note": "desk → Rhizo 0.003 USDC for the report summary",
     "at": "2026-12-06T05:42:09.855Z"
+  },
+  {
+    "name": "hcs:threat-level-1",
+    "kind": "message",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757064#3",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757064",
+    "note": "first scored level with the market term: L1 watch, score 0.478, ML-DSA + SLH signed by watch",
+    "at": "2026-12-06T06:04:06.759Z"
+  },
+  {
+    "name": "hcs:threat-level-0",
+    "kind": "message",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757064#2",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757064",
+    "note": "first scored level (rules + CISA joint statement): L1, 0.403",
+    "at": "2026-12-06T06:04:07.792Z"
   }
 ]

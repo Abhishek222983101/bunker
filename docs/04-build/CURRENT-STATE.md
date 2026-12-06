@@ -87,3 +87,18 @@ A module is `real` only when its proof link opens and shows the thing.
 | `scripts/demo/*` | Cold agent, labelled outside buyer, drill steps | planned |
 | `scripts/ops/*` | doctor, sponsor-check, proofs-sync, books-audit | planned |
 | `.github/workflows` | CI and the 10-minute heartbeat | planned |
+
+## 6 Dec 12:30 IST snapshot (P2, P3, B0)
+| Area | Status | Proof |
+|---|---|---|
+| `/key` Bunker Key (B0) | real; prod build verified under strict CSP; SW + camera scan untested on the real phone | https://bunker-delta-two.vercel.app/key |
+| Check engine (`agents/desk/check`) | real: Hedera token/account, EVM (Sepolia, Base Sepolia, Hedera RPC), ENS pq.* | `/api/free/check?target=0.0.429274` → F |
+| x402 seller: Check / Threat / Notary | real on testnet via Blocky402; listed in the bazaar | settlement `0.0.7162784@1796535681.266251122` |
+| x402 buyer + Rhizo | real; policy-guarded; paid summary per Check, watch classifier | cost `0.0.7162784@1796535681.032066301` |
+| PQ agent keys + report envelopes | real (ML-DSA-65 + SLH-DSA, gen 0 current, gen 1 committed) | `/api/r/keys/desk`, `/api/r/reports/<id>` |
+| Books v0 | real (JSON); UI in P9 | `/api/data/books` |
+| Discovery: llms.txt, openapi, A2A, UCP, ERC-8004 file, MCP (4 tools) | real | `/llms.txt`, `/api/mcp` |
+| Watch: feeds, classify, score, HCS publish | real; arXiv flaky (B-18); Polymarket only from Vercel (B-19) | HCS threat seq 2, 3 |
+| Tick + GitHub heartbeat (10 min) + drill | real; heartbeat ON | `/api/data/status` |
+| ENS `threat.level` write | queued in `kv.ens_pending.threat.level` until P4 | - |
+| Outside revenue | none yet: all paid Checks so far are "ours" (demo buyer) | waits on P2.9 post |

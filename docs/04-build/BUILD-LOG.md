@@ -14,6 +14,18 @@ Newest entry first. Add one entry per sub-phase, or every 1–2 hours. Times are
 - Next:
 ```
 
+## 6 Dec 12:30 IST: P2 revenue + P3 watch + B0 Bunker Key done, all live on Vercel
+- Phase / sub-phase: B0.1–B0.4, P2.1–P2.8 (P2.9 = owner's Discord post), P3.1–P3.5
+- Built:
+  - **B0** `/key` offline PWA (PIN vault, 24 words, PQ + ECDSA derivation, animated UR pairing QR, strict CSP). Verified in a production build under the real CSP: hydrates, 0 console errors, 0 app network calls
+  - **P2** check engine (Hedera token/account, EVM on 3 chains, ENS) with evidence + actions; PQ keys gen 0/1 for 4 agents; `paidRoute()` x402 seller (Check $0.01, Threat $0.001, Notary $0.002); free Check (5/h); policy-guarded buyer; Rhizo inference (paid summary per Check); books v0 with funding-trail classification; discovery (llms.txt, openapi, A2A card, UCP, ERC-8004 file, MCP with 4 tools)
+  - **P3** feeds (CISA, NSA, NIST, IACR, arXiv, Polymarket), Rhizo classifier (versioned prompt, untrusted `<item>` blocks, zod + repair, rules floor), scorer + hysteresis, watch-signed HCS publish, `/api/agent/tick` (lease, 202 + `after()`), GitHub heartbeat ON, `/api/drill/level`, `/api/data/{threat,status}`
+- Proof: paid Check on prod settled `0.0.7162784@1796535681.266251122`, report verifies ML-DSA + SLH, HCS reports seq 5; Rhizo cost `0.0.7162784@1796535681.032066301`; Bunker Check is listed in the Blocky402 bazaar; HCS threat seq 2 and 3 (L1, score 0.478 incl. Polymarket 7.5%); drill L3 served labelled and expired after 1 min
+- Broken or mocked: threat bootstrap row (labelled) superseded by scored rows; 4 Rhizo calls wasted on empty reasoning output (fixed, D42); arXiv flaky (B-18)
+- Decisions: D38–D43
+- Tests: core 16 ✓, hedera 19 ✓, agents 4 ✓, web 5 ✓; production build ✓
+- Next: P2.9 owner post; PE worker; P4+
+
 ## 6 Dec 11:15 IST: P1 Hedera foundation done (accounts, topics, doctor, schedule spike OK)
 - Phase / sub-phase: P1.1–P1.7 (+ P2.1 core started: envelopes)
 - Built: typed mirror client (zod, paging, backoff); AES-256-GCM key store with crash-safe reconciliation; 4 ECDSA agent accounts seeded once from owner sources; 5 HCS topics (submit key = poster, admin = guard); `pnpm doctor` all green; `/api/data/fleet`; proof recording (`scripts/lib/proofs.ts`, `pnpm proofs:sync` → PROOFS.md + ADDRESSES.md)

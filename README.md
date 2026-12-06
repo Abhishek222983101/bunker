@@ -261,10 +261,11 @@ Updated after every phase. What is real, mocked or broken: [CURRENT-STATE.md](do
 
 | Phase | What | Status |
 |---|---|---|
-| P0 | Bootstrap: monorepo, Neon, Vercel, CI | planned |
-| P1 | Hedera foundation: accounts, topics, key manager | planned |
-| P2 | Revenue: PQ envelopes, paid Check, books | planned |
-| P3 | Watch: threat level | planned |
+| P0 | Bootstrap: monorepo, Neon, Vercel, CI | ✅ done |
+| P1 | Hedera foundation: accounts, topics, key manager | ✅ done ([addresses](docs/06-proofs/ADDRESSES.md)) |
+| P2 | Revenue: PQ envelopes, paid Check, books | ✅ live ([llms.txt](https://bunker-delta-two.vercel.app/llms.txt), [books](https://bunker-delta-two.vercel.app/api/data/books)) |
+| P3 | Watch: threat level | ✅ live ([threat](https://bunker-delta-two.vercel.app/api/data/threat)) |
+| B0 | Bunker Key phone app (minimum) | ✅ live ([/key](https://bunker-delta-two.vercel.app/key)) |
 | P4 | ENS identity | planned |
 | P5 | Bloxchain fleet | planned |
 | P6 | Bunker Key ceremony | planned |
