@@ -64,8 +64,8 @@ Only the canonical names below are Bunker. Verify the two-way ENSIP-25 link and 
 - [Sponsor matrix](docs/01-product/SPONSOR-MATRIX.md): every requirement and its proof.
 - [Scenarios](docs/01-product/SCENARIOS.md): workflows for each actor.
 - [Decisions](docs/04-build/DECISIONS.md): D1-D25 with reasons.
-- [Docs map](docs/README.md): every file under `docs/` and `docs/05-sponsors/`.
-- [Hedera](docs/05-sponsors/hedera/README.md), [ENS](docs/05-sponsors/ens/README.md), [Bloxchain](docs/05-sponsors/bloxchain/README.md): per-sponsor proof tables.
+- [Docs map](docs/README.md): every file under `docs/` and `sponsors/`.
+- [Hedera](sponsors/hedera/README.md), [ENS](sponsors/ens/README.md), [Bloxchain](sponsors/bloxchain/README.md): per-sponsor proof tables.
 
 ## Optional
 - [Current state](docs/04-build/CURRENT-STATE.md): what is real, mocked or planned.

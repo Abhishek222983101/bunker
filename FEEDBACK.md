@@ -3,7 +3,7 @@
 Bloxchain Builder Feedback Form: ⬜ to complete (https://forms.gle/DKkTisEkeEeh7nay7)
 Repo URL and a link to this file go in the form. The submission write-up will say "Bloxchain Builder Feedback Form completed" once done.
 
-**Status of the evidence (6 Dec 2026):** every item below was checked against the live build on Base Sepolia (chain 84532). Each claim has a BaseScan link, or says plainly that we did not test it. Raw timeline: [`docs/05-sponsors/bloxchain/SESSION-LOG.md`](docs/05-sponsors/bloxchain/SESSION-LOG.md). Build notes: [`docs/04-build/lanes/bloxchain.md`](docs/04-build/lanes/bloxchain.md).
+**Status of the evidence (6 Dec 2026):** every item below was checked against the live build on Base Sepolia (chain 84532). Each claim has a BaseScan link, or says plainly that we did not test it. Raw timeline: [`sponsors/bloxchain/SESSION-LOG.md`](sponsors/bloxchain/SESSION-LOG.md). Build notes: [`docs/04-build/lanes/bloxchain.md`](docs/04-build/lanes/bloxchain.md).
 
 **Versions installed and used** (printed by `scripts/bloxchain/proofs.ts` from the installed package.json files): `@bloxchain/sdk` 2.0.2, `@bloxchain/contracts` 2.0.0 (protocol 1.1.0), `viem` 2.58.10. Official factory `0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8` ([BaseScan](https://sepolia.basescan.org/address/0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8)), resolved in code with `resolveOfficialNetwork(official, 84532)`. Nothing is hard-coded.
 
@@ -149,7 +149,7 @@ Repo URL and a link to this file go in the form. The submission write-up will sa
 - **Proof:** https://sepolia.basescan.org/address/0xb87c7324004f54ABEfF58EFc16f683e05C6e3c82 (clone), set commitment https://sepolia.basescan.org/tx/0xfd2a86d12a5822cd8c91a4be41d28176c1c517a15ff05eebad3bf81e2500d85f.
 
 ## Build notes
-One row per session. The full timeline with every link is in [`docs/05-sponsors/bloxchain/SESSION-LOG.md`](docs/05-sponsors/bloxchain/SESSION-LOG.md).
+One row per session. The full timeline with every link is in [`sponsors/bloxchain/SESSION-LOG.md`](sponsors/bloxchain/SESSION-LOG.md).
 
 | Date (IST) | What | Items |
 |---|---|---|
@@ -159,5 +159,5 @@ One row per session. The full timeline with every link is in [`docs/05-sponsors/
 | 6 Dec ~14:52 | Drill: attacker bot and lockdown with re-arm | 3, 11 |
 
 ## Other partners' feedback
-- Hedera: `docs/05-sponsors/hedera/FEEDBACK.md`
-- ENS: `docs/05-sponsors/ens/FEEDBACK.md`
+- Hedera: `sponsors/hedera/FEEDBACK.md`
+- ENS: `sponsors/ens/FEEDBACK.md`

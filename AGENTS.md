@@ -6,7 +6,7 @@ Bunker is a company of agents on Hedera, ENS and Bloxchain. It sells post-quantu
 1. `docs/state.json`: the current phase and the next sub-phase (the session hook prints it).
 2. `docs/04-build/BUILD-PLAN.md`: **only the current phase**, plus §1 (rules) and §2 (the after-each-step loop).
 3. `docs/02-architecture/DESIGN-KERNEL.md`: the canonical names, IDs, addresses and rules. Copy IDs from here; never type them from memory.
-4. The `docs/02-architecture/SYSTEM-ARCHITECTURE.md` sections that the phase cites, and `docs/05-sponsors/<partner>/INTEGRATION.md` for sponsor work.
+4. The `docs/02-architecture/SYSTEM-ARCHITECTURE.md` sections that the phase cites, and `sponsors/<partner>/INTEGRATION.md` for sponsor work.
 5. Everything else only when the task needs it: `docs/README.md` maps every file. Search (`rg`, `graft ask`) before reading whole files.
 
 **If documents disagree:**

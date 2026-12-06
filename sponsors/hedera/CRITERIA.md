@@ -13,22 +13,22 @@ Source of the quoted text: `docs/01-product/SPONSOR-MATRIX.md` (copied from the 
 | MPA-Q1 | ✅ |
 | MPA-Q2 | ✅ |
 | MPA-Q3 | ✅ |
-| MPA-Q4 | ⏳ |
-| MPA-Q5 | 👤 |
-| MPA-X1 | 👤 |
+| MPA-Q4 | ✅ |
+| MPA-Q5 | 🎬 video |
+| MPA-X1 | ➖ not entered |
 | MPA-X2 | ✅ |
-| MPA-X3 | ⏳ |
+| MPA-X3 | ✅ |
 | MPA-X4 | ✅ |
 | MPA-X5 | ✅ |
 | MPA-H1 | ✅ |
 | MPA-H2 | ✅ |
-| MPA-H3 | ⏳ |
+| MPA-H3 | ✅ |
 | MPA-H4 | ✅ |
 | MPA-H5 | ✅ |
 | MPA-H6 | ✅ |
 | SDA-Q1 | ✅ |
-| SDA-Q2 | ⏳ |
-| SDA-Q3 | 👤 |
+| SDA-Q2 | ✅ |
+| SDA-Q3 | 🎬 video |
 | SDA-X1 | ✅ |
 | SDA-X2 | ✅ |
 | SDA-X3 | ✅ |
@@ -37,7 +37,7 @@ Source of the quoted text: `docs/01-product/SPONSOR-MATRIX.md` (copied from the 
 | SDA-X6 | ✅ |
 | SDA-H1 | ✅ |
 | SDA-H2 | ✅ |
-| SDA-H3 | ⏳ |
+| SDA-H3 | ✅ |
 
 ## ETHGlobal rules that apply (G rows)
 
@@ -45,21 +45,21 @@ These apply to every prize. Most are submission-time steps for the owner and the
 
 | ID | Rule (verbatim) | Status | Where |
 |---|---|---|---|
-| G1 | "All projects must be submitted by Sunday, December 6th 2026 at 12:00 pm EST. Late submissions won't be accepted" | 👤 | owner submits; target 21:30 IST |
-| G2 | "You'll fill out the form with essential details like your project title, description, and a link to your repository." | ⏳ | docs/07-submission/SUBMISSION.md (draft); owner fills the form |
-| G3 | "You are required to submit a 2-4 minute demo video" · "Videos under 2 minutes or over 4 minutes will be automatically rejected during upload." | 👤 | owner records; script in docs/07-submission/DEMO-SCRIPT.md |
-| G4 | "DO NOT export the video in any resolution less than 720p" | 👤 | owner and main session at submission; plan in docs/07-submission/ |
-| G5 | "DO NOT speed up the video to fit under the time limit" | 👤 | owner and main session at submission; plan in docs/07-submission/ |
-| G6 | "DO NOT play music with text on the video describing your project (instead of talking)" · "DO NOT use a text to speech synthesizer / AI Voiceover" | 👤 | owner and main session at submission; plan in docs/07-submission/ |
-| G7 | "DO NOT use mobile phones to record the video submission" | 👤 | owner and main session at submission; plan in docs/07-submission/ |
-| G8 | "Keep introductions short: You don't need to spend more than 20 seconds on your backstory." · "Use slides to summarize key points: no more than 4 bullet points per slide." | ⏳ | slides and intro in the demo plan |
-| G9 | "you can select up to 3 Partner Prizes … If a partner has multiple tracks, you can be eligible for all of them while only counting as 1 Partner Prize." | 👤 | owner selects Hedera, ENS, ParticleCS on the form |
-| G10 | "For each partner prize, you'll need to explain how you've used or integrated their tools, provide feedback, and share relevant comments." | ⏳ | this partner folder (README, FEEDBACK.md, SESSION-LOG.md) plus docs/07-submission/SUBMISSION.md |
-| G11 | Classic track: "all work on your project must begin after the hackathon officially starts. Any prior project-specific code, designs, or assets are not allowed unless they're from public libraries or starter kits." · "Clearly distinguish between what's new and what's reused." | ⏳ | repo history and the README New vs reused section |
-| G12 | "Use version control to track your code during the event. Submissions with large single commits or missing histories may be disqualified" | 👤 | git history; the main session commits |
-| G13 | "Clearly document in your submission where and how AI tools were used … which parts of the code, specific files, or assets were generated or assisted by AI." · "AI tools should be used to assist your development process, not to create the entire project." | ⏳ | docs/07-submission/AI_USAGE.md |
-| G14 | "If you use one [a spec-driven workflow], you must include all spec files, prompts, and planning artifacts in your submission repository." | 👤 | planning artefacts under docs/ (privacy scrub by the owner) |
-| G15 | Judging: "Technicality · Originality · Practicality · Usability (UI/UX/DX) · WOW Factor". Finalists get "7 minutes … 4 minutes for the demo, followed by 3 minutes for Q&A". Prepare for "What inspired your project? What tools did you use, and why? What challenges did you solve, and how?" | ⏳ | docs/07-submission/SUBMISSION.md |
+| G1 | "All projects must be submitted by Sunday, December 6th 2026 at 12:00 pm EST. Late submissions won't be accepted" | 🎬 video | owner submits; target 21:30 IST |
+| G2 | "You'll fill out the form with essential details like your project title, description, and a link to your repository." | 🎬 video | docs/07-submission/SUBMISSION.md (draft); owner fills the form |
+| G3 | "You are required to submit a 2-4 minute demo video" · "Videos under 2 minutes or over 4 minutes will be automatically rejected during upload." | 🎬 video | owner records; script in docs/07-submission/DEMO-SCRIPT.md |
+| G4 | "DO NOT export the video in any resolution less than 720p" | 🎬 video | owner and main session at submission; plan in docs/07-submission/ |
+| G5 | "DO NOT speed up the video to fit under the time limit" | 🎬 video | owner and main session at submission; plan in docs/07-submission/ |
+| G6 | "DO NOT play music with text on the video describing your project (instead of talking)" · "DO NOT use a text to speech synthesizer / AI Voiceover" | 🎬 video | owner and main session at submission; plan in docs/07-submission/ |
+| G7 | "DO NOT use mobile phones to record the video submission" | 🎬 video | owner and main session at submission; plan in docs/07-submission/ |
+| G8 | "Keep introductions short: You don't need to spend more than 20 seconds on your backstory." · "Use slides to summarize key points: no more than 4 bullet points per slide." | 🎬 video | slides and intro in the demo plan |
+| G9 | "you can select up to 3 Partner Prizes … If a partner has multiple tracks, you can be eligible for all of them while only counting as 1 Partner Prize." | 🎬 video | owner selects Hedera, ENS, ParticleCS on the form |
+| G10 | "For each partner prize, you'll need to explain how you've used or integrated their tools, provide feedback, and share relevant comments." | ✅ | this partner folder (README, FEEDBACK.md, SESSION-LOG.md) plus docs/07-submission/SUBMISSION.md |
+| G11 | Classic track: "all work on your project must begin after the hackathon officially starts. Any prior project-specific code, designs, or assets are not allowed unless they're from public libraries or starter kits." · "Clearly distinguish between what's new and what's reused." | ✅ | repo history and the README New vs reused section |
+| G12 | "Use version control to track your code during the event. Submissions with large single commits or missing histories may be disqualified" | ✅ | git history; the main session commits |
+| G13 | "Clearly document in your submission where and how AI tools were used … which parts of the code, specific files, or assets were generated or assisted by AI." · "AI tools should be used to assist your development process, not to create the entire project." | ✅ | docs/07-submission/AI_USAGE.md |
+| G14 | "If you use one [a spec-driven workflow], you must include all spec files, prompts, and planning artifacts in your submission repository." | ✅ | planning artefacts under docs/ (privacy scrub by the owner) |
+| G15 | Judging: "Technicality · Originality · Practicality · Usability (UI/UX/DX) · WOW Factor". Finalists get "7 minutes … 4 minutes for the demo, followed by 3 minutes for Q&A". Prepare for "What inspired your project? What tools did you use, and why? What challenges did you solve, and how?" | ✅ | docs/07-submission/SUBMISSION.md |
 
 ## Partner rows
 

@@ -12,7 +12,7 @@
 > - **Extra sharp edges found:** `generateUnsignedMetaTransactionForNew` overwrites `params.nonce`; every grant is needed on both the execution and the handler selector; a role cannot mix sign and execute halves (`ConflictingMetaTxPermissions`). See the root `FEEDBACK.md`.
 
 
-Source order: `docs/02-architecture/DESIGN-KERNEL.md` wins; then the research file `research/sponsors/bloxchain-particlecs.md`; then the official docs (fetched 6 Dec 2026). Where a name is not in those, it is marked `[VERIFY]`. Read `docs/05-sponsors/bloxchain/README.md` for the why.
+Source order: `docs/02-architecture/DESIGN-KERNEL.md` wins; then the research file `research/sponsors/bloxchain-particlecs.md`; then the official docs (fetched 6 Dec 2026). Where a name is not in those, it is marked `[VERIFY]`. Read `sponsors/bloxchain/README.md` for the why.
 Code lives in `packages/bloxchain/src/`. Setup scripts live in `scripts/setup/` and `scripts/bloxchain/`. They read key files by path and never print keys.
 
 ## 0. Three open questions, answered

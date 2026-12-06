@@ -65,7 +65,7 @@
   {
     "id": "G10",
     "title": "Per-partner explanation, feedback, comments",
-    "url": "per-partner usage + feedback links (docs/05-sponsors/<p>/FEEDBACK.md)",
+    "url": "per-partner usage + feedback links (sponsors/<p>/FEEDBACK.md)",
     "chain": "github",
     "status": "done"
   },
@@ -130,7 +130,7 @@
   {
     "id": "MPA-Q4",
     "title": "Public repo: setup, architecture, economic model",
-    "url": "README: 60-second verify, repo map, run locally, economic model with live numbers; detail in docs/05-sponsors/hedera/",
+    "url": "README: 60-second verify, repo map, run locally, economic model with live numbers; detail in sponsors/hedera/",
     "chain": "github",
     "status": "done"
   },
@@ -258,7 +258,7 @@
   {
     "id": "SDA-Q2",
     "title": "Public repo: setup, architecture, decision logic",
-    "url": "README: how the CFO decides (three real decisions), run locally; detail in docs/05-sponsors/hedera/ and docs/04-build/lanes/cfo.md",
+    "url": "README: how the CFO decides (three real decisions), run locally; detail in sponsors/hedera/ and docs/04-build/lanes/cfo.md",
     "chain": "github",
     "status": "done"
   },
@@ -767,7 +767,7 @@
   {
     "id": "BLX-Q3a",
     "title": "Public repo with setup, architecture, tx links",
-    "url": "Public repo with setup, architecture and BaseScan tx links: README plus docs/05-sponsors/bloxchain/{ARCHITECTURE,PROOFS}.md",
+    "url": "Public repo with setup, architecture and BaseScan tx links: README plus sponsors/bloxchain/{ARCHITECTURE,PROOFS}.md",
     "chain": "github",
     "status": "done"
   },

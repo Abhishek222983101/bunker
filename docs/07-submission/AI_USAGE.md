@@ -29,7 +29,7 @@ The whole build was done with Claude Code agents directed by the owner (6 Dec 20
 | `docs/01-product/SPONSOR-MATRIX.md`, `SCENARIOS.md` | drafted | Which prizes to enter; which rows are owner-only; the mainnet bonus is declined |
 | `docs/04-build/DECISIONS.md` | drafted | Every decision is the owner's; the file records them and the reasons |
 | `docs/03-design/*` | drafted | Visual direction and the components chosen |
-| `docs/05-sponsors/**`, `docs/04-build/SECURITY-PASS.md`, `docs/07-submission/SUBMISSION.md`, `VIDEO-SCRIPT.md`, `README.md` | drafted | Claims checked against live proofs; the owner reviews the text before submitting |
+| `sponsors/**`, `docs/04-build/SECURITY-PASS.md`, `docs/07-submission/SUBMISSION.md`, `VIDEO-SCRIPT.md`, `README.md` | drafted | Claims checked against live proofs; the owner reviews the text before submitting |
 | `docs/README.md`, `docs/04-build/*`, `docs/06-proofs/PROOFS.md`, `docs/06-proofs/proofs.json`, `llms.txt`, `.env.example` | drafted | Names, prices and the proof rule (a row is done only when its link opens) |
 | `packages/core` (PQ envelopes, policy engine, threat score, grade) | drafted | Score formula, thresholds, grade points, exit rule |
 | `packages/hedera` (accounts, keys, HCS, schedules, x402, books, DeFi) | drafted | Account and key design, caps, which DeFi actions |

@@ -45,7 +45,7 @@ export const GUIDES: Record<string, Guide> = {
       { click: "Run a command under 'Verify in 60 seconds'", see: "The same facts from the public mirror node." },
     ],
     criteria: ["Most Profitable Agent: MPA-Q1 to MPA-X5", "Smartest DeFi Agent: SDA-Q1 to SDA-X6"],
-    proofs: [{ label: "Hedera proofs doc", href: "https://github.com/Abhishek222983101/bunker/blob/main/docs/05-sponsors/hedera/PROOFS.md" }],
+    proofs: [{ label: "Hedera proofs doc", href: "https://github.com/Abhishek222983101/bunker/blob/main/sponsors/hedera/PROOFS.md" }],
   },
   "/ens": {
     title: "ENS",

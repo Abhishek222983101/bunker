@@ -29,7 +29,7 @@ SOURCE OF TRUTH (read only what the phase needs; use graft or rg before reading 
 - docs/02-architecture/DESIGN-KERNEL.md       every name, ID, address, route and price (ALWAYS)
 - docs/02-architecture/SYSTEM-ARCHITECTURE.md the module you are on (§9), API (§11), flows (§12),
                                            states (§13), security (§14)
-- docs/05-sponsors/<partner>/INTEGRATION.md        before any Hedera, ENS or Bloxchain call
+- sponsors/<partner>/INTEGRATION.md        before any Hedera, ENS or Bloxchain call
 - docs/03-design/DESIGN-SYSTEM.md             before any UI (§0–§1 are hard rules)
 If code and a doc disagree, stop and fix one of them. The KERNEL wins on names and ARCH wins on design;
 a newer docs/04-build/DECISIONS.md entry overrides both.

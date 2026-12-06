@@ -28,4 +28,4 @@ pnpm --filter @bunker/bloxchain test   # 9 offline tests
 Role reads need a wallet client (views are permissioned): the scripts pass `readAs` = any role holder. A plain explorer "Read contract" tab will revert `NoPermission`.
 
 ## Feedback
-Root [`FEEDBACK.md`](../../../FEEDBACK.md). Form: ⬜ to complete (https://forms.gle/DKkTisEkeEeh7nay7).
+Root [`FEEDBACK.md`](../../FEEDBACK.md). Form: ⬜ to complete (https://forms.gle/DKkTisEkeEeh7nay7).

@@ -455,7 +455,7 @@ Shared: each page opens with a one-line purpose under H1, the primary action vis
 - **Live data:** only the proof chips (addresses, topic IDs); the rest is static prose with `DataTag` where numbers appear.
 - **States:** a diagram that fails to load shows its alt-text list.
 - **Motion:** diagram wire dashes while the user hovers or focuses a hotspot, or on "Play flow"; static otherwise.
-- **Proof:** sponsor README proof tables (`docs/05-sponsors/<x>/README`), FEEDBACK docs.
+- **Proof:** sponsor README proof tables (`sponsors/<x>/README`), FEEDBACK docs.
 
 ## 8. The economy map (force graph)
 

@@ -209,7 +209,7 @@ packages/agents     LangGraph graphs: runtime/, watch/, market/ (lane E), cfo/ (
 crates/pqverify     Rust: an independent ML-DSA/SLH-DSA verifier CLI (+ optional WASM signer)
 contracts/          stretch: Solidity PQGate on Base Sepolia (Foundry)
 scripts/            setup/* (owner-run, reads key files by path), demo/*, ops/*
-docs/05-sponsors/<x>/       README (overview + proof table), INTEGRATION (end to end), FEEDBACK
+sponsors/<x>/       README (overview + proof table), INTEGRATION (end to end), FEEDBACK
 ```
 
 ## Measured on 6 Dec

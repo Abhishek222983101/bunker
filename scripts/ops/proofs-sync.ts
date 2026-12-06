@@ -11,7 +11,7 @@ const esc = (s: string) => s.replace(/\|/g, "\\|");
 const done = rows.filter((r) => r.status === "done").length;
 let md = `# PROOFS\n\nGenerated from \`docs/06-proofs/proofs.json\` by \`scripts/ops/proofs-sync.ts\`. Do not edit by hand.\n\nLegend: ⏳ planned, ✅ proof link opens and shows the thing, ❌ cut (reason in the matrix).\n\n**${done} of ${rows.length} rows proven.** On-chain artefacts (accounts, topics, schedules): [ADDRESSES.md](ADDRESSES.md).\n\n| ID | Requirement (short) | Proof | Status |\n|---|---|---|---|\n`;
 for (const r of rows) {
-  const links = [r.url ? `[open](${r.url})` : null, ...(r.links ?? []).map((l) => `[${esc(l.label)}](${l.url})`)].filter(Boolean).join(" · ") || "-";
+  const links = [r.url ? (/^https?:/.test(r.url) ? `[open](${r.url})` : esc(r.url)) : null, ...(r.links ?? []).map((l) => `[${esc(l.label)}](${l.url})`)].filter(Boolean).join(" · ") || "-";
   md += `| ${r.id} | ${esc(r.title)}${r.note ? ` <br><sub>${esc(r.note)}</sub>` : ""} | ${links} | ${icon[r.status]} |\n`;
 }
 writeFileSync(`${ROOT}docs/06-proofs/PROOFS.md`, md);

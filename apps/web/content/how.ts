@@ -21,7 +21,7 @@ export const SPONSORS: Sponsor[] = [
       { title: "On-chain identity", text: "ERC-8004 registration on the Hedera testnet, and an HCS-11 profile with an HCS-14 UAID that the desk account's memo points to.", proofs: [{ label: "ERC-8004 agent 501", url: HS("transaction/0xc537850512fae2b9bae482ecbfea0d36c21f1e18004977c35e65bef158429d61") }, { label: "HCS-11 profile", url: HS("topic/0.0.11758424") }] },
     ],
     limits: ["Hedera does not yet have post-quantum account keys, so on-chain enforcement is classical ECDSA.", "The Check grades keys that are public. It cannot see a key that has never signed."],
-    feedback: "https://github.com/Abhishek222983101/bunker/blob/main/docs/05-sponsors/hedera/FEEDBACK.md", next: "ens",
+    feedback: "https://github.com/Abhishek222983101/bunker/blob/main/sponsors/hedera/FEEDBACK.md", next: "ens",
   },
   {
     slug: "ens", name: "ENS", chain: "ENS Sepolia (ENSv2)", title: "One name per agent, and rules for who may edit it.",
@@ -37,7 +37,7 @@ export const SPONSORS: Sponsor[] = [
       { title: "The next key is committed, not chosen", text: "pq.next holds a hash of the next key set. Only the owner can set it. A revealed key counts only if it hashes to the previous commitment.", proofs: [{ label: "guard on ENS", url: "https://sepolia.app.ens.domains/guard.bunkerdesk.eth" }] },
     ],
     limits: ["ENS records are not an enforcement layer for money. They name and permission identity.", "pq.* are our own records, drafted as an ENSIP proposal, not a standard."],
-    feedback: "https://github.com/Abhishek222983101/bunker/blob/main/docs/05-sponsors/ens/FEEDBACK.md", next: "bloxchain",
+    feedback: "https://github.com/Abhishek222983101/bunker/blob/main/sponsors/ens/FEEDBACK.md", next: "bloxchain",
   },
   {
     slug: "bloxchain", name: "Bloxchain", chain: "Base Sepolia", title: "Split roles, and a review before anything settles.",

@@ -189,7 +189,7 @@ git ls-files | grep -E '(^|/)\.env$|^\.claude/|graft/'   # prints nothing
 ## P1. Hedera foundation
 **Lane:** A. **Time:** 10:00–11:00. **Difficulty:** 3.
 **Skills:** `native-services-js:hedera-token-service`, `native-services-js:hedera-consensus-service`, Context7 (`@hiero-ledger/sdk`), the hiero-cli skill for spot checks.
-**Read first:** `docs/05-sponsors/hedera/INTEGRATION.md` (accounts, keys, HCS, schedules).
+**Read first:** `sponsors/hedera/INTEGRATION.md` (accounts, keys, HCS, schedules).
 
 | # | Sub-phase | Technical steps | You will see |
 |---|---|---|---|
@@ -217,7 +217,7 @@ pnpm tsx scripts/demo/spike-external-sig.ts       # SPIKE OK, schedule pending �
 ## P2. Revenue: PQ envelopes + paid Check, Threat, Notary + books v0
 **Lane:** A. **Time:** 11:00–12:45. **Difficulty:** 4.5.
 **Skills:** `native-services-js:x402-payments`, Context7 (`@x402/*`, Next.js 16 route handlers and `after()`), `mattpocock-skills:tdd`.
-**Read first:** ARCH §9.1, §9.2 (x402), §12.1; `docs/05-sponsors/hedera/INTEGRATION.md` (x402 sections).
+**Read first:** ARCH §9.1, §9.2 (x402), §12.1; `sponsors/hedera/INTEGRATION.md` (x402 sections).
 
 | # | Sub-phase | Technical steps | You will see |
 |---|---|---|---|
@@ -309,7 +309,7 @@ curl -s https://api.testnet.blocky402.com/discovery/resources | jq '.. | .resour
 ## P4. ENS identity
 **Lane:** B. **Time:** 10:45–13:30. **Difficulty:** 4.
 **Skills:** Context7 (viem, `@ensdomains/ensjs`), ENS `llms-full.txt`, ens-cli (calldata only).
-**Read first:** `docs/05-sponsors/ens/INTEGRATION.md` end to end, and `DRAFT-ENSIP-PQ-SUCCESSION.md` §Specification.
+**Read first:** `sponsors/ens/INTEGRATION.md` end to end, and `DRAFT-ENSIP-PQ-SUCCESSION.md` §Specification.
 
 | # | Sub-phase | Technical steps | You will see |
 |---|---|---|---|
@@ -340,7 +340,7 @@ pnpm sponsor:check --track ens                          # Q1–Q4 + H1–H9 ✅ 
 ## P5. Bloxchain fleet
 **Lane:** C. **Time:** 10:00–12:30. **Difficulty:** 4.
 **Skills:** the official docs (first governed action, agent-assisted requests), `sharp-edges:sharp-edges` on the role configuration.
-**Read first:** `docs/05-sponsors/bloxchain/INTEGRATION.md` (§0 answers, §9 lockdown modes, §12 float), and the root `FEEDBACK.md`.
+**Read first:** `sponsors/bloxchain/INTEGRATION.md` (§0 answers, §9 lockdown modes, §12 float), and the root `FEEDBACK.md`.
 
 | # | Sub-phase | Technical steps | You will see |
 |---|---|---|---|
@@ -407,7 +407,7 @@ pnpm sponsor:check --track bloxchain             # Q1, Q2, Q3a, Q3b; H1–H5 ✅
 ## P7. CFO and DeFi (Smartest DeFi Agent)
 **Lane:** C (owns `packages/agents/src/cfo/`). **Time:** 13:00–15:30. **Difficulty:** 4. Lane C builds the DeFi inputs and the policy first (P7.1, P7.2) and starts the CFO graph on the PE.1 template once it is reviewed (~13:30).
 **Skills:** `agent-kit-plugin:agent-kit-plugin`, `agent-kit-plugin:agent-kit-policy`, `agent-kit-plugin:agent-kit-hook` (Hedera Agent Kit v4), Context7 (SaucerSwap, Aave v2 ABI).
-**Read first:** ARCH §9.1 (policy), §9.5 (CFO schema), §12.3; `docs/05-sponsors/hedera/INTEGRATION.md` (DeFi).
+**Read first:** ARCH §9.1 (policy), §9.5 (CFO schema), §12.3; `sponsors/hedera/INTEGRATION.md` (DeFi).
 
 | # | Sub-phase | Technical steps | You will see |
 |---|---|---|---|

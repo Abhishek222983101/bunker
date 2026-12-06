@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-label="Bunker: agents can pull the alarm, they can never pick the exit. A threat gauge rises from level 0 to 3 while signed requests flow only to pre-committed exits.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#fafafa"/><stop offset="1" stop-color="#eef0ff"/></linearGradient>
+    <style>
+      .t{font-family:Georgia,'Times New Roman',serif;fill:#09090b}
+      .s{font-family:'Helvetica Neue',Arial,sans-serif;fill:#3b3c42}
+      .m{font-family:'SFMono-Regular',Menlo,Consolas,monospace;fill:#5f6068}
+      @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+      .p1{animation:pulse 3s infinite}.p2{animation:pulse 3s .5s infinite}.p3{animation:pulse 3s 1s infinite}
+      @media (prefers-reduced-motion: reduce){*{animation:none !important}}
+    </style>
+  </defs>
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <g stroke="#e4e4e7" stroke-width="1"><path d="M0 60H1280M0 120H1280M0 180H1280M0 240H1280M0 300H1280"/></g>
+
+  <!-- gauge -->
+  <g transform="translate(1020 210)">
+    <path d="M-150 0A150 150 0 0 1 -75 -130" fill="none" stroke="#0f7b4b" stroke-width="16"/>
+    <path d="M-75 -130A150 150 0 0 1 0 -150" fill="none" stroke="#1d3cff" stroke-width="16"/>
+    <path d="M0 -150A150 150 0 0 1 75 -130" fill="none" stroke="#b7791f" stroke-width="16"/>
+    <path d="M75 -130A150 150 0 0 1 150 0" fill="none" stroke="#c2261b" stroke-width="16"/>
+    <g class="m" font-size="15" text-anchor="middle"><text x="-128" y="24">L0</text><text x="-60" y="-150">L1</text><text x="60" y="-150">L2</text><text x="128" y="24">L3</text></g>
+    <g>
+      <line x1="0" y1="0" x2="0" y2="-120" stroke="#09090b" stroke-width="6" stroke-linecap="round"/>
+      <animateTransform attributeName="transform" type="rotate" values="-70;-70;-20;-20;25;25;70;70;-70" keyTimes="0;0.08;0.25;0.4;0.55;0.68;0.82;0.94;1" dur="12s" repeatCount="indefinite"/>
+    </g>
+    <circle r="16" fill="#09090b"/><circle r="6" fill="#fff"/>
+    <text y="62" text-anchor="middle" class="m" font-size="15">threat level</text>
+  </g>
+
+  <!-- flow: agent -> sealed exit -->
+  <g transform="translate(70 0)">
+    <line x1="0" y1="318" x2="640" y2="318" stroke="#1d3cff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 8"/>
+    <rect x="-8" y="304" width="96" height="28" rx="4" fill="#fff" stroke="#09090b" stroke-opacity=".4"/><text x="40" y="323" text-anchor="middle" class="m" font-size="14">agent</text>
+    <rect x="552" y="304" width="104" height="28" rx="4" fill="#eef0ff" stroke="#1d3cff"/><text x="604" y="323" text-anchor="middle" class="m" font-size="14">sealed exit</text>
+    <circle r="5" cy="318" fill="#1d3cff"><animate attributeName="cx" values="96;550" dur="3s" repeatCount="indefinite"/></circle>
+    <circle r="5" cy="318" fill="#1d3cff"><animate attributeName="cx" values="96;550" dur="3s" begin="1s" repeatCount="indefinite"/></circle>
+    <circle r="5" cy="318" fill="#1d3cff"><animate attributeName="cx" values="96;550" dur="3s" begin="2s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <text x="70" y="108" class="t" font-size="104" letter-spacing="-2">Bunker</text>
+  <text x="74" y="170" class="t" font-size="34" font-style="italic">Agents can pull the alarm.</text>
+  <text x="74" y="214" class="t" font-size="34" font-style="italic">They can never pick the exit.</text>
+  <g class="m" font-size="17">
+    <circle class="p1" cx="80" cy="256" r="7" fill="#1d3cff"/><text x="98" y="262">Hedera x402 + HCS</text>
+    <circle class="p2" cx="300" cy="256" r="7" fill="#0f7b4b"/><text x="318" y="262">ENS names + permissions</text>
+    <circle class="p3" cx="590" cy="256" r="7" fill="#b7791f"/><text x="608" y="262">Bloxchain governed vaults</text>
+  </g>
+</svg>

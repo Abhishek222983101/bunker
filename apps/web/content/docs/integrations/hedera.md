@@ -31,4 +31,4 @@ The vault key is a KeyList with threshold two: the guard key and the Bunker Key 
 
 > [!LIMIT] Hedera has no post-quantum account keys yet. The vault is protected by classical ECDSA. The post-quantum signatures are evidence, and the sealed accounts are the one quantum-safe-at-rest part.
 
-:proof[How it works: Hedera](/how/hedera) :proof[Feedback for Hedera](https://github.com/Abhishek222983101/bunker/blob/main/docs/05-sponsors/hedera/FEEDBACK.md)
+:proof[How it works: Hedera](/how/hedera) :proof[Feedback for Hedera](https://github.com/Abhishek222983101/bunker/blob/main/sponsors/hedera/FEEDBACK.md)

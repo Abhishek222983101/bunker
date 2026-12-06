@@ -62,8 +62,8 @@ New vs reused: all code was written during the event in this repo. The landing s
 ## 8. Partner feedback
 | Partner | Link |
 |---|---|
-| Hedera | [docs/05-sponsors/hedera/FEEDBACK.md](https://github.com/Abhishek222983101/bunker/blob/main/docs/05-sponsors/hedera/FEEDBACK.md) |
-| ENS | [docs/05-sponsors/ens/FEEDBACK.md](https://github.com/Abhishek222983101/bunker/blob/main/docs/05-sponsors/ens/FEEDBACK.md) |
+| Hedera | [sponsors/hedera/FEEDBACK.md](https://github.com/Abhishek222983101/bunker/blob/main/sponsors/hedera/FEEDBACK.md) |
+| ENS | [sponsors/ens/FEEDBACK.md](https://github.com/Abhishek222983101/bunker/blob/main/sponsors/ens/FEEDBACK.md) |
 | Bloxchain | Root [FEEDBACK.md](https://github.com/Abhishek222983101/bunker/blob/main/FEEDBACK.md) (11 items, what worked, asks) |
 
 **Bloxchain Builder Feedback Form completed.**
@@ -79,7 +79,7 @@ New vs reused: all code was written during the event in this repo. The landing s
 | Agent discovery | https://bunker-delta-two.vercel.app/llms.txt · https://bunker-delta-two.vercel.app/.well-known/ucp · https://bunker-delta-two.vercel.app/openapi.json |
 | Worker health | https://bunker-worker-production.up.railway.app/healthz |
 | Docs | [docs/README.md](https://github.com/Abhishek222983101/bunker/blob/main/docs/README.md) and https://bunker-delta-two.vercel.app/docs |
-| Per-partner folders | [hedera](https://github.com/Abhishek222983101/bunker/tree/main/docs/05-sponsors/hedera) · [ens](https://github.com/Abhishek222983101/bunker/tree/main/docs/05-sponsors/ens) · [bloxchain](https://github.com/Abhishek222983101/bunker/tree/main/docs/05-sponsors/bloxchain) |
+| Per-partner folders | [hedera](https://github.com/Abhishek222983101/bunker/tree/main/sponsors/hedera) · [ens](https://github.com/Abhishek222983101/bunker/tree/main/sponsors/ens) · [bloxchain](https://github.com/Abhishek222983101/bunker/tree/main/sponsors/bloxchain) |
 | Security pass | [SECURITY-PASS.md](https://github.com/Abhishek222983101/bunker/blob/main/docs/04-build/SECURITY-PASS.md) |
 | AI use | [AI_USAGE.md](https://github.com/Abhishek222983101/bunker/blob/main/docs/07-submission/AI_USAGE.md) |
 | Judge "call me" | Code `<JUDGE_CODE>`; the call is placed only while the owner's laptop service runs |

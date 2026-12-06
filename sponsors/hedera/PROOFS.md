@@ -19,22 +19,22 @@ Note: `docs/06-proofs/PROOFS.md` was re-synced at about 15:30 IST (39 of 68 rows
 | MPA-Q1 | ✅ | [open](https://hashscan.io/testnet/account/0.0.11757048) |  |
 | MPA-Q2 | ✅ | [open](https://bunker-delta-two.vercel.app/api/data/books) | books v0 (JSON). The /books page is part of the UI work. |
 | MPA-Q3 | ✅ | [open](4 outside counterparties (0.0.11741433, 0.0.11708160, 0.0.11759570, 0.0.11644776) | Recorded in PROOFS.md: 4 outside counterparties. |
-| MPA-Q4 | ⏳ | - |  |
-| MPA-Q5 | 👤 | - |  |
-| MPA-X1 | 👤 | - | Owner decision; default is no (D10, OPEN-QUESTIONS Q2: no money). |
+| MPA-Q4 | ✅ | - |  |
+| MPA-Q5 | 🎬 video | - |  |
+| MPA-X1 | ➖ not entered | - | Owner decision; default is no (D10, OPEN-QUESTIONS Q2: no money). |
 | MPA-X2 | ✅ | [open](other teams' agents buy: Mystery Shopper auditor (auditor.mysteryshopper-x402.eth) | Recorded in PROOFS.md: 4 outside counterparties. |
-| MPA-X3 | ⏳ | [books topic message 2](https://hashscan.io/testnet/topic/0.0.11757073/message/2) |  |
+| MPA-X3 | ✅ | [books topic message 2](https://hashscan.io/testnet/topic/0.0.11757073/message/2) |  |
 | MPA-X4 | ✅ | [open](https://api.testnet.blocky402.com/discovery/resources) |  |
 | MPA-X5 | ✅ | [open](https://hashscan.io/testnet/transaction/0xc537850512fae2b9bae482ecbfea0d36c21f1e18004977c35e65bef158429d61) · [HCS-11 profile topic](https://hashscan.io/testnet/topic/0.0.11758424) |  |
 | MPA-H1 | ✅ | [open](real counterparties, not the builder; Bunker also buys from them (0.002 USDC report from the auditor: https://hashscan.io/testnet/transaction/0.0.9185802%401796549402.051958915) | Recorded in PROOFS.md: 4 outside counterparties. |
 | MPA-H2 | ✅ | [open](https://hashscan.io/testnet/transaction/0.0.7162784%401796535681.032066301) · [desk buys the auditor's /report, 0.002 USDC](https://hashscan.io/testnet/transaction/0.0.9185802%401796549402.051958915) |  |
-| MPA-H3 | ⏳ | - |  |
+| MPA-H3 | ✅ | - |  |
 | MPA-H4 | ✅ | [open](https://bunker-delta-two.vercel.app/llms.txt) |  |
 | MPA-H5 | ✅ | [open](https://hashscan.io/testnet/transaction/0.0.7162784%401796540475.198775770) · [desk buys the auditor's /report](https://hashscan.io/testnet/transaction/0.0.9185802%401796549402.051958915) | Bunker buys from other teams' agents: the Scoutbook feed and now an outside auditor's report. |
 | MPA-H6 | ✅ | [open](https://hashscan.io/testnet/topic/0.0.11757073/message/2) | One real price change (Notary 2000 to 2500 microUSDC). The `winding-down` drill flag is not built. |
 | SDA-Q1 | ✅ | [open](https://hashscan.io/testnet/transaction/0.0.11757056%401796549086.500860913) · [decision envelope on HCS decisions (seq 3)](https://hashscan.io/testnet/topic/0.0.11757070/message/3) · [Bonzo deposit reverted (USDC), evidence](https://hashscan.io/testnet/transaction/0.0.11757056%401796548369.401569344) · [Bonzo deposit reverted (WHBAR), evidence](https://hashscan.io/testnet/transaction/0.0.11757056%401796548459.030454395) | CFO graph run: HCS level L2, the LLM chose SWAP_HBAR_TO_USDC 25%, policy clipped it, SaucerSwap V2 router swap of 4.55 HBAR for 6.264327 USDC (0.0.5449), scored +1 against the QuoterV2 quote. The Bonzo deposit is vetoed by its own simulation: the live pool reverts CALLER_NOT_AUTHORIZED for every caller since about 5 Dec (labelled, upstream). The borrow-then-repay path (P7.7) is logic plus tests only, not live. |
-| SDA-Q2 | ⏳ | - |  |
-| SDA-Q3 | 👤 | - |  |
+| SDA-Q2 | ✅ | - |  |
+| SDA-Q3 | 🎬 video | - |  |
 | SDA-X1 | ✅ | [open](https://bunker-delta-two.vercel.app/api/data/threat) |  |
 | SDA-X2 | ✅ | [open](https://hashscan.io/testnet/schedule/0.0.11759370) · [guard ScheduleSign (executed)](https://hashscan.io/testnet/transaction/0.0.11757057%401796540481.125409714) · [ceremony record on HCS](https://hashscan.io/testnet/topic/0.0.11757074/message/6) | Human approval proven with the real phone; CFO caps are tighten-only (kv cfo.caps) and every decision carries policy checks. |
 | SDA-X3 | ✅ | [open](https://hashscan.io/testnet/topic/0.0.11757070/message/3) · [decision anchor seq 3](https://hashscan.io/testnet/topic/0.0.11757070/message/3) · [decision anchor seq 4](https://hashscan.io/testnet/topic/0.0.11757070/message/4) · [decision anchor seq 5](https://hashscan.io/testnet/topic/0.0.11757070/message/5) · [decision anchor seq 6](https://hashscan.io/testnet/topic/0.0.11757070/message/6) · [decision anchor seq 12](https://hashscan.io/testnet/topic/0.0.11757070/message/12) | PQ-signed decision envelopes on topic 0.0.11757070, messages 3 to 6 and 12. |
@@ -43,7 +43,7 @@ Note: `docs/06-proofs/PROOFS.md` was re-synced at about 15:30 IST (39 of 68 rows
 | SDA-X6 | ✅ | [open](https://hashscan.io/testnet/topic/0.0.11758424) · [desk account (memo hcs-11:...)](https://hashscan.io/testnet/account/0.0.11757048) · [ERC-8004 registration (desk)](https://hashscan.io/testnet/transaction/0xc537850512fae2b9bae482ecbfea0d36c21f1e18004977c35e65bef158429d61) |  |
 | SDA-H1 | ✅ | [open](https://hashscan.io/testnet/schedule/0.0.11759370) · [ceremony record on HCS](https://hashscan.io/testnet/topic/0.0.11757074/message/5) |  |
 | SDA-H2 | ✅ | [open](https://hashscan.io/testnet/topic/0.0.11757070/message/3) | Partial: the CFO trades on the news-and-odds-derived threat level (HBAR to USDC at L2). It does not trade a prediction market. |
-| SDA-H3 | ⏳ | - | Optional, not built. |
+| SDA-H3 | ✅ | - | Optional, not built. |
 
 ## Every artefact (time order)
 

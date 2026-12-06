@@ -601,7 +601,7 @@ bunker/
 │  ├─ setup/                 # owner-run, idempotent: accounts, topics, vault, ENS, Bloxchain fleet
 │  ├─ demo/                  # cold-agent.ts, outside-buyer.ts (labelled), drill-*.ts
 │  └─ ops/                   # doctor.ts, sponsor-check.ts, proofs-sync.ts, books-audit.ts
-├─ docs/05-sponsors/
+├─ sponsors/
 │  ├─ hedera/                # README, INTEGRATION, FEEDBACK
 │  ├─ ens/                   # README, INTEGRATION, FEEDBACK, DRAFT-ENSIP-PQ-SUCCESSION
 │  └─ bloxchain/             # README, INTEGRATION, FEEDBACK (pointer to root)
@@ -620,7 +620,7 @@ bunker/
 
 **Hygiene rules:**
 - `.claude/`, `graft/`, `.env*` and the private prompt log are gitignored.
-- `.gitattributes` marks `docs/**`, `docs/05-sponsors/**`, `*.md` and `*.svg` as documentation, so GitHub's language bar shows the code (TypeScript, Rust, Solidity). Without it, generated HTML and SVG would dominate the bar.
+- `.gitattributes` marks `docs/**`, `sponsors/**`, `*.md` and `*.svg` as documentation, so GitHub's language bar shows the code (TypeScript, Rust, Solidity). Without it, generated HTML and SVG would dominate the bar.
 - No skill folders, no downloaded HTML, no research dumps in the repo.
 
 ---
@@ -745,7 +745,7 @@ type Envelope = {
 | `erc8004/` | ERC-7930 encoding of the registry (Hedera testnet 296, Sepolia fallback); ENSIP-25 key builder; two-way verification (registry URI ↔ name) |
 | `consent/` | ENSIP-28 EIP-712 consent signing (each operated account signs) and verification (EOAs via `verifyTypedData`). The Bloxchain vault has **no ERC-1271** (checked 6 Dec), so it is linked by a text record instead |
 
-Details: `docs/05-sponsors/ens/INTEGRATION.md`. The draft standard: `docs/05-sponsors/ens/DRAFT-ENSIP-PQ-SUCCESSION.md`.
+Details: `sponsors/ens/INTEGRATION.md`. The draft standard: `sponsors/ens/DRAFT-ENSIP-PQ-SUCCESSION.md`.
 
 ### 9.4 `packages/bloxchain` (Base Sepolia 84532)
 | Module | Responsibility |
@@ -758,7 +758,7 @@ Details: `docs/05-sponsors/ens/INTEGRATION.md`. The draft standard: `docs/05-spo
 | `lockdown/` | Store the owner's pre-signed lockdown (encrypted, like keys) and broadcast it to every vault at L3. It is bound to `txCounter` and the nonce, so it is signed just before use. Fallback: `scripts/bloxchain/lockdown.ts`, run by the owner. FEEDBACK asks for a nonce-independent, tighten-only emergency action |
 | `proofs/` | Send the reject proofs with `simulationMode: 'skip'` and record the tx hashes |
 
-Details: `docs/05-sponsors/bloxchain/INTEGRATION.md`.
+Details: `sponsors/bloxchain/INTEGRATION.md`.
 
 ### 9.5 `packages/agents`
 **Runtime (D27, §25).** The agents are LangGraph graphs in `apps/worker` on Railway. Each graph is `observe → reason → policy_gate → act → record`, checkpointed in Neon. The worker polls the mirror node every 3 s (one multiplexed cursor, with backoff) and wakes the owning agent within seconds on a payment, an HCS message, a schedule change or a new feed item. The phone approval is a LangGraph `interrupt()`. Hedera Agent Kit v4 policies refuse transfers to non-committed destinations before signing. Code layout: `packages/agents/runtime/`, `watch/` and `market/` (lane E), `cfo/` (lane C), `desk/` and `llm/` (lane A).
@@ -1410,9 +1410,9 @@ Every sponsor has its own folder with three files:
 
 | Sponsor | What we integrate | Where |
 |---|---|---|
-| **Hedera** | Accounts (ECDSA, KeyList vault, hollow sealed accounts), in-place rotation, HCS (5 topics), Schedules (EXIT-1, proposals), x402 seller and buyer via Blocky402 plus the bazaar, mirror-node books, SaucerSwap V2, Bonzo, Chainlink, ERC-8004 on the Hedera EVM, HCS-11/14, UCP, Hedera Agent Kit v4 | `packages/hedera`, `packages/agents`, [`docs/05-sponsors/hedera/`](../05-sponsors/hedera/) |
-| **ENS** | ENSv2 Sepolia parent and UserRegistry fleet; per-agent PermissionedResolver with EAC; ENSIP-25, 26, 28 and 31; `addr(60)` and `addr(3030)`; `pq.*` succession (draft ENSIP); spawn, prune and regrow; live resolution only | `packages/ens`, [`docs/05-sponsors/ens/`](../05-sponsors/ens/) |
-| **Bloxchain** | Official BasicFactory fleet on Base Sepolia; five actors; whitelist plus role grants; routine vs review-before-settle; on-chain rejects; threat-adaptive lockdown; root FEEDBACK | `packages/bloxchain`, [`docs/05-sponsors/bloxchain/`](../05-sponsors/bloxchain/), [`/FEEDBACK.md`](../../FEEDBACK.md) |
+| **Hedera** | Accounts (ECDSA, KeyList vault, hollow sealed accounts), in-place rotation, HCS (5 topics), Schedules (EXIT-1, proposals), x402 seller and buyer via Blocky402 plus the bazaar, mirror-node books, SaucerSwap V2, Bonzo, Chainlink, ERC-8004 on the Hedera EVM, HCS-11/14, UCP, Hedera Agent Kit v4 | `packages/hedera`, `packages/agents`, [`sponsors/hedera/`](../05-sponsors/hedera/) |
+| **ENS** | ENSv2 Sepolia parent and UserRegistry fleet; per-agent PermissionedResolver with EAC; ENSIP-25, 26, 28 and 31; `addr(60)` and `addr(3030)`; `pq.*` succession (draft ENSIP); spawn, prune and regrow; live resolution only | `packages/ens`, [`sponsors/ens/`](../05-sponsors/ens/) |
+| **Bloxchain** | Official BasicFactory fleet on Base Sepolia; five actors; whitelist plus role grants; routine vs review-before-settle; on-chain rejects; threat-adaptive lockdown; root FEEDBACK | `packages/bloxchain`, [`sponsors/bloxchain/`](../05-sponsors/bloxchain/), [`/FEEDBACK.md`](../../FEEDBACK.md) |
 
 ---
 

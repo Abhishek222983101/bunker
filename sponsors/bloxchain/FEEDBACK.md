@@ -1,6 +1,6 @@
 # Bloxchain feedback (pointer)
 
-The canonical file is the repo-root `FEEDBACK.md` (the prize requires that location): [`../../../FEEDBACK.md`](../../../FEEDBACK.md). It has 16 items with BaseScan evidence, "What worked well" and "Asks".
+The canonical file is the repo-root `FEEDBACK.md` (the prize requires that location): [`../../FEEDBACK.md`](../../FEEDBACK.md). It has 16 items with BaseScan evidence, "What worked well" and "Asks".
 
 Top 3 items:
 1. **Pre-signed lockdown (item 11):** the docs and SDK README say a request-and-approve signature carries `txId == txCounter`. In `@bloxchain/contracts` 2.0.0 it carries `txId = 0`, so it is bound to the owner nonce and the deadline. [Mined `InvalidNonce`](https://sepolia.basescan.org/tx/0xaeeb55989f1d46fb176f6528838c1b86638fa4699f067652d8fe4c8faf3897db).
