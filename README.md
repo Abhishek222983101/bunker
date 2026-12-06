@@ -265,10 +265,11 @@ Updated after every phase. What is real, mocked or broken: [CURRENT-STATE.md](do
 | P1 | Hedera foundation: accounts, topics, key manager | ✅ done ([addresses](docs/06-proofs/ADDRESSES.md)) |
 | P2 | Revenue: PQ envelopes, paid Check, books | ✅ live ([llms.txt](https://bunker-delta-two.vercel.app/llms.txt), [books](https://bunker-delta-two.vercel.app/api/data/books)) |
 | P3 | Watch: threat level | ✅ live ([threat](https://bunker-delta-two.vercel.app/api/data/threat)) |
-| B0 | Bunker Key phone app (minimum) | ✅ live ([/key](https://bunker-delta-two.vercel.app/key)) |
-| P4 | ENS identity | planned |
-| P5 | Bloxchain fleet | planned |
-| P6 | Bunker Key ceremony | planned |
+| B0 | Bunker Key phone app (minimum) | ✅ live ([/key](https://bunker-delta-two.vercel.app/key)), paired with the real phone |
+| PE | Agent runtime: LangGraph graphs on a Railway worker, Agent Kit policy, x402 market | ✅ live ([worker](https://bunker-worker-production.up.railway.app/healthz), [agents](https://bunker-delta-two.vercel.app/api/data/agents)) |
+| P4 | ENS identity: bunkerdesk.eth fleet, EAC, ERC-8004, consents, HCS-11 | ✅ live ([ENS](https://sepolia.app.ens.domains/bunkerdesk.eth), [data](https://bunker-delta-two.vercel.app/api/data/ens)) |
+| P5 | Bloxchain fleet: governed vaults, roles, review, lockdown | ✅ on Base Sepolia ([vault](https://sepolia.basescan.org/address/0xf7E6b20e2260fD9F3Da39D13b43b3702b22a9be6)) |
+| P6 | Bunker Key ceremony: phone-approved exits | ✅ simulated phone; real-phone pass pending ([/ceremony](https://bunker-delta-two.vercel.app/ceremony)) |
 | P7 | CFO and DeFi | planned |
 | P8 | Guard and Q-Day drill | planned |
 | P9 | Control room UI | planned |

@@ -2,6 +2,15 @@
 
 Newest entry first. Add one entry per sub-phase, or every 1–2 hours. Times are IST.
 
+
+## 6 Dec 13:30 IST: PE, P4, P5, P6 done (four parallel lanes)
+- **P5 Bloxchain:** Bunker + Client vaults on Base Sepolia; allowed, 2 mined rejections, review cancel/approve, lockdown. Lockdown is bound to the owner nonce, not txCounter (D44). Notes: `lanes/bloxchain.md`.
+- **P4 ENS:** bunkerdesk.eth + 6 subnames, per-agent resolvers with EAC, mined EAC reverts, ERC-8004 agentIds 501–504 on Hedera, ENSIP-28 consents, spawn/prune/regrow (labelled test customer), HCS-11 profile. `pnpm cold-agent check.bunkerdesk.eth` passes live. Notes: `lanes/ens.md`.
+- **P6 ceremony:** 2-of-2 vault (guard + real phone), sealed exits, request QR → phone plain words → hold → animated QR → 3-signature verify → pending schedule → fire. Simulated phone e2e passes on a production build after `serverExternalPackages: ["@hiero-ledger/sdk"]`. REVIEWER moved to the real phone. Real-phone pass pending. Notes: `lanes/ceremony.md`.
+- **PE runtime:** Railway worker (4 graphs, 3 s mirror cursor), Agent Kit policy refuses before signing, paid Rhizo in graphs, interrupt/resume (ceremony queues resumes), bought Scoutbook's feed, Watchlist route, leaderboard, break-even ≈ 34 Checks/day, one real price adaptation (Notary $0.002 → $0.0025). Notes: `lanes/runtime.md`.
+- **Security:** two helper sessions printed secrets into their own transcripts only (Alchemy RPC URL; Neon DATABASE_URL + KEY_ENCRYPTION_KEY during a failed Railway env push). Not in any file, log or commit. Rotate after the hackathon.
+- **Ops:** disk was full (8 KB); cleared regenerable caches. Node 22.23.5.
+
 ## Entry template
 ```
 ## <D Mon HH:MM IST>: <one-line summary>

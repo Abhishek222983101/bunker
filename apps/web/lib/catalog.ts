@@ -16,7 +16,8 @@ export type Service = {
   free?: { path: string; note: string };
 };
 
-const usd = (micro: bigint) => `$${(Number(micro) / 1e6).toFixed(micro < 10_000n ? 3 : 2)}`;
+// Exact, never rounded: the label must equal what the 402 charges (6 decimals, trailing zeros trimmed, at least 2).
+const usd = (micro: bigint) => `$${(Number(micro) / 1e6).toFixed(6).replace(/0+$/, "").replace(/\.(\d)$/, ".$10").replace(/\.$/, ".00")}`;
 export const priceLabel = (s: Service) => `${usd(s.price)} USDC`;
 
 export const SERVICES: Service[] = [
