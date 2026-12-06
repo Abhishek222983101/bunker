@@ -191,7 +191,8 @@ Drill inputs carry `drill: true` in every record, screen and HCS message.
 
 ## Repo layout (code paths named in all docs)
 ```
-apps/web            Next.js 16: UI, API routes (x402 seller, MCP, cron tick), Bunker Key PWA at /key
+apps/web            Next.js 16: UI, API routes (x402 seller, MCP), Bunker Key PWA at /key
+apps/worker         always-on agent runtime on Railway: LangGraph graphs, mirror-node events (ARCH §25)
 packages/core       types, zod schemas, PQ envelopes (sign/verify), threat model, grading, config
 packages/hedera     client, key manager, HCS, schedules, mirror node, books, x402 seller/buyer, DeFi
 packages/ens        viem ENSv2: records, EAC, UserRegistry, ERC-8004 + ERC-7930, ENSIP-28 consent

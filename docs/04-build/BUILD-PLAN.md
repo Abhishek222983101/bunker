@@ -44,6 +44,10 @@ gantt
   P9a Landing port (NiryatIQ) :d1, 10:30, 90m
   P9b Docs portal and how   :d2, after d1, 120m
   P9c Product pages, stages :d3, after d2, 150m
+  section Lane E agents
+  PE Agent runtime         :e1, 11:30, 120m
+  P3 Watch graph           :e2, after e1, 75m
+  PE.6 Market + Watchlist  :e3, after e2, 120m
   section Everyone
   P10 Harden and README     :p10, 18:00, 60m
   Video and submit          :crit, v, 19:00, 150m
@@ -74,6 +78,7 @@ Difficulty does **not** decide the order: dependencies and revenue do. It tells 
 | **B, identity + key** | Subagent (model: sonnet) | `packages/ens/**`, `packages/hedera/src/identity/**`, `scripts/setup/ens-*`, `apps/web/app/key/**` |
 | **C, governance + DeFi** | Subagent (model: sonnet) | `packages/bloxchain/**`, `scripts/setup/blox-*`, `scripts/bloxchain/**`, `packages/hedera/src/defi/**`, `packages/agents/src/cfo/**`, `crates/**`, `contracts/**` |
 | **D, UI + docs** | Subagent or terminal (Sonnet 5.5) | `apps/web/app/(site)/**`, `apps/web/app/(docs)/**`, `apps/web/content/**`, `apps/web/components/**`, `apps/web/public/**`. Reads data only through `/api/data/*` (fixtures until lane A ships each route) |
+| **E, agents** | Terminal (Sonnet 5.5; Opus 5.5 for the PE.1 graph design review) | `apps/worker/**`, `packages/agents/**` except `src/cfo/**`. Owns P3 (watch) as a graph |
 
 **Rules for running lanes in parallel:**
 - **Dependencies are installed once, in P0.3, for every package.** If a lane needs a new dependency, it asks lane A, so only one session ever touches the lockfile.
@@ -275,6 +280,24 @@ curl -s https://api.testnet.blocky402.com/discovery/resources | jq '.. | .resour
 **Fallback:** fragments of 250 B; for scanning, use `BarcodeDetector` in Chrome desktop (unsupported on Linux) or the scrcpy capture.
 
 ---
+
+## PE. Agent runtime v2 (Railway + LangGraph + Hedera Agent Kit)
+**Lane:** E. **Time:** 11:30–17:00. **Difficulty:** 4. **Read first:** ARCH §25.
+**Skills:** `agent-kit-plugin:agent-kit-plugin`, `agent-kit-plugin:agent-kit-policy`, `agent-kit-plugin:agent-kit-hook`, Context7 (LangGraph JS, `@hashgraph/hedera-agent-kit-langchain`).
+
+| # | Sub-phase | Technical steps | You will see |
+|---|---|---|---|
+| PE.1 | Graph template | One `makeAgentGraph()` in `packages/agents/src/runtime/`: nodes `observe → reason → policy_gate → act → record`, `PostgresSaver` on Neon, one thread per agent. Opus 5.5 reviews the template before the others copy it | A trivial graph runs, stops, resumes from its checkpoint |
+| PE.2 | Worker on Railway | `apps/worker` (tsx, no framework): event loop polling the mirror node every 3 s, routes events to graphs, `/healthz`, heartbeat row. `railway up` from `apps/worker`; env pushed without echo | Worker live; heartbeat on `/status` |
+| PE.3 | Tools + policies | Hedera Agent Kit v4 toolkit per agent with only its plugins; a policy/hook that rejects any transfer not to a committed exit or allow-listed payee and any amount over cap; tests prove a forbidden transfer is refused before signing | A refused tool call logged with its rule |
+| PE.4 | LLM via x402 | `ChatOpenAI` pointed at Rhizo, paying through `paidFetch` (verify the fetch override in 10 min; fallback: our own thin client behind the same interface). Structured output schemas | A paid Rhizo call made by a graph |
+| PE.5 | Human approval as interrupt | `interrupt()` in the vault-release path; the ceremony submit route resumes the thread with the verified signature | The graph pauses, the phone approves, the graph continues |
+| P3 | Watch as a graph | P3's feeds, classifier and score become the watch graph's nodes (P3 table still applies) | Level changes within seconds of a new item |
+| PE.6 | Market buyer + Watchlist | Bazaar discovery → value check → budgeted purchase with reasons; `POST /api/x402/watch` + continuous monitoring + alerts | Bunker buys from another agent; an outside account gets an alert |
+| PE.7 | Memory + scores + `/agents` data | Decision scoring job; recent scores into prompts; `/api/data/agents` (graph shape, current node, runs, spend vs earn) for lane D | `/agents` shows four live graphs |
+
+**Acceptance:** worker up 30 min without a restart; each graph has at least 3 recorded runs; the refused-transfer test passes; one interrupt resumed by the phone.
+**Fallback that keeps the feature:** if Railway fails, run the same worker on the laptop for the demo and say so in the README.
 
 ## P4. ENS identity
 **Lane:** B. **Time:** 10:45–13:30. **Difficulty:** 4.

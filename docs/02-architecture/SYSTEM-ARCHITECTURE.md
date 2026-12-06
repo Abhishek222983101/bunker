@@ -1507,3 +1507,23 @@ Landing page and site shell: ported from the owner's public NiryatIQ repo with a
 
 ### Local paths (owner's machine)
 Local working material (the research notebook, the seed-source env file, design references, tool configs) stays on the owner's machine and is not published. Agents find the paths in `.claude/LOCAL-PATHS.md` (gitignored).
+
+---
+
+## 25. Agent runtime v2 (owner decision D27, 6 Dec)
+The agents are the product, so they run as real always-on agents, not as a cron job.
+
+| Part | Design |
+|---|---|
+| Runtime | `apps/worker`: one Node process on **Railway** running all four agents. Vercel keeps the web app and paid API. The GitHub cron becomes a watchdog: it pages the owner if the worker heartbeat is older than 5 min |
+| Events | The worker polls the mirror node every 3 s for: payments to desk, messages on our HCS topics, schedule state, the Bloxchain vault events. Each event wakes the agent that owns it within seconds |
+| Agent shape | Each agent is a **LangGraph** `StateGraph`: `observe → reason → policy_gate → act → record`. State is checkpointed in Neon (`PostgresSaver`): memory across runs, resume after a crash, full replay for the audit trail |
+| Human approval | A vault-sized action calls `interrupt()`. The graph pauses until the Bunker Key ceremony resumes it with `Command({resume})` carrying the verified phone signature. The ceremony is a standard human-in-the-loop step, not a side channel |
+| Tools | Hedera actions go through **Hedera Agent Kit v4** (`HederaLangchainToolkit`) with only the plugins each agent needs. Kit **policies and hooks** enforce the safety rule at the tool layer: transfers only to committed exits or allow-listed payees, amount caps, `RejectToolPolicy` for everything else. ENS and Bloxchain calls are our own tools with the same hook |
+| LLM | Rhizo through LangChain `ChatOpenAI` with `baseURL` = Rhizo and a fetch that pays per call over x402 `[VERIFY the fetch override]`. Structured output for every decision |
+| Guard | Deterministic graph with **no LLM**: an attacker cannot talk the guard into anything |
+| Market behaviour | `watch` and `cfo` discover paid services in the Blocky402 bazaar, compare price to value, and buy under a daily budget, logging why. Bunker is a buyer and a seller in the agent market |
+| New product: Watchlist | `POST /api/x402/watch` ($0.05 per account per 24 h). An outside agent registers an account; `watch` monitors it continuously and pushes an alert (HCS message + optional webhook) when its exposure grade or the threat level changes |
+| Memory and learning | Every decision is scored later (CFO: realised result vs expected; watch: alarms vs what followed). Recent scores go into the next prompt; scores and memory show on `/agents` |
+| `/agents` page | Each agent's graph drawn live with the current node lit, last runs, spend vs earnings, memory and scores |
+
