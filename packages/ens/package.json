@@ -13,6 +13,11 @@
   },
   "dependencies": {
     "@ensdomains/ensjs": "5.4.0",
-    "viem": "2.58.10"
+    "viem": "2.58.10",
+    "@bunker/db": "workspace:*",
+    "@bunker/hedera": "workspace:*",
+    "@bunker/core": "workspace:*",
+    "@hiero-ledger/sdk": "2.90.1",
+    "drizzle-orm": "0.45.4"
   }
 }

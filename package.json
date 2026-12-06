@@ -20,7 +20,12 @@
     "secrets": "tsx scripts/setup/gen-secrets.ts",
     "env:push": "tsx scripts/ops/env-push.ts",
     "proofs:sync": "tsx scripts/ops/proofs-sync.ts",
-    "pair:save": "tsx scripts/ops/save-pairing.ts"
+    "pair:save": "tsx scripts/ops/save-pairing.ts",
+    "ens:register": "tsx scripts/setup/ens-register.ts",
+    "ens:records": "tsx scripts/setup/ens-records.ts",
+    "cold-agent": "tsx scripts/demo/cold-agent.ts",
+    "blox:proofs": "tsx scripts/bloxchain/proofs.ts",
+    "ceremony:e2e": "tsx scripts/demo/ceremony-e2e.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
@@ -37,7 +42,9 @@
     "@bunker/agents": "workspace:*",
     "@x402/fetch": "2.33.0",
     "@x402/core": "2.33.0",
-    "@x402/hedera": "2.33.0"
+    "@x402/hedera": "2.33.0",
+    "@bunker/ens": "workspace:*",
+    "@bunker/bloxchain": "workspace:*"
   },
   "pnpm": {
     "overrides": {

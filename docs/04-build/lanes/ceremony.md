@@ -1,0 +1,63 @@
+# Lane: ceremony (P6.1 - P6.8)
+
+Status 6 Dec ~14:50 IST. Everything below was run end to end with a **simulated phone** (test seed `32 x 0x07`, never the owner's seed). The owner's real-phone pass is still to do (see "How to run it").
+
+## Status
+
+| Sub-phase | State | Evidence |
+|---|---|---|
+| P6.1 vault + sealed | done (real phone pairing) | vault 0.0.11758134 (KeyList guard + phone, 2 of 2, 100 HBAR, 2 USDC); sealed-1 0.0.11758135, sealed-2 0.0.11758139 hollow (key null). Script `scripts/setup/hedera-vault.ts`; ids in `hedera.registry` kv |
+| P6.2 request builder | done | `POST /api/ceremony/request` (operator). Exit request is 539 B in one QR. kinds `exit.commit`, `proposal`, `blox.review` |
+| P6.3 phone scan + decode | done | `/key` > Scan a request. Decodes the frozen ScheduleCreate from the signed body bytes, plain words, policy (own exit list, typed confirm otherwise, auto-refuse) |
+| P6.4 sign + animate | done | hold 0.8 s (DESIGN-SYSTEM §9), ECDSA then ML-DSA-65 then SLH-DSA-128s with stage list, 11,279 B response, 29 fragments at 400 B, 4/8/12 fps, step mode |
+| P6.5 laptop read + submit | done | `/ceremony` zxing-wasm reads the phone, `POST /api/ceremony/submit` verifies all 3 families, desk pays (D35), guard anchors on HCS `ceremony` |
+| P6.6 fire | done | `fireExit` (packages/agents/src/guard/fire.ts), `POST /api/ceremony/fire` |
+| P6.7 phone as REVIEWER | done with simulated phone | a pending withdrawal cancelled and another approved by the test phone through `/ceremony`. REVIEWER is now moved to the REAL phone address (both vaults) |
+| P6.8 pre-rotation | done (written by the ENS lane, checked here) | `scripts/demo/ceremony-pqnext.ts`: ENS `pq.next` of key.bunkerdesk.eth equals the phone's generation-1 commitment |
+
+Proofs recorded (artefacts + rows): SDA-X2, SDA-H1, BLX-H4, artefacts `vault`, `sealed-1`, `sealed-2`, `ceremony-test-*`, `ceremony-pq-next-check`. Test schedules: exit pending then executed (`ceremony-test-exit-*`), proposal left pending (`ceremony-test-proposal-schedule`). Test vault `ceremony-test-vault` is labelled test.
+
+## How it works
+
+- Request (laptop to phone): JSON `{v,id,kind,chain,body_hex,summary,request_hash,exp[,review]}`. For Hedera `body_hex` is the **unsigned frozen Transaction** (one node 0.0.3, validStart = now + 10 s, validDuration 180 s). The phone decodes it, shows what IT decoded (the `summary` is labelled "not checked") and signs exactly `signableTransactionBodyBytes` of that transaction.
+- Destination is written as the **EVM alias** of the sealed account inside the scheduled transfer, so the phone checks it against its own derived addresses offline.
+- Response (phone to laptop): binary frame `BKR1 | decision | time | request_hash | secp sig | ML-DSA sig | SLH-DSA sig` in a bc-ur `bytes` fountain. The attestation both PQ keys sign is `{request_hash, decision, body_sha384}` (kind `ceremony`); the server recomputes `body_sha384` itself.
+- Server verification: ECDSA over keccak256(body) against the paired phone key (D36 `signHederaEcdsa`), then `verifyEnvelope` with `requireSlh`. Only then is the phone signature added and desk executes.
+- Hedera schedule is created with a 60-day expiry, `waitForExpiry=false`. Pending shows the phone signature; the vault needs the guard's second signature.
+- Blox review: digest from `reviewMeta` + `phoneRequest`; the phone signs the raw 32-byte digest (65 B r||s||v); the server recovers the address and requires it equals the pairing `evm_reviewer`, then `submitPhoneSignature`.
+
+## Decisions (labelled)
+
+- **[OBSERVED]** Hold-to-approve is 0.8 s, from DESIGN-SYSTEM §9 (plan text said 1.5 s). Constant `ms` in `HoldButton`.
+- **[OBSERVED]** `Transaction.fromBytes` on a ScheduleCreate loses `expirationTime` in the SDK's decoded view; the bytes (and the signature) are intact. The phone therefore does not display the 60-day schedule expiry.
+- **[V10, OBSERVED]** For `blox.review` the phone receives only the digest, so it cannot verify that the digest binds the displayed withdrawal. It says **"Unverifiable"**; cancelling needs only the hold, approving needs typing the last 4 hex characters of the digest. README limit: "the phone signs a digest it cannot independently tie to the request; review in person".
+- Funding of the vault came from `cfo` (owner-labelled seed, not a CFO decision). Desk is payer of every exit ScheduleCreate.
+- The proposal path (`Transfer vault to cfo`) is signable only after a typed confirmation of the destination's last 4 characters.
+- No schema changes; `ceremonies`, `schedules`, `kv` only. Test profile data lives in kv `ceremony.test` (test vault + test pairing).
+
+## Open questions / limits
+
+- **Prod bundling [VERIFY, needs main session]:** in a `next build` + `next start` server, `Transaction.fromBytes` on a ScheduleCreate throws `Cannot read properties of undefined (reading 'encode')` (the SDK's proto namespace is mis-bundled). `/api/ceremony/submit` fails there; dev server and `tsx` work. The phone (browser bundle) works under the real strict CSP in the production build. Proposed fix, not yet verified: add `serverExternalPackages: ["@hiero-ledger/sdk"]` to `apps/web/next.config.ts`, rebuild, rerun `CEREMONY_BASE=http://localhost:PORT CEREMONY_STRICT_CSP=1 pnpm tsx scripts/demo/ceremony-e2e.ts`.
+- `@bunker/hedera` and `@bunker/agents` have no `./schedule`, `./vault`, `./guard` subpath exports; the code imports them by relative path. Adding the exports is a trivial follow-up.
+- Scan speed on a real phone camera is unmeasured (`BarcodeDetector` on Android Chrome, `jsqr` otherwise). The laptop has no webcam: use **Capture a window** with scrcpy (9 fragments in 3 s measured before; 29 fragments of the ceremony response were read in about 14 s in the headless test).
+- SLH-DSA signing is slow on a busy laptop (about 17 s in Node under load); expect 5 to 15 s on the phone. The request window is 190 s in total.
+- The approve path of Bloxchain: the simulated approve completed the 0.1 USDC withdrawal (COMPLETED). It is not a drill step.
+
+## How to run the ceremony with the real phone (on camera)
+
+Pre-flight: `/key` installed and opened once online (service worker), screen brightness up, phone in airplane mode, laptop on the deployed or local `/ceremony`, `OPERATOR_TOKEN` at hand, scrcpy mirroring the phone.
+
+1. Laptop `/ceremony`: Phone = **Owner phone**, type **Exit to sealed-1**, amount **1** for the test (the real exit is 100 for the drill), paste the operator token, **Show request**. One QR and a 3 minute countdown appear.
+2. Phone: open Bunker Key, enter the PIN, **Scan a request**, point at the laptop QR. It shows `1 HBAR to your sealed account 1`, the full address in 4-character blocks, and "an exit you created".
+3. Hold **Hold to approve** for under a second. Signing shows ECDSA, ML-DSA-65, SLH-DSA-128s. Then **Signed** and the animated QR (about 29 frames).
+4. Laptop: **Capture a window** (pick the scrcpy window; or **Use the camera** if you have one). Fragments fill; Verify lists three green rows; Result says the schedule is pending, phone signed, guard has not. Open the HashScan link: the schedule shows the phone signature and no execution.
+5. Click **Fire the exit (test)** (in the drill the guard fires it): guard signs, the transfer to sealed-1 executes. For the real exit repeat with amount 100 and let the drill's guard fire it.
+6. Blox review (REVIEWER is now the real phone): create a PENDING withdrawal first with `scripts/bloxchain/phone-rehearsal.ts`-style `requestWithdrawal` (or let `/ceremony` do it: type **Review a withdrawal**, **Ask to cancel**, Show request; it creates the pending request itself). Phone: scan, read "Unverifiable", hold to cancel. Laptop: result "Cancelled by the phone", BaseScan link.
+7. If the camera scan is flaky: raise brightness, use the **250 B** option (Smaller codes), or paste the request text on the phone and paste the response text on the laptop. If the animated QR fails entirely, the plan's fallback is a single QR with the secp256k1 signature plus sha384 of the attestation (not built; not needed so far).
+
+## Test tooling
+
+- `pnpm exec vitest run lib/ceremony` in `apps/web`: payload round trip, 539 B request, response frame, policy, 3-family verify and tamper, EVM review recovery.
+- `pnpm tsx scripts/demo/ceremony-sim.ts [--kind proposal] [--amount 1] [--fire]`: headless simulated phone against the live testnet (test profile).
+- `pnpm tsx scripts/demo/ceremony-e2e.ts [--fire] [--blox cancel|approve]`: Playwright, phone 390 px + laptop 1440 px, the laptop decodes the phone's real animated QR with zxing-wasm. Needs a dev server on :3101 (CSP bypassed) or `CEREMONY_BASE` + `CEREMONY_STRICT_CSP=1` against a production server.
+- `pnpm tsx scripts/demo/ceremony-record.ts`, `ceremony-pqnext.ts`, `ceremony-testvault.ts` (one-off).

@@ -12,7 +12,10 @@
     "./keys": "./src/keys/index.ts",
     "./hcs": "./src/hcs/index.ts",
     "./x402": "./src/x402/buyer.ts",
-    "./books": "./src/books/index.ts"
+    "./books": "./src/books/index.ts",
+    "./schedule": "./src/schedule/index.ts",
+    "./vault": "./src/vault/index.ts",
+    "./identity": "./src/identity/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

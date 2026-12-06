@@ -811,36 +811,405 @@
     "name": "ens-records-watch",
     "kind": "ens-tx",
     "chain": "sepolia",
-    "url": "https://sepolia.etherscan.io/tx/0xcbe0a5c571aacf220d5dee2164850d2ba1ecbef120af7306c49d2aa7738a3e03",
+    "url": "https://sepolia.etherscan.io/tx/0xe1373f943c3a25fc81c4bcc79bd27718ed2e0e27b9150a81c963ba6aa850b6b3",
     "id": "watch.bunkerdesk.eth",
     "note": "ENSIP-26/31, addr 60/3030 and pq.* records in one multicall",
-    "at": "2026-12-06T06:59:44.100Z"
+    "at": "2026-12-06T07:21:18.861Z"
   },
   {
     "name": "ens-records-check",
     "kind": "ens-tx",
     "chain": "sepolia",
-    "url": "https://sepolia.etherscan.io/tx/0xbbd9c7be453d83451bdb367cad0ad462757346ee29aef780e432b7d875277066",
+    "url": "https://sepolia.etherscan.io/tx/0x1ac94b00e7159ce0319f72eb32ac0380a2478638260e63963ca8918d0c442dcb",
     "id": "check.bunkerdesk.eth",
     "note": "ENSIP-26/31, addr 60/3030 and pq.* records in one multicall",
-    "at": "2026-12-06T06:59:52.938Z"
+    "at": "2026-12-06T07:21:55.617Z"
   },
   {
     "name": "ens-records-notary",
     "kind": "ens-tx",
     "chain": "sepolia",
-    "url": "https://sepolia.etherscan.io/tx/0x2d4690903b8c62638c358f87f554500e963d023c3b05807c6bfd09b2aa8ae2f6",
+    "url": "https://sepolia.etherscan.io/tx/0xd73dd87d607ceb8fdadf8637697af09457c2d63e373fdb132abddd3e292ae473",
     "id": "notary.bunkerdesk.eth",
     "note": "ENSIP-26/31, addr 60/3030 and pq.* records in one multicall",
-    "at": "2026-12-06T07:00:05.646Z"
+    "at": "2026-12-06T07:22:13.268Z"
   },
   {
     "name": "ens-records-cfo",
     "kind": "ens-tx",
     "chain": "sepolia",
-    "url": "https://sepolia.etherscan.io/tx/0x83c0df89bb1637eac8290013240d9d7532006ae3dbc5db6621b89cbf44a0b8ab",
+    "url": "https://sepolia.etherscan.io/tx/0x0c288b414c25c36e2a4199f305fef76be3ce518f8cdbae256e1d23f06add5c85",
     "id": "cfo.bunkerdesk.eth",
     "note": "ENSIP-26/31, addr 60/3030 and pq.* records in one multicall",
-    "at": "2026-12-06T07:00:17.526Z"
+    "at": "2026-12-06T07:22:30.628Z"
+  },
+  {
+    "name": "ens-records-guard",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xf8dd7119e9b2544b6d4a4a5fbd105b0f37171bf426eee846b927702667a60b27",
+    "id": "guard.bunkerdesk.eth",
+    "note": "ENSIP-26/31, addr 60/3030 and pq.* records in one multicall",
+    "at": "2026-12-06T07:22:43.462Z"
+  },
+  {
+    "name": "ens-records-key",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xc2b64b084b1e1c5b275ac292fad53976552b41c2b75fcd46ec51d256774381f7",
+    "id": "key.bunkerdesk.eth",
+    "note": "ENSIP-26/31, addr 60/3030 and pq.* records in one multicall",
+    "at": "2026-12-06T07:22:55.796Z"
+  },
+  {
+    "name": "ceremony-test-proposal-schedule",
+    "kind": "schedule",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/schedule/0.0.11758266",
+    "id": "0.0.11758266",
+    "note": "P6.5 proposal via simulated phone (test seed): ScheduleCreate paid by desk, phone-signed, verified ECDSA+ML-DSA+SLH-DSA, pending until guard fires",
+    "at": "2026-12-06T07:00:45.476Z"
+  },
+  {
+    "name": "ceremony-test-proposal-hcs",
+    "kind": "hcs-message",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757074/message/5",
+    "note": "P6.5 ceremony envelope anchored on HCS by guard",
+    "at": "2026-12-06T07:00:45.688Z"
+  },
+  {
+    "name": "ceremony-test-exit-schedule",
+    "kind": "schedule",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/schedule/0.0.11758273",
+    "id": "0.0.11758273",
+    "note": "P6.5 exit via simulated phone (test seed): ScheduleCreate paid by desk, phone-signed, verified ECDSA+ML-DSA+SLH-DSA, pending until guard fires",
+    "at": "2026-12-06T07:01:25.896Z"
+  },
+  {
+    "name": "ceremony-test-exit-hcs",
+    "kind": "hcs-message",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757074/message/6",
+    "note": "P6.5 ceremony envelope anchored on HCS by guard",
+    "at": "2026-12-06T07:01:26.238Z"
+  },
+  {
+    "name": "ceremony-test-exit-fire",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757057%401796540481.125409714",
+    "note": "P6.6 guard ScheduleSign on 0.0.11758273; executed=true",
+    "at": "2026-12-06T07:01:35.171Z"
+  },
+  {
+    "name": "erc8004-check",
+    "kind": "erc8004",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/transaction/0xc537850512fae2b9bae482ecbfea0d36c21f1e18004977c35e65bef158429d61",
+    "id": "501",
+    "note": "ERC-8004 register on 0x8004A818BFB912233c491871b3d84c89A494BD9e (chain 296) for check.bunkerdesk.eth",
+    "at": "2026-12-06T07:03:32.139Z"
+  },
+  {
+    "name": "ens-ensip25-check",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xc3cb592ec3802234c119aaf60bfa4fa45f9faf23cf28687d2708a1e60a408856",
+    "id": "check.bunkerdesk.eth",
+    "note": "agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][501]",
+    "at": "2026-12-06T07:05:30.945Z"
+  },
+  {
+    "name": "ens-ensip25-notary",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x4e6559abc29a7a23a299ff1ad29a34728360f6fddcef125e63c5dc63b03befdb",
+    "id": "notary.bunkerdesk.eth",
+    "note": "agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][501]",
+    "at": "2026-12-06T07:05:48.542Z"
+  },
+  {
+    "name": "erc8004-watch",
+    "kind": "erc8004",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/transaction/0x1f0149b2051c070d613a64ad56e4e2dee23bb3e818683b15ebd979560b964829",
+    "id": "502",
+    "note": "ERC-8004 register on 0x8004A818BFB912233c491871b3d84c89A494BD9e (chain 296) for watch.bunkerdesk.eth",
+    "at": "2026-12-06T07:04:00.813Z"
+  },
+  {
+    "name": "blox.reviewer.moved-to-phone.f7E6b2",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x60b8aa37e8e453ac5357048bde20a724841f07a04230d394f9e10a3077cb75c8",
+    "id": "0x60b8aa37e8e453ac5357048bde20a724841f07a04230d394f9e10a3077cb75c8",
+    "note": "reviewer.moved-to-phone: success / inner COMPLETED",
+    "at": "2026-12-06T07:13:04.080Z"
+  },
+  {
+    "name": "blox.reviewer.moved-to-phone.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x2f161755a55be389bc7f710d23b9665ef3532c8998aacc1d33daeb5f5b6d9417",
+    "id": "0x2f161755a55be389bc7f710d23b9665ef3532c8998aacc1d33daeb5f5b6d9417",
+    "note": "reviewer.moved-to-phone: success / inner COMPLETED",
+    "at": "2026-12-06T07:13:06.526Z"
+  },
+  {
+    "name": "ens-ensip25-watch",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x725a3db4d661824ab30f67c140a6adbc20a661c6789e76146a5e00a8898edbe6",
+    "id": "watch.bunkerdesk.eth",
+    "note": "agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][502]",
+    "at": "2026-12-06T07:06:04.760Z"
+  },
+  {
+    "name": "erc8004-cfo",
+    "kind": "erc8004",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/transaction/0x1d0e13b84f918adc20989261a65a3b0d73c794752657a1df78f330b376efeaee",
+    "id": "503",
+    "note": "ERC-8004 register on 0x8004A818BFB912233c491871b3d84c89A494BD9e (chain 296) for cfo.bunkerdesk.eth",
+    "at": "2026-12-06T07:04:33.390Z"
+  },
+  {
+    "name": "ens-ensip25-cfo",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xb9993f462bb53fe8f29ed3fad548500894faeee53ff0e75c2d036470bf406bc6",
+    "id": "cfo.bunkerdesk.eth",
+    "note": "agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][503]",
+    "at": "2026-12-06T07:06:23.771Z"
+  },
+  {
+    "name": "erc8004-guard",
+    "kind": "erc8004",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/transaction/0xada2a106dcb47336851b09e0cd7466e3cb9229ad9c88d58496567cb495e36ff1",
+    "id": "504",
+    "note": "ERC-8004 register on 0x8004A818BFB912233c491871b3d84c89A494BD9e (chain 296) for guard.bunkerdesk.eth",
+    "at": "2026-12-06T07:05:06.786Z"
+  },
+  {
+    "name": "ens-ensip25-guard",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x17dc72e135b94cf5f33a1a9410f1d4ad68147eb899de9c85eafde688cf90ed9a",
+    "id": "guard.bunkerdesk.eth",
+    "note": "agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][504]",
+    "at": "2026-12-06T07:06:41.905Z"
+  },
+  {
+    "name": "ens-consents-watch",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x6b7241f169167e1abe5f107703c605411f8f1bae6a02951bcfd0bce2b6cb40a4",
+    "id": "watch.bunkerdesk.eth",
+    "note": "ENSIP-28 accounts lists and EIP-712 consents (Sepolia key + Hedera EVM alias)",
+    "at": "2026-12-06T07:07:14.972Z"
+  },
+  {
+    "name": "ens-consents-check",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xffff512ff3870d735b429e70b770eed97a9db9c5b07bd342d5ad1b5e10ced894",
+    "id": "check.bunkerdesk.eth",
+    "note": "ENSIP-28 accounts lists and EIP-712 consents (Sepolia key + Hedera EVM alias)",
+    "at": "2026-12-06T07:07:29.158Z"
+  },
+  {
+    "name": "ens-consents-notary",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xbafea55de11b2b84cc4d06c89c195153f3958c6f6d8d089a64195900cd4381f1",
+    "id": "notary.bunkerdesk.eth",
+    "note": "ENSIP-28 accounts lists and EIP-712 consents (Sepolia key + Hedera EVM alias)",
+    "at": "2026-12-06T07:07:40.656Z"
+  },
+  {
+    "name": "ceremony-test-blox-cancel",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xcea2b390a29ef6482248e77879c330cf0f44b0416f48164cb69d990c6d958801",
+    "id": "0xcea2b390a29ef6482248e77879c330cf0f44b0416f48164cb69d990c6d958801",
+    "note": "P6.7 simulated phone (test seed) signed the EIP-712 meta-cancel through the /ceremony flow (ECDSA recovered address = REVIEWER + ML-DSA + SLH-DSA verified); pending request ended CANCELLED",
+    "at": "2026-12-06T07:12:54.208Z"
+  },
+  {
+    "name": "ens-consents-cfo",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xa7af49353a98fdfff3c4b6e1abcdb2a407f1a90b2197c6cf5cd43729fd6f3e53",
+    "id": "cfo.bunkerdesk.eth",
+    "note": "ENSIP-28 accounts lists and EIP-712 consents (Sepolia key + Hedera EVM alias)",
+    "at": "2026-12-06T07:08:15.846Z"
+  },
+  {
+    "name": "ens-consents-guard",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xce9e70f542c828fc84ef5e3f91ddb2794ba9c1086af5fb80ce21f36772a35fae",
+    "id": "guard.bunkerdesk.eth",
+    "note": "ENSIP-28 accounts lists and EIP-712 consents (Sepolia key + Hedera EVM alias)",
+    "at": "2026-12-06T07:08:28.759Z"
+  },
+  {
+    "name": "ens-watch-threat-level",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x94043776cfac99ee9c5c76fb75be1373f39c60b1a560ef066df1cba3a2775b5c",
+    "id": "watch.bunkerdesk.eth",
+    "note": "watch wrote threat.level=2 with its own key",
+    "at": "2026-12-06T07:09:29.735Z"
+  },
+  {
+    "name": "ens-eac-revert-pq.next",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xa498fd0f376af503de15610fb4e6a91dd9f6a6bab5b104e8d29bb90f66130947",
+    "id": "watch.bunkerdesk.eth",
+    "note": "reverted: EACUnauthorizedAccountRoles; watch's key may only set threat.level",
+    "at": "2026-12-06T07:09:42.347Z"
+  },
+  {
+    "name": "ens-eac-revert-addr(60)",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x95427c407143cc3ed2111d2b1f644e9ced5c3b31d9d5dffc5f95bff1770bdd83",
+    "id": "watch.bunkerdesk.eth",
+    "note": "reverted: EACUnauthorizedAccountRoles; watch's key may only set threat.level",
+    "at": "2026-12-06T07:09:53.559Z"
+  },
+  {
+    "name": "worker-railway",
+    "kind": "service",
+    "chain": "off-chain",
+    "url": "https://bunker-worker-production.up.railway.app/healthz",
+    "note": "PE.2 worker on Railway: four graphs, mirror cursor, heartbeat",
+    "at": "2026-12-06T07:10:02.089Z"
+  },
+  {
+    "name": "market-purchase-scoutbook",
+    "kind": "tx",
+    "chain": "hedera",
+    "url": "https://hashscan.io/testnet/transaction/0.0.7162784%401796540475.198775770",
+    "id": "0.0.7162784@1796540475.198775770",
+    "note": "PE.6 watch graph bought the Scoutbook feed (another team's agent) for 0.003 USDC, policy-guarded, reasons logged",
+    "at": "2026-12-06T07:10:02.921Z"
+  },
+  {
+    "name": "hcs-price-change-notary",
+    "kind": "hcs",
+    "chain": "hedera",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757073/message/2",
+    "note": "PE.8 Notary price 2000 → 2500 µUSDC: measured cost 800 gave 60% margin below the 62% target",
+    "at": "2026-12-06T07:10:03.632Z"
+  },
+  {
+    "name": "hcs-watchlist-alert",
+    "kind": "hcs",
+    "chain": "hedera",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757064/message/9",
+    "note": "PE.6 baseline Watchlist alert for 0.0.429274 (labelled demo registration, ours)",
+    "at": "2026-12-06T07:10:03.860Z"
+  },
+  {
+    "name": "hcs-leaderboard-notice",
+    "kind": "hcs",
+    "chain": "hedera",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757064/message/7",
+    "note": "PE.6 agent-economy exposure leaderboard notice (12 bazaar payees graded)",
+    "at": "2026-12-06T07:10:04.138Z"
+  },
+  {
+    "name": "ens-h5-grant",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xfd2d63a51be3a2b34da36eca6dd5df769396bc1d50e6eb6fe47bd73b86b6e07f",
+    "id": "0x9A17070230543Af8BA1bd653c6Ea0717BaD6049e",
+    "note": "owner grants watch-backup the threat.level setter (grantSetterRoles)",
+    "at": "2026-12-06T07:11:55.195Z"
+  },
+  {
+    "name": "ens-h5-backup-write",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x4a22b5256a8cf5db7a22f9065869e81f6c0cf658ab52b89a4518ca5d93191f3f",
+    "id": "watch.bunkerdesk.eth",
+    "note": "watch-backup wrote threat.level=2 on watch's resolver",
+    "at": "2026-12-06T07:11:55.497Z"
+  },
+  {
+    "name": "ens-h2-spawn",
+    "kind": "ens-name",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x870c7dcecf6c891c51d27b43217ae0397db72c5098e7ddb33cb38720ff9510ae",
+    "id": "watch-testcustomer.bunkerdesk.eth",
+    "note": "LABELLED TEST CUSTOMER: spawned by the orchestrator (guard key, ROLE_REGISTRAR)",
+    "at": "2026-12-06T07:12:19.469Z"
+  },
+  {
+    "name": "ceremony-test-blox-approve",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x5170642b5f3001531252264d125d87f2638db19bb0503c4977d0c9e6683a5da5",
+    "id": "0x5170642b5f3001531252264d125d87f2638db19bb0503c4977d0c9e6683a5da5",
+    "note": "P6.7 simulated phone (test seed) signed the EIP-712 meta-approve through the /ceremony flow (ECDSA recovered address = REVIEWER + ML-DSA + SLH-DSA verified); pending request ended COMPLETED",
+    "at": "2026-12-06T07:12:54.917Z"
+  },
+  {
+    "name": "ceremony-pq-next-check",
+    "kind": "ens",
+    "chain": "ens-sepolia",
+    "url": "https://sepolia.app.ens.domains/key.bunkerdesk.eth",
+    "note": "P6.8: ENS key.bunkerdesk.eth pq.next equals the Bunker Key phone's generation-1 commitment (889b32d33749d68d…)",
+    "at": "2026-12-06T07:13:20.407Z"
+  },
+  {
+    "name": "ens-h3-prune",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x316b396c6f7b2ffc7d123774bed43a459da4019870a4e9611d98916c3cc1f12b",
+    "id": "watch-testcustomer.bunkerdesk.eth",
+    "note": "orchestrator unregisters the test customer's label (ROLE_UNREGISTER)",
+    "at": "2026-12-06T07:13:32.449Z"
+  },
+  {
+    "name": "ens-h3-regrow",
+    "kind": "ens-name",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xe77347a6d578f40b968a548b64dd03be407681fe1795a01e4b9df1c85acb36de",
+    "id": "watch-testcustomer.bunkerdesk.eth",
+    "note": "regrown on a fresh resolver after the revealed key set matched the committed pq.next b09fcbe6f54b6b4c",
+    "at": "2026-12-06T07:13:32.747Z"
+  },
+  {
+    "name": "hcs11-desk-profile",
+    "kind": "hcs-topic",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/topic/0.0.11758424",
+    "id": "0.0.11758424",
+    "note": "HCS-11 profile; account memo bunker:desk; UAID uaid:aid:2jjYxRKn5NSXtchSrKe8cf1iBMdNrmPwiFy57WaoEDdDAG69FWpEcC6uatFHnKnX2S;uid=0.0.11757048;registry=erc8004;proto=mcp;nativeId=hedera:testnet:0.0.11757048",
+    "at": "2026-12-06T07:14:14.166Z"
+  },
+  {
+    "name": "x402-watchlist-paid",
+    "kind": "tx",
+    "chain": "hedera",
+    "url": "https://hashscan.io/testnet/transaction/0.0.7162784%401796541075.558840118",
+    "id": "0.0.7162784@1796541075.558840118",
+    "note": "PE.6 POST /api/x402/watch paid 0.05 USDC by the labelled demo buyer (ours, not outside revenue) for 0.0.11747187",
+    "at": "2026-12-06T07:16:01.182Z"
+  },
+  {
+    "name": "hcs-watchlist-alert-paid",
+    "kind": "hcs",
+    "chain": "hedera",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757064/message/11",
+    "note": "PE.6 baseline alert pushed by the watch graph on the Railway worker for the paid registration",
+    "at": "2026-12-06T07:16:02.017Z"
   }
 ]

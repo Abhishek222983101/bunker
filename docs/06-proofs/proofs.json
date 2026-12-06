@@ -173,9 +173,17 @@
   {
     "id": "MPA-X5",
     "title": "On-chain identity: ERC-8004 or HCS-14",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/transaction/0xc537850512fae2b9bae482ecbfea0d36c21f1e18004977c35e65bef158429d61",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "ERC-8004 registration (agentId 501) on chain 296 plus HCS-14 UAID in the HCS-11 profile",
+    "links": [
+      {
+        "label": "HCS-11 profile topic",
+        "url": "https://hashscan.io/testnet/topic/0.0.11758424",
+        "chain": "hedera-testnet"
+      }
+    ]
   },
   {
     "id": "MPA-H1",
@@ -210,16 +218,18 @@
   {
     "id": "MPA-H5",
     "title": "Subcontracting agent idea",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/transaction/0.0.7162784%401796540475.198775770",
+    "chain": "hedera",
+    "status": "done",
+    "note": "Bunker's watch agent subcontracts data from another team's agent (Scoutbook) after a value check; reasons in kv market.purchase.*"
   },
   {
     "id": "MPA-H6",
     "title": "Adaptive agent idea",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/topic/0.0.11757073/message/2",
+    "chain": "hedera",
+    "status": "done",
+    "note": "Price follows measured cost: Notary 2000 → 2500 µUSDC, HCS note on the books topic; scored decisions come from real runs"
   },
   {
     "id": "SDA-Q1",
@@ -253,9 +263,22 @@
   {
     "id": "SDA-X2",
     "title": "Guardrails: limits and human approval",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/schedule/0.0.11758273",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "Human approval gate: vault exit needs the Bunker Key phone signature (ECDSA+ML-DSA-65+SLH-DSA verified), then guard fires. Simulated-phone run (test seed); the owner's real-phone pass is the drill.",
+    "links": [
+      {
+        "label": "guard ScheduleSign (executed)",
+        "url": "https://hashscan.io/testnet/transaction/0.0.11757057%401796540481.125409714",
+        "chain": "hedera-testnet"
+      },
+      {
+        "label": "ceremony record on HCS",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757074/message/6",
+        "chain": "hedera-testnet"
+      }
+    ]
   },
   {
     "id": "SDA-X3",
@@ -274,23 +297,45 @@
   {
     "id": "SDA-X5",
     "title": "Pays for its own data via x402",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/transaction/0.0.7162784%401796540475.198775770",
+    "chain": "hedera",
+    "status": "done",
+    "note": "The watch graph pays Rhizo for inference and bought Scoutbook's feed over x402 under an allow-list and budget"
   },
   {
     "id": "SDA-X6",
     "title": "On-chain identity: ERC-8004 or HCS-14",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/topic/0.0.11758424",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "HCS-11 profile topic for the desk with the HCS-14 UAID inside; account memo points at it",
+    "links": [
+      {
+        "label": "desk account (memo hcs-11:...)",
+        "url": "https://hashscan.io/testnet/account/0.0.11757048",
+        "chain": "hedera-testnet"
+      },
+      {
+        "label": "ERC-8004 registration (desk)",
+        "url": "https://hashscan.io/testnet/transaction/0xc537850512fae2b9bae482ecbfea0d36c21f1e18004977c35e65bef158429d61",
+        "chain": "hedera-testnet"
+      }
+    ]
   },
   {
     "id": "SDA-H1",
     "title": "Treasury agent idea",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/schedule/0.0.11758266",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "Treasury proposal: Transfer vault -> cfo as a ScheduleCreate, phone-signed (typed confirmation for a non-exit destination), pending until the guard signs. Simulated-phone run (test seed).",
+    "links": [
+      {
+        "label": "ceremony record on HCS",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757074/message/5",
+        "chain": "hedera-testnet"
+      }
+    ]
   },
   {
     "id": "SDA-H2",
@@ -309,16 +354,67 @@
   {
     "id": "ENS-Q1",
     "title": "ENS clearly improves identity and discovery",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.app.ens.domains/check.bunkerdesk.eth",
+    "chain": "sepolia",
+    "status": "done",
+    "note": "One name carries endpoints, registry link, owned accounts with consent, payment preference and the PQ key chain; a cold agent resolves all of it from the name alone",
+    "links": [
+      {
+        "label": "records written (check)",
+        "url": "https://sepolia.etherscan.io/tx/0xbbd9c7be453d83451bdb367cad0ad462757346ee29aef780e432b7d875277066",
+        "chain": "sepolia"
+      },
+      {
+        "label": "ENS app: watch",
+        "url": "https://sepolia.app.ens.domains/watch.bunkerdesk.eth",
+        "chain": "sepolia"
+      }
+    ]
   },
   {
     "id": "ENS-Q2",
     "title": "Names registered on Sepolia or Mainnet and resolve",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.etherscan.io/tx/0x2cd872d7ea181fc5b891f81bdd8752357492481273432e63ffd0a516b05a3b0b",
+    "chain": "sepolia",
+    "status": "done",
+    "note": "bunkerdesk.eth registered on Sepolia ENSv2 with a real resolver; six agent subnames resolve through the Universal Resolver",
+    "links": [
+      {
+        "label": "bunkerdesk.eth in the ENS app",
+        "url": "https://sepolia.app.ens.domains/bunkerdesk.eth",
+        "chain": "sepolia"
+      },
+      {
+        "label": "cfo.bunkerdesk.eth created",
+        "url": "https://sepolia.etherscan.io/tx/0x472a005d86c1ef856585cca748ee07971e95edcf0e2cae307c91227521d0196a",
+        "chain": "sepolia"
+      },
+      {
+        "label": "key.bunkerdesk.eth created",
+        "url": "https://sepolia.etherscan.io/tx/0x8dd3b3d4dd30c85c5c26c4a1bf3125acc3566f14e5947d0aa364fef0b81b832c",
+        "chain": "sepolia"
+      },
+      {
+        "label": "check.bunkerdesk.eth created",
+        "url": "https://sepolia.etherscan.io/tx/0x042b819ef376e3b9d9ba8aa338045d460e178368b8e2f93e3350db0b6d7344c9",
+        "chain": "sepolia"
+      },
+      {
+        "label": "guard.bunkerdesk.eth created",
+        "url": "https://sepolia.etherscan.io/tx/0x1617b0f34c12e2b2f5ce2205ab8dc75e227c24a17aca04c6603750f828f380ac",
+        "chain": "sepolia"
+      },
+      {
+        "label": "watch.bunkerdesk.eth created",
+        "url": "https://sepolia.etherscan.io/tx/0x7060ab96f3e719135d4c499b6def47891eb983533ff9d387db4ae18a59ece49b",
+        "chain": "sepolia"
+      },
+      {
+        "label": "notary.bunkerdesk.eth created",
+        "url": "https://sepolia.etherscan.io/tx/0x63992f73d9628ace09d51a8c6a8d7ca87692216b9933dd5fb7c447bb9190b982",
+        "chain": "sepolia"
+      }
+    ]
   },
   {
     "id": "ENS-X1",
@@ -351,58 +447,197 @@
   {
     "id": "ENS-H2",
     "title": "Fleet as a subtree: spawn agents",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.etherscan.io/tx/0x870c7dcecf6c891c51d27b43217ae0397db72c5098e7ddb33cb38720ff9510ae",
+    "chain": "sepolia",
+    "status": "done",
+    "note": "orchestrator (guard key) spawns watch-testcustomer.<parent> with its own resolver; LABELLED TEST CUSTOMER",
+    "links": [
+      {
+        "label": "spawn watch-testcustomer.bunkerdesk.eth",
+        "url": "https://sepolia.etherscan.io/tx/0x870c7dcecf6c891c51d27b43217ae0397db72c5098e7ddb33cb38720ff9510ae",
+        "chain": "sepolia"
+      }
+    ]
   },
   {
     "id": "ENS-H3",
     "title": "Prune the weak and regrow the fleet",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.etherscan.io/tx/0x316b396c6f7b2ffc7d123774bed43a459da4019870a4e9611d98916c3cc1f12b",
+    "chain": "sepolia",
+    "status": "done",
+    "note": "prune (unregister) then regrow from the committed pq.next; LABELLED TEST CUSTOMER, drill",
+    "links": [
+      {
+        "label": "prune",
+        "url": "https://sepolia.etherscan.io/tx/0x316b396c6f7b2ffc7d123774bed43a459da4019870a4e9611d98916c3cc1f12b",
+        "chain": "sepolia"
+      },
+      {
+        "label": "regrow on a fresh resolver",
+        "url": "https://sepolia.etherscan.io/tx/0xe77347a6d578f40b968a548b64dd03be407681fe1795a01e4b9df1c85acb36de",
+        "chain": "sepolia"
+      }
+    ]
   },
   {
     "id": "ENS-H4",
     "title": "EAC: delegate record rights to an agent",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.etherscan.io/tx/0xa498fd0f376af503de15610fb4e6a91dd9f6a6bab5b104e8d29bb90f66130947",
+    "chain": "sepolia",
+    "status": "done",
+    "note": "EAC: watch's key writes threat.level (allowed) and reverts on pq.next and addr(60) with EACUnauthorizedAccountRoles",
+    "links": [
+      {
+        "label": "allowed: watch sets threat.level",
+        "url": "https://sepolia.etherscan.io/tx/0x94043776cfac99ee9c5c76fb75be1373f39c60b1a560ef066df1cba3a2775b5c",
+        "chain": "sepolia"
+      },
+      {
+        "label": "watch -> pq.next reverted (EACUnauthorizedAccountRoles)",
+        "url": "https://sepolia.etherscan.io/tx/0xa498fd0f376af503de15610fb4e6a91dd9f6a6bab5b104e8d29bb90f66130947",
+        "chain": "sepolia"
+      },
+      {
+        "label": "watch -> addr(60) reverted (EACUnauthorizedAccountRoles)",
+        "url": "https://sepolia.etherscan.io/tx/0x95427c407143cc3ed2111d2b1f644e9ced5c3b31d9d5dffc5f95bff1770bdd83",
+        "chain": "sepolia"
+      }
+    ]
   },
   {
     "id": "ENS-H5",
     "title": "Agents share record rights with each other",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.etherscan.io/tx/0x4a22b5256a8cf5db7a22f9065869e81f6c0cf658ab52b89a4518ca5d93191f3f",
+    "chain": "sepolia",
+    "status": "done",
+    "note": "owner grants watch-backup the threat.level setter; the backup watcher writes threat.level with its own key",
+    "links": [
+      {
+        "label": "owner grants the setter",
+        "url": "https://sepolia.etherscan.io/tx/0xfd2d63a51be3a2b34da36eca6dd5df769396bc1d50e6eb6fe47bd73b86b6e07f",
+        "chain": "sepolia"
+      },
+      {
+        "label": "watch-backup writes threat.level",
+        "url": "https://sepolia.etherscan.io/tx/0x4a22b5256a8cf5db7a22f9065869e81f6c0cf658ab52b89a4518ca5d93191f3f",
+        "chain": "sepolia"
+      }
+    ]
   },
   {
     "id": "ENS-H6",
     "title": "Publish what the agent does over MCP or A2A",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.etherscan.io/tx/0xbbd9c7be453d83451bdb367cad0ad462757346ee29aef780e432b7d875277066",
+    "chain": "sepolia",
+    "status": "done",
+    "note": "ENSIP-26 agent-context and agent-endpoint[mcp|a2a|web] on every agent name",
+    "links": [
+      {
+        "label": "cfo.bunkerdesk.eth records",
+        "url": "https://sepolia.etherscan.io/tx/0x83c0df89bb1637eac8290013240d9d7532006ae3dbc5db6621b89cbf44a0b8ab",
+        "chain": "sepolia"
+      },
+      {
+        "label": "key.bunkerdesk.eth records",
+        "url": "https://sepolia.etherscan.io/tx/0xb908016c3772fe47dc9c50675176af17afe13546ab3c21c13b6f5ae4f96b47e7",
+        "chain": "sepolia"
+      },
+      {
+        "label": "check.bunkerdesk.eth records",
+        "url": "https://sepolia.etherscan.io/tx/0xbbd9c7be453d83451bdb367cad0ad462757346ee29aef780e432b7d875277066",
+        "chain": "sepolia"
+      },
+      {
+        "label": "guard.bunkerdesk.eth records",
+        "url": "https://sepolia.etherscan.io/tx/0xe2cfa8fa99043dfd6aa9ed45280e20561802b7bf74d4a42a7ca42dd428ad891e",
+        "chain": "sepolia"
+      },
+      {
+        "label": "watch.bunkerdesk.eth records",
+        "url": "https://sepolia.etherscan.io/tx/0xcbe0a5c571aacf220d5dee2164850d2ba1ecbef120af7306c49d2aa7738a3e03",
+        "chain": "sepolia"
+      },
+      {
+        "label": "notary.bunkerdesk.eth records",
+        "url": "https://sepolia.etherscan.io/tx/0x2d4690903b8c62638c358f87f554500e963d023c3b05807c6bfd09b2aa8ae2f6",
+        "chain": "sepolia"
+      }
+    ]
   },
   {
     "id": "ENS-H7",
     "title": "Link the name to an onchain agent registry",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/transaction/0xc537850512fae2b9bae482ecbfea0d36c21f1e18004977c35e65bef158429d61",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "ERC-8004 agentId 501 on chain 296 and the ENSIP-25 agent-registration text on the name",
+    "links": [
+      {
+        "label": "ENSIP-25 text on check",
+        "url": "https://sepolia.etherscan.io/tx/0xc3cb592ec3802234c119aaf60bfa4fa45f9faf23cf28687d2708a1e60a408856",
+        "chain": "sepolia"
+      },
+      {
+        "label": "cfo registration (agentId 503)",
+        "url": "https://hashscan.io/testnet/transaction/0x1d0e13b84f918adc20989261a65a3b0d73c794752657a1df78f330b376efeaee",
+        "chain": "hedera-testnet"
+      },
+      {
+        "label": "guard registration (agentId 504)",
+        "url": "https://hashscan.io/testnet/transaction/0xada2a106dcb47336851b09e0cd7466e3cb9229ad9c88d58496567cb495e36ff1",
+        "chain": "hedera-testnet"
+      },
+      {
+        "label": "watch registration (agentId 502)",
+        "url": "https://hashscan.io/testnet/transaction/0x1f0149b2051c070d613a64ad56e4e2dee23bb3e818683b15ebd979560b964829",
+        "chain": "hedera-testnet"
+      }
+    ]
   },
   {
     "id": "ENS-H8",
     "title": "List operated accounts with signed consent",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.etherscan.io/tx/0xffff512ff3870d735b429e70b770eed97a9db9c5b07bd342d5ad1b5e10ced894",
+    "chain": "sepolia",
+    "status": "done",
+    "note": "ENSIP-28 accounts lists and EIP-712 consent per account (Sepolia key and Hedera EVM alias), verified by ecrecover",
+    "links": [
+      {
+        "label": "watch consents",
+        "url": "https://sepolia.etherscan.io/tx/0x6b7241f169167e1abe5f107703c605411f8f1bae6a02951bcfd0bce2b6cb40a4",
+        "chain": "sepolia"
+      },
+      {
+        "label": "notary consents",
+        "url": "https://sepolia.etherscan.io/tx/0xbafea55de11b2b84cc4d06c89c195153f3958c6f6d8d089a64195900cd4381f1",
+        "chain": "sepolia"
+      },
+      {
+        "label": "cfo consents",
+        "url": "https://sepolia.etherscan.io/tx/0xa7af49353a98fdfff3c4b6e1abcdb2a407f1a90b2197c6cf5cd43729fd6f3e53",
+        "chain": "sepolia"
+      },
+      {
+        "label": "guard consents",
+        "url": "https://sepolia.etherscan.io/tx/0xce9e70f542c828fc84ef5e3f91ddb2794ba9c1086af5fb80ce21f36772a35fae",
+        "chain": "sepolia"
+      }
+    ]
   },
   {
     "id": "ENS-H9",
     "title": "Declare preferred assets and chains",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.etherscan.io/tx/0xbbd9c7be453d83451bdb367cad0ad462757346ee29aef780e432b7d875277066",
+    "chain": "sepolia",
+    "status": "done",
+    "note": "ENSIP-31 payment-preference (USDC on Hedera, HBAR, USDC on Base Sepolia) plus addr(60) and addr(3030)",
+    "links": [
+      {
+        "label": "notary payment-preference",
+        "url": "https://sepolia.etherscan.io/tx/0x2d4690903b8c62638c358f87f554500e963d023c3b05807c6bfd09b2aa8ae2f6",
+        "chain": "sepolia"
+      }
+    ]
   },
   {
     "id": "BLX-Q1",
@@ -551,10 +786,10 @@
   {
     "id": "BLX-H4",
     "title": "Review-before-settle flows",
-    "url": "https://sepolia.basescan.org/tx/0x154e2beaecc757031bfbb08bb0912c7eb71afd27c399e3aff5616b7e837f3b59",
+    "url": "https://sepolia.basescan.org/tx/0xcea2b390a29ef6482248e77879c330cf0f44b0416f48164cb69d990c6d958801",
     "chain": "base-sepolia",
     "status": "done",
-    "note": "PENDING -> COMPLETED and PENDING -> CANCELLED by a REVIEWER meta-signature. Signed by the TEMPORARY dev reviewer key; the phone redo is P6.7",
+    "note": "Review-before-settle: a pending withdrawal cancelled/approved by the Bunker Key phone (REVIEWER role) via the ceremony. Simulated-phone run with a test seed; owner's real-phone pass is the on-camera step. [V10]: the phone cannot verify the digest binds the displayed request, so it shows 'Unverifiable' and approving needs typed confirmation.",
     "links": [
       {
         "label": "PENDING -> CANCELLED",
@@ -564,6 +799,16 @@
       {
         "label": "lockdown guard batch",
         "url": "https://sepolia.basescan.org/tx/0xb361677b6d4f78516b82b51e6ed6b84503bc370863f42283798ff047a4714633",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "phone meta-cancel (CANCELLED)",
+        "url": "https://sepolia.basescan.org/tx/0xcea2b390a29ef6482248e77879c330cf0f44b0416f48164cb69d990c6d958801",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "phone meta-approve (COMPLETED)",
+        "url": "https://sepolia.basescan.org/tx/0x5170642b5f3001531252264d125d87f2638db19bb0503c4977d0c9e6683a5da5",
         "chain": "base-sepolia"
       }
     ]

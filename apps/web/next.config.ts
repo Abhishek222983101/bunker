@@ -17,6 +17,8 @@ const KEY_CSP = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // The Hiero SDK's protobuf namespace breaks when bundled (Transaction.fromBytes → undefined .encode); load it from node_modules.
+  serverExternalPackages: ["@hiero-ledger/sdk"],
   partialPrefetching: true,
   transpilePackages: [
     "@bunker/core",

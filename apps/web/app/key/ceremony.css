@@ -1,0 +1,71 @@
+/* Bunker Key ceremony screens (DESIGN-SYSTEM §9): pure white, ink text only, nothing under 18px, 88px targets, radius 18. */
+.kc { flex: 1; display: flex; flex-direction: column; padding: 24px 24px 24px; background: #fff; color: #09090b; }
+.kc-h { margin: 0; font-size: 32px; line-height: 38px; font-weight: 600; letter-spacing: -0.02em; }
+.kc-p { margin: 12px 0 0; font-size: 20px; line-height: 28px; color: #09090b; }
+.kc-mono { font-family: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 18px; line-height: 26px; letter-spacing: 0.01em; word-break: break-all; }
+.kc-amount { margin: 20px 0 0; font-size: 56px; line-height: 60px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.kc-amount small { font-size: 28px; font-weight: 500; letter-spacing: 0; margin-left: 8px; }
+.kc-to { margin: 16px 0 0; font-size: 24px; line-height: 32px; font-weight: 500; }
+.kc-hash { margin: 8px 0 0; }
+.kc-rows { margin: 20px 0 0; border-top: 2px solid #09090b; }
+.kc-rows > div { padding: 12px 0; border-bottom: 1px solid rgb(9 9 11 / 0.2); font-size: 20px; line-height: 28px; display: flex; justify-content: space-between; gap: 16px; }
+.kc-rows dt { margin: 0; }
+.kc-rows dd { margin: 0; text-align: right; font-weight: 500; }
+.kc-timer { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 20px; line-height: 28px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.kc-timer i { width: 12px; height: 12px; border-radius: 50%; background: #1d3cff; display: inline-block; }
+.kc-timer[data-low="1"] i { background: #c2261b; }
+.kc-actions { margin-top: auto; padding-top: 24px; display: grid; gap: 16px; }
+.kc-btn { appearance: none; position: relative; overflow: hidden; width: 100%; min-height: 88px; border-radius: 18px; font: inherit; font-size: 28px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; touch-action: none; transition: transform 150ms var(--ease); }
+.kc-btn:active { transform: scale(0.98); }
+.kc-btn:focus-visible { outline: 2px solid #1d3cff; outline-offset: 3px; }
+.kc-approve { background: #1d3cff; color: #fff; border: 3px solid #1d3cff; }
+.kc-approve:disabled { background: #fff; color: #09090b; border-color: rgb(9 9 11 / 0.35); cursor: not-allowed; }
+.kc-approve .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: #0d1fa0; }
+.kc-approve span { position: relative; }
+.kc-deny { background: #fff; color: #09090b; border: 3px solid #09090b; }
+.kc-quiet { appearance: none; min-height: 56px; width: 100%; background: #fff; color: #09090b; border: 2px solid rgb(9 9 11 / 0.3); border-radius: 14px; font: inherit; font-size: 20px; font-weight: 500; cursor: pointer; }
+.kc-quiet:focus-visible { outline: 2px solid #1d3cff; outline-offset: 3px; }
+.kc-risk { color: #c2261b; }
+.kc-refuse-h { margin: 0; font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -0.02em; color: #c2261b; }
+.kc-ok { color: #0f7b4b; }
+.kc-input { width: 100%; min-height: 72px; margin-top: 12px; padding: 0 16px; font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 28px; letter-spacing: 0.2em; text-align: center; border: 3px solid #09090b; border-radius: 14px; background: #fff; color: #09090b; }
+.kc-input:focus-visible { outline: 2px solid #1d3cff; outline-offset: 3px; }
+.kc-confirm { margin: 20px 0 0; padding: 16px; border: 3px solid #92560a; border-radius: 14px; }
+.kc-confirm p { margin: 0; font-size: 20px; line-height: 28px; }
+
+/* scan */
+.kc-cam { position: relative; margin-top: 20px; aspect-ratio: 1; width: 100%; background: #f4f4f5; border-radius: 14px; overflow: hidden; border: 1px solid rgb(9 9 11 / 0.2); }
+.kc-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kc-cam .br { position: absolute; width: 44px; height: 44px; border: 0 solid #1d3cff; }
+.kc-cam .tl { top: 18px; left: 18px; border-top-width: 5px; border-left-width: 5px; border-top-left-radius: 8px; }
+.kc-cam .tr { top: 18px; right: 18px; border-top-width: 5px; border-right-width: 5px; border-top-right-radius: 8px; }
+.kc-cam .bl { bottom: 18px; left: 18px; border-bottom-width: 5px; border-left-width: 5px; border-bottom-left-radius: 8px; }
+.kc-cam .brr { bottom: 18px; right: 18px; border-bottom-width: 5px; border-right-width: 5px; border-bottom-right-radius: 8px; }
+.kc-text { width: 100%; min-height: 140px; margin-top: 12px; padding: 12px; font-family: var(--font-plex-mono), ui-monospace, monospace; font-size: 18px; border: 2px solid rgb(9 9 11 / 0.4); border-radius: 14px; resize: vertical; color: #09090b; background: #fff; }
+
+/* signing */
+.kc-steps { list-style: none; margin: 28px 0 0; padding: 0; border-top: 2px solid #09090b; }
+.kc-steps li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid rgb(9 9 11 / 0.2); font-size: 22px; line-height: 28px; font-weight: 500; }
+.kc-steps .sub { display: block; font-size: 18px; line-height: 24px; font-weight: 400; }
+.kc-steps .ms { font-size: 18px; font-variant-numeric: tabular-nums; }
+.kc-mark { width: 24px; height: 24px; border-radius: 50%; border: 3px solid rgb(9 9 11 / 0.3); position: relative; }
+.kc-mark[data-s="run"] { border-color: #1d3cff; border-top-color: transparent; animation: kc-rot 900ms linear infinite; }
+.kc-mark[data-s="done"] { background: #0f7b4b; border-color: #0f7b4b; animation: none; }
+.kc-mark[data-s="done"]::after { content: ""; position: absolute; left: 6px; top: 1px; width: 6px; height: 12px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.kc-bar { height: 8px; margin-top: 8px; background: rgb(9 9 11 / 0.12); border-radius: 4px; overflow: hidden; }
+.kc-bar i { display: block; height: 100%; width: 0; background: #1d3cff; }
+@keyframes kc-rot { to { transform: rotate(360deg); } }
+
+/* QR output */
+.kc-qrwrap { margin: 16px auto 0; padding: 0; background: #fff; line-height: 0; border: 1px solid rgb(9 9 11 / 0.2); border-radius: 14px; }
+.kc-qrwrap canvas { display: block; image-rendering: pixelated; margin: 0 auto; }
+.kc-frame { margin: 12px 0 0; font-size: 20px; line-height: 28px; font-variant-numeric: tabular-nums; text-align: center; }
+.kc-speed { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.kc-speed button { min-height: 72px; font: inherit; font-size: 20px; font-weight: 500; background: #fff; color: #09090b; border: 2px solid rgb(9 9 11 / 0.4); border-radius: 14px; cursor: pointer; }
+.kc-speed button[aria-pressed="true"] { background: #09090b; color: #fff; border-color: #09090b; }
+.kc-speed button:focus-visible { outline: 2px solid #1d3cff; outline-offset: 2px; }
+.kc-signed { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -0.02em; }
+.kc-signed .kc-mark { width: 36px; height: 36px; border-width: 4px; }
+.kc-signed .kc-mark[data-s="done"]::after { left: 10px; top: 3px; width: 9px; height: 18px; border-width: 0 4px 4px 0; }
+.kc-sizes { margin: 8px 0 0; font-size: 20px; line-height: 28px; }
+@media (prefers-reduced-motion: reduce) { .kc-mark[data-s="run"] { animation-duration: 3s; } .kc-btn { transition: none; } }

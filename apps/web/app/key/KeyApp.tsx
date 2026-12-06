@@ -8,6 +8,7 @@ import type { Pairing } from "@/lib/ur/pairing";
 import { createVault, hasVault, pinProblem, seedToWords, unlockVault } from "./lib/vault";
 import { derivePairing, runBenchmark } from "./lib/run";
 import type { BenchResult } from "./lib/pairing";
+import CeremonyFlow from "./Ceremony";
 
 type Screen =
   | { t: "boot" }
@@ -20,6 +21,7 @@ type Screen =
   | { t: "deriving" }
   | { t: "home" }
   | { t: "pair" }
+  | { t: "ceremony" }
   | { t: "bench" };
 
 const short = (s: string, head = 8, tail = 6) => (s.length > head + tail + 1 ? `${s.slice(0, head)}…${s.slice(-tail)}` : s);
@@ -388,7 +390,10 @@ export default function KeyApp() {
             </div>
           </dl>
           <div className="k-actions">
-            <button className="k-btn k-btn-primary" onClick={() => setScreen({ t: "pair" })}>
+            <button className="k-btn k-btn-primary" onClick={() => setScreen({ t: "ceremony" })} data-testid="scan-request">
+              Scan a request
+            </button>
+            <button className="k-btn k-btn-quiet" onClick={() => setScreen({ t: "pair" })}>
               Show pairing code
             </button>
             <button className="k-btn k-btn-quiet" onClick={startBench}>
@@ -400,6 +405,10 @@ export default function KeyApp() {
           </div>
         </main>
       );
+
+    case "ceremony":
+      if (!pairing || !seedRef.current) return null;
+      return <CeremonyFlow seed={seedRef.current} pairing={pairing} onExit={() => setScreen({ t: "home" })} />;
 
     case "pair":
       if (!pairing) return null;

@@ -1,0 +1,128 @@
+/* /ceremony: DESIGN-SYSTEM §2 tokens, §6 components (Stepper, QrShow, ScanFrame, SigStatusList). Hairlines, no shadows, white + blue. */
+.cer {
+  --bg: #fafafa; --surface: #ffffff; --surface-2: #f4f4f5; --ink: #09090b; --ink-muted: #5f6068;
+  --hairline: rgb(9 9 11 / 0.07); --hairline-strong: rgb(9 9 11 / 0.13);
+  --signal: #1d3cff; --signal-hover: #1630d6; --signal-ink: #fff; --stamp: #1f47b8;
+  --brand-tint: rgb(29 60 255 / 0.06); --brand-tint-strong: rgb(29 60 255 / 0.12);
+  --good: #0f7b4b; --good-soft: rgb(15 123 75 / 0.09); --warn: #92560a; --warn-soft: rgb(180 110 20 / 0.10); --risk: #c2261b; --risk-soft: rgb(194 38 27 / 0.07);
+  --radius: 10px; --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --f-sans: var(--font-allo), var(--font-plex-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --f-mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  background: var(--bg); color: var(--ink); font-family: var(--f-sans); min-height: 100dvh; -webkit-font-smoothing: antialiased; color-scheme: light;
+}
+.cer *, .cer *::before, .cer *::after { box-sizing: border-box; }
+.cer :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 6px; }
+.cer-wrap { max-width: 1200px; margin: 0 auto; padding: 32px 16px 64px; }
+.cer-h1 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 32px; line-height: 36px; letter-spacing: -0.012em; text-wrap: balance; }
+.cer-sub { margin: 8px 0 0; max-width: 68ch; color: var(--ink-muted); font-size: 16px; line-height: 24px; }
+.cer-grid { display: grid; gap: 24px; margin-top: 32px; grid-template-columns: 1fr; }
+.cer-mono { font-family: var(--f-mono); font-size: 14px; line-height: 20px; }
+.cer-frame { background: var(--surface); border: 1px solid var(--hairline-strong); border-radius: 14px; }
+.cer-frame.tint { background: var(--brand-tint); border-color: var(--hairline); }
+.cer-pad { padding: 24px; }
+.cer-h2 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 500; }
+.cer-h3 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; }
+.cer-small { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+.cer-cap { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+
+/* Stepper */
+.cer-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cer-steps li { padding-top: 12px; position: relative; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+.cer-steps li::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--hairline-strong); border-radius: 2px; }
+.cer-steps li > i { position: absolute; inset: 0 auto auto 0; height: 3px; width: 0; background: var(--signal); border-radius: 2px; transition: width 350ms linear; }
+.cer-steps li[data-s="done"] > i { width: 100%; background: var(--good); }
+.cer-steps li[data-s="current"] { color: var(--ink); font-weight: 500; }
+.cer-steps li[data-s="failed"] > i { width: 100%; background: var(--risk); }
+.cer-steps .n { font-family: var(--f-mono); font-size: 13px; margin-right: 6px; }
+
+/* Buttons and fields */
+.cer-btn { appearance: none; min-height: 44px; padding: 0 18px; border-radius: var(--radius); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 150ms var(--ease); }
+.cer-btn:active { transform: scale(0.98); }
+.cer-primary { background: var(--signal); color: var(--signal-ink); border: 1px solid var(--signal); }
+.cer-primary:hover { background: var(--signal-hover); border-color: var(--signal-hover); }
+.cer-secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--hairline-strong); }
+.cer-secondary:hover { background: var(--surface-2); }
+.cer-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.cer-field { display: grid; gap: 6px; font-size: 14px; line-height: 20px; }
+.cer-field input, .cer-field select, .cer-field textarea { min-height: 44px; padding: 0 12px; border: 1px solid var(--hairline-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
+.cer-field textarea { padding: 10px 12px; min-height: 96px; font-family: var(--f-mono); font-size: 13px; }
+.cer-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.cer-seg { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--hairline-strong); border-radius: var(--radius); overflow: hidden; }
+.cer-seg button { min-height: 44px; padding: 0 16px; border: 0; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+.cer-seg button + button { border-left: 1px solid var(--hairline-strong); }
+.cer-seg button[aria-pressed="true"] { background: var(--signal); color: #fff; }
+
+/* QrShow */
+.cer-qr { display: grid; place-items: center; margin: 24px auto 0; width: 392px; max-width: 100%; aspect-ratio: 1; background: #fff; border: 1px solid var(--hairline-strong); border-radius: 14px; position: relative; }
+.cer-qr canvas { display: block; width: 360px; height: 360px; max-width: 94%; max-height: 94%; image-rendering: pixelated; }
+.cer-qr[data-expired="1"] canvas { opacity: 0.08; }
+.cer-qr .over { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; font-size: 18px; font-weight: 500; }
+.cer-timer { display: flex; align-items: center; gap: 10px; justify-content: center; margin-top: 16px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.cer-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); animation: cer-pulse 2s var(--ease) infinite; }
+.cer-timer[data-low="1"] .cer-dot { background: var(--risk); }
+.cer-bar { height: 3px; margin: 10px auto 0; width: 392px; max-width: 100%; background: var(--hairline-strong); border-radius: 2px; overflow: hidden; }
+.cer-bar i { display: block; height: 100%; background: var(--signal); transition: width 250ms linear; }
+@keyframes cer-pulse { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+
+/* ScanFrame */
+.cer-scan { position: relative; margin-top: 20px; aspect-ratio: 4 / 3; max-width: 560px; width: 100%; background: var(--surface-2); border: 1px solid var(--hairline-strong); border-radius: 14px; overflow: hidden; }
+.cer-scan video { width: 100%; height: 100%; object-fit: contain; display: block; background: #0000; }
+.cer-scan .ph { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--ink-muted); font-size: 15px; }
+.cer-scan .b { position: absolute; width: 36px; height: 36px; border: 0 solid var(--signal); }
+.cer-scan .tl { top: 14px; left: 14px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 6px; }
+.cer-scan .tr { top: 14px; right: 14px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 6px; }
+.cer-scan .bl { bottom: 14px; left: 14px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 6px; }
+.cer-scan .brr { bottom: 14px; right: 14px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 6px; }
+.cer-ring { position: absolute; right: 16px; bottom: 16px; width: 72px; height: 72px; background: var(--surface); border-radius: 50%; border: 1px solid var(--hairline-strong); display: grid; place-items: center; font-family: var(--f-mono); font-size: 14px; }
+.cer-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.cer-ring circle { fill: none; stroke-width: 4; }
+.cer-ring .t { stroke: var(--hairline-strong); }
+.cer-ring .a { stroke: var(--signal); stroke-dasharray: 201; transition: stroke-dashoffset 200ms linear; }
+.cer-meter { margin-top: 16px; }
+.cer-meter .bar { height: 8px; background: var(--hairline-strong); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+.cer-meter .bar i { display: block; height: 100%; background: var(--signal); transition: width 150ms linear; }
+
+/* SigStatusList */
+.cer-sigs { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--hairline-strong); }
+.cer-sigs li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--hairline); }
+.cer-sigs .name { font-size: 16px; line-height: 22px; font-weight: 500; }
+.cer-sigs .meta { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.cer-sigs .v { font-size: 14px; font-weight: 500; }
+.cer-mark { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--hairline-strong); position: relative; }
+.cer-mark[data-s="run"] { border-color: var(--signal); border-top-color: transparent; animation: cer-rot 900ms linear infinite; }
+.cer-mark[data-s="ok"] { background: var(--good); border-color: var(--good); }
+.cer-mark[data-s="ok"]::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.cer-mark[data-s="bad"] { background: var(--risk); border-color: var(--risk); }
+.cer-mark[data-s="bad"]::before, .cer-mark[data-s="bad"]::after { content: ""; position: absolute; left: 8px; top: 3px; width: 2px; height: 12px; background: #fff; transform: rotate(45deg); }
+.cer-mark[data-s="bad"]::after { transform: rotate(-45deg); }
+@keyframes cer-rot { to { transform: rotate(360deg); } }
+.cer-sizes { margin-top: 16px; display: grid; gap: 8px; }
+.cer-sizes .row { display: grid; grid-template-columns: 120px 1fr 64px; align-items: center; gap: 12px; font-size: 13px; }
+.cer-sizes .track { height: 8px; background: var(--hairline); border-radius: 4px; overflow: hidden; }
+.cer-sizes .track i { display: block; height: 100%; background: var(--stamp); border-radius: 4px; }
+
+/* Result */
+.cer-result { border-radius: 14px; padding: 24px; background: var(--brand-tint); border: 1px solid var(--hairline); animation: cer-stamp 350ms var(--ease) both; }
+.cer-result[data-tone="good"] { background: var(--good-soft); }
+.cer-result[data-tone="risk"] { background: var(--risk-soft); }
+@keyframes cer-stamp { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.cer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; }
+.cer-links a { color: var(--signal); font-size: 14px; text-underline-offset: 3px; }
+.cer-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--hairline-strong); font-size: 13px; line-height: 18px; background: var(--surface); }
+.cer-chip.good { color: var(--good); border-color: var(--good); } .cer-chip.warn { color: var(--warn); border-color: var(--warn); } .cer-chip.risk { color: var(--risk); border-color: var(--risk); }
+.cer-err { margin-top: 16px; color: var(--risk); font-size: 15px; }
+
+/* Right column */
+.cer-dl { margin: 16px 0 0; border-top: 1px solid var(--hairline-strong); }
+.cer-dl > div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hairline); font-size: 14px; line-height: 20px; }
+.cer-dl dt { color: var(--ink-muted); } .cer-dl dd { margin: 0; word-break: break-all; }
+.cer-log { list-style: none; margin: 12px 0 0; padding: 0; max-height: 260px; overflow: auto; }
+.cer-log li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 13px; line-height: 18px; }
+.cer-log time { font-family: var(--f-mono); color: var(--ink-muted); }
+.cer-proof { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--hairline-strong); }
+
+@media (min-width: 768px) { .cer-wrap { padding: 48px 24px 96px; } .cer-h1 { font-size: 40px; line-height: 44px; } }
+@media (min-width: 1100px) { .cer-h1 { font-size: 48px; line-height: 52px; } .cer-grid { grid-template-columns: repeat(12, 1fr); gap: 24px; } .cer-left { grid-column: span 7; } .cer-right { grid-column: span 5; } }
+@media (prefers-reduced-motion: reduce) { .cer *, .cer *::before, .cer *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+@media (prefers-contrast: more) { .cer { --hairline: var(--hairline-strong); --brand-tint: transparent; } }
