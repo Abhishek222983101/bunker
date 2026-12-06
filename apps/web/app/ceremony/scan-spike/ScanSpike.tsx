@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { makeScanDecoder, bytesToJson, type ScanState } from "@/lib/ur";
 import { pairingSchema } from "@/lib/ur/pairing-schema";
+import { Check, Copy } from "lucide-react";
 
 type ReadBarcodes = typeof import("zxing-wasm/reader").readBarcodes;
 const SCAN_MS = 1000 / 15;
@@ -25,6 +26,7 @@ export default function ScanSpike() {
   const [error, setError] = useState<string | null>(null);
   const [token, setToken] = useState("");
   const [saved, setSaved] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const stop = useCallback(() => {
     if (timerRef.current) window.clearInterval(timerRef.current);
@@ -170,10 +172,18 @@ export default function ScanSpike() {
           <pre className="mt-3 max-h-80 overflow-auto rounded-[10px] border border-black/10 bg-[#fafafa] p-4 font-mono text-xs leading-relaxed">{JSON.stringify(json, null, 2)}</pre>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button
-              className={`${btn} border border-black/15 bg-white`}
-              onClick={() => navigator.clipboard.writeText(JSON.stringify(json)).then(() => setSaved("Copied. On the laptop run: pnpm pair:save"), () => setSaved("Copy blocked by the browser"))}
+              type="button"
+              aria-live="polite"
+              className={`${btn} inline-flex items-center gap-2 border shadow-sm transition-colors duration-150 active:scale-[0.98] ${copied ? "border-[#0f7b4b] bg-[#0f7b4b]/10 text-[#0f7b4b]" : "border-black/20 bg-white text-[#09090b] hover:border-[#1d3cff] hover:bg-[#1d3cff]/5"}`}
+              onClick={() =>
+                navigator.clipboard.writeText(JSON.stringify(json)).then(
+                  () => { setCopied(true); setSaved("Copied. Now run on the laptop: pnpm pair:save"); setTimeout(() => setCopied(false), 2500); },
+                  () => setSaved("Copy blocked by the browser"),
+                )
+              }
             >
-              Copy pairing
+              {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
+              {copied ? "Copied" : "Copy pairing"}
             </button>
             <input
               type="password"
