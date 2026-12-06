@@ -6,7 +6,7 @@ import { db, reports, threatLevels } from "@bunker/db";
 import { runCheck } from "@bunker/agents/check";
 import { verifyEnvelope, fromB64, type Envelope } from "@bunker/core";
 import { pqPublic } from "@bunker/hedera/keys";
-import { PAYMENT, SERVICES, priceLabel } from "@/lib/catalog";
+import { PAYMENT, SERVICES, priceLabel, refreshLivePrices } from "@/lib/catalog";
 
 const text = (v: unknown) => ({ content: [{ type: "text" as const, text: typeof v === "string" ? v : JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? x.toString() : x), 2) }] });
 const LABELS = ["calm", "watch", "prepare", "move now"];
@@ -34,7 +34,7 @@ const handler = createMcpHandler((server) => {
     title: "Services and prices",
     description: "Free: what Bunker sells, the price of each call and how to pay (x402 on Hedera testnet).",
     inputSchema: {},
-  }, async () => text({ payment: PAYMENT, services: SERVICES.map((s) => ({ id: s.id, endpoint: s.path, price: priceLabel(s), summary: s.summary, params: s.params.map((p) => p.name) })) }));
+  }, async () => (await refreshLivePrices().catch(() => {}), text({ payment: PAYMENT, services: SERVICES.map((s) => ({ id: s.id, endpoint: s.path, price: priceLabel(s), summary: s.summary, params: s.params.map((p) => p.name) })) })));
   server.registerTool("bunker_verify", {
     title: "Verify a Bunker report",
     description: "Free: checks a report's ML-DSA-65 and SLH-DSA signatures against the signer's published post-quantum keys, and returns its HCS anchor.",

@@ -1,10 +1,11 @@
 // A2A agent card.
 import { connection } from "next/server";
-import { BRAND, PAYMENT, SERVICES, priceLabel, originFrom } from "@/lib/catalog";
+import { BRAND, PAYMENT, SERVICES, priceLabel, originFrom, refreshLivePrices } from "@/lib/catalog";
 import { json } from "@/lib/server/http";
 
 export async function GET(req: Request) {
   await connection();
+  await refreshLivePrices().catch(() => {}); // PE.8: show the live (adaptive) price, constants if the DB is unreachable
   const o = originFrom(req);
   return json({
     protocolVersion: "0.3.0", name: BRAND.name, description: `${BRAND.tagline}. ${BRAND.rule}`, url: `${o}/api/mcp`, preferredTransport: "JSONRPC",

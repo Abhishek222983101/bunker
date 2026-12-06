@@ -21,8 +21,10 @@ async function resumeAsker(row: { id: string; request: unknown }, payload: Recor
   const threadId = (row.request as { threadId?: string }).threadId;
   if (!threadId) return;
   try {
-    const mod = (await import("../../../../packages/agents/src/runtime/runs")) as { resumeThread?: (t: string, p: unknown) => Promise<unknown> };
-    await mod.resumeThread?.(threadId, { ceremonyId: row.id, ...payload });
+    // Queue the resume for the always-on worker (picks it up within ~3 s); resuming a graph inside a serverless request is fragile.
+    const mod = (await import("../../../../packages/agents/src/runtime/runs")) as { queueResume?: (t: string, p: unknown) => Promise<void>; resumeThread?: (t: string, p: unknown) => Promise<unknown> };
+    if (mod.queueResume) await mod.queueResume(threadId, { ceremonyId: row.id, ...payload });
+    else await mod.resumeThread?.(threadId, { ceremonyId: row.id, ...payload });
   } catch { /* the ceremony stands on its own; the agent can poll the ceremony row */ }
 }
 

@@ -1,9 +1,10 @@
 import { connection } from "next/server";
-import { BRAND, PAYMENT, SERVICES, priceLabel, originFrom } from "@/lib/catalog";
+import { BRAND, PAYMENT, SERVICES, priceLabel, originFrom, refreshLivePrices } from "@/lib/catalog";
 import { json } from "@/lib/server/http";
 
 export async function GET(req: Request) {
   await connection();
+  await refreshLivePrices().catch(() => {}); // PE.8: show the live (adaptive) price, constants if the DB is unreachable
   const paths: Record<string, unknown> = {};
   for (const s of SERVICES) {
     paths[s.path] = { get: {

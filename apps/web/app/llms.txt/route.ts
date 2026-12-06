@@ -1,8 +1,9 @@
 import { connection } from "next/server";
-import { BRAND, PAYMENT, SERVICES, priceLabel, originFrom } from "@/lib/catalog";
+import { BRAND, PAYMENT, SERVICES, priceLabel, originFrom, refreshLivePrices } from "@/lib/catalog";
 
 export async function GET(req: Request) {
   await connection();
+  await refreshLivePrices().catch(() => {}); // PE.8: show the live (adaptive) price, constants if the DB is unreachable
   const o = originFrom(req);
   const body = `# ${BRAND.name}
 
