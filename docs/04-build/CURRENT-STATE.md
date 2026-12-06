@@ -1,6 +1,6 @@
 # Current state
 
-Updated 6 Dec 2026, 08:45 IST. Source of the module list: `docs/02-architecture/SYSTEM-ARCHITECTURE.md` §8 and §9.
+Updated 6 Dec 2026, 10:15 IST (P0 done: workspace, deps, DB, deploy at https://bunker-delta-two.vercel.app/api/health, CI green). Source of the module list: `docs/02-architecture/SYSTEM-ARCHITECTURE.md` §8 and §9.
 
 ## Legend
 | Status | Meaning |
@@ -74,7 +74,8 @@ A module is `real` only when its proof link opens and shows the thing.
 ## Other packages, apps and scripts
 | Module | What it does | Status |
 |---|---|---|
-| `packages/db` | Drizzle schema, migrations, queries (Neon) | planned |
+| `packages/db` | Drizzle schema, migrations, queries (Neon) | real (schema + 23 tables migrated; queries planned) |
+| `apps/worker` | Always-on agent runtime on Railway (ARCH §25) | building (scaffold only) |
 | `apps/web` API routes | x402 routes, free check, MCP, tick, ceremony, drill, data, `/api/r` | planned |
 | `apps/web` discovery files | `/.well-known/*`, `/llms.txt`, `/openapi.json` | planned |
 | `apps/web` site pages | `/`, check, threat, books, decisions, fleet, drill, proofs | planned |

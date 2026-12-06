@@ -1,21 +1,24 @@
 {
   "project": "bunker",
-  "phase": "P0",
-  "next": "P0.1",
-  "updated": "2026-12-06T09:40+05:30",
+  "phase": "P0 done",
+  "next": "P1.1 (lane A) \u00b7 B0 \u00b7 P5 \u00b7 P9a \u00b7 PE.1 when the owner says go",
+  "updated": "2026-12-06T10:15+05:30",
   "deadline": "2026-12-06T22:30+05:30",
   "submit_target": "2026-12-06T21:30+05:30",
   "lanes": {
-    "A": "P0 at 09:45",
-    "B": "B0 at 10:30",
-    "C": "P5 at 10:30",
-    "D": "P9a at 10:30"
+    "A": "P1 next",
+    "B": "B0",
+    "C": "P5",
+    "D": "P9a",
+    "E": "PE.1"
   },
   "blocked_on_owner": [
-    "phone pairing ~10:45",
-    "Twilio yes + voice clip"
+    "voice clip (5 s, own voice) before P8.5",
+    "phone pairing for B0"
   ],
   "repo": "https://github.com/Abhishek222983101/bunker",
-  "db": "Neon personal org (create project bunker in P0.4)",
-  "ens_parent": "bunkerdesk.eth"
+  "db": "Neon project bunker (green-waterfall-90178860), 23 tables migrated",
+  "ens_parent": "bunkerdesk.eth",
+  "live": "https://bunker-delta-two.vercel.app",
+  "railway": "new personal account logged in ($5 trial credit)"
 }

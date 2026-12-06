@@ -867,6 +867,12 @@ Neon Postgres, Drizzle ORM, schema in `packages/db/schema.ts`, migrations in `pa
 | `ticks` | `id`, `started_at`, `finished_at`, `steps`, `error`, `lease_until` | Lock and heartbeat |
 | `rate_limits` | `key`, `window_start`, `count` | Free tier |
 | `kv` | `key` (pk), `value` (jsonb) | Cursors, last economy map |
+| `agent_runs` (§25) | `id` (= LangGraph `thread_id`), `agent`, `trigger`, `trigger_ref`, `node`, `status` (running/interrupted/done/failed), `spend_micro_usd`, `decision_id` | Lights the current node on `/agents` |
+| `decision_scores` (§25) | `decision_id`, `agent`, `expected`, `realised`, `score` (−1..1), `note` | Memory and learning |
+| `watchlist` (§25) | `account`, `payer`, `payment_id`, `ens_name`, `last_grade`, `last_alert_at`, `expires_at` | Paid Watchlist product |
+| `worker_heartbeats` (§25) | `worker`, `commit`, `cursors`, `at` | The GitHub watchdog alerts when stale |
+
+LangGraph's own checkpoint tables are created by `PostgresSaver.setup()` on `DATABASE_URL_DIRECT` (non-pooled). Schema: `packages/db/src/schema.ts`; migrations: `packages/db/migrations/` (`pnpm db:generate`, `pnpm db:migrate`). [OBSERVED 6 Dec 10:10: 23 tables live]
 
 <!-- mmd:30-er -->
 ```mermaid
