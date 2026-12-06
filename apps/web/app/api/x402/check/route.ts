@@ -9,6 +9,7 @@ import { originOf } from "@/lib/server/origin";
 export const GET = paidRoute({
   path: "/api/x402/check",
   price: PRICES.check,
+  priceId: "check",
   description: "Bunker Check: who can mint, freeze or move this money before you pay, and is its key quantum-exposed? Grade A–F with evidence links and fixes. Post-quantum signed (ML-DSA-65 + SLH-DSA), anchored on Hedera HCS.",
   tags: ["security", "post-quantum", "due-diligence", "hedera", "ens"],
   discovery: {

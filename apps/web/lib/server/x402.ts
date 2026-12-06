@@ -10,6 +10,7 @@ import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import { withX402, x402ResourceServer } from "@x402/next";
 import { bazaarResourceServerExtension, declareDiscoveryExtension } from "@x402/extensions/bazaar";
 import { db } from "@bunker/db";
+import { market } from "@bunker/agents";
 import { readRegistry } from "@bunker/hedera/registry";
 import { BLOCKY402, USDC, X402_NETWORK } from "@bunker/hedera/constants";
 
@@ -31,7 +32,9 @@ export type Settlement = { tx: string; payer: string; amount: bigint; payTo: str
 
 export type PaidRoute<I, O> = {
   path: string;                         // e.g. "/api/x402/check"
-  price: bigint;                        // USDC micro-units
+  price: bigint;                        // USDC micro-units (the default)
+  /** When set, the live price from kv `price.<id>` (adaptive pricing, PE.8) replaces `price`. */
+  priceId?: "check" | "threat" | "notary" | "watch";
   description: string;
   tags: string[];
   discovery: { input?: Record<string, unknown>; inputSchema?: Record<string, unknown>; output: { example: unknown; schema?: Record<string, unknown> } };
@@ -49,6 +52,7 @@ export function paidRoute<I, O>(cfg: PaidRoute<I, O>) {
     const input = await cfg.prepare(req);
     if (input instanceof Response) return input;
     const payTo = await sellerAccount();
+    const price = cfg.priceId ? await market.livePrice(cfg.priceId, db()) : cfg.price;
     let produced: O | undefined;
     const handler = async (r: NextRequest) => {
       const out = await cfg.work(input as I, r);
@@ -58,7 +62,7 @@ export function paidRoute<I, O>(cfg: PaidRoute<I, O>) {
     const wrapped = withX402(
       handler,
       { [cfg.path]: {
-        accepts: { scheme: "exact", network: X402_NETWORK, payTo, price: { asset: USDC.id, amount: cfg.price.toString() }, maxTimeoutSeconds: 120 },
+        accepts: { scheme: "exact", network: X402_NETWORK, payTo, price: { asset: USDC.id, amount: price.toString() }, maxTimeoutSeconds: 120 },
         description: cfg.description,
         mimeType: "application/json",
         serviceName: "Bunker",
@@ -72,7 +76,7 @@ export function paidRoute<I, O>(cfg: PaidRoute<I, O>) {
     if (res.status === 200 && header && produced !== undefined && cfg.record) {
       const s = decodePaymentResponseHeader(header);
       if (s.success && s.transaction) {
-        const settlement: Settlement = { tx: s.transaction, payer: s.payer ?? "unknown", amount: BigInt(s.amount ?? cfg.price), payTo, network: s.network };
+        const settlement: Settlement = { tx: s.transaction, payer: s.payer ?? "unknown", amount: BigInt(s.amount ?? price), payTo, network: s.network };
         const body = produced;
         after(() => cfg.record!({ input: input as I, body, settlement, req }).catch((e) => console.error(`[x402] record ${cfg.path}`, e)));
       }

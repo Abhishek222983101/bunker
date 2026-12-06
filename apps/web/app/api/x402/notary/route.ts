@@ -16,6 +16,7 @@ function input(req: NextRequest): { hash: string; label: string } | Response {
 export const GET = paidRoute({
   path: "/api/x402/notary",
   price: PRICES.notary,
+  priceId: "notary",
   description: "Bunker Notary: a post-quantum timestamp for any sha256/sha384 digest. Returns an ML-DSA-65 + SLH-DSA envelope and anchors it on Hedera HCS, so the proof survives the break of ECDSA and RSA.",
   tags: ["notary", "post-quantum", "timestamp", "hedera"],
   discovery: {

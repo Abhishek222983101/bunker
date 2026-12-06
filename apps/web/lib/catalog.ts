@@ -46,3 +46,10 @@ export const SERVICES: Service[] = [
 
 export const PAYMENT = { protocol: "x402 v2", scheme: "exact", network: X402_NETWORK, asset: USDC.id, assetName: "USDC (Hedera testnet)", decimals: USDC.decimals, facilitator: "https://api.testnet.blocky402.com" } as const;
 export const originFrom = (req: Request) => process.env.APP_URL?.replace(/\/$/, "") || new URL(req.url).origin;
+
+/** Adaptive pricing (PE.8): overlay the live prices (kv `price.<id>`) on the catalogue. Discovery routes call this before rendering. */
+export async function refreshLivePrices(): Promise<void> {
+  const { market } = await import("@bunker/agents");
+  const { db } = await import("@bunker/db");
+  for (const s of SERVICES) s.price = await market.livePrice(s.id, db());
+}

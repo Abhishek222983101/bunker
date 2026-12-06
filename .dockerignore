@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+.next
+**/.next
+.git
+.claude
+.env
+.env.*
+!.env.example
+.secrets
+graft
+docs
+contracts
+apps/web
+**/*.tsbuildinfo

@@ -50,6 +50,6 @@ export const hashscan = {
 };
 
 /** x402 prices in USDC micro-units (6 dp). Check $0.01 · Threat $0.001 · Notary $0.002 (DESIGN-KERNEL). */
-export const PRICES = { check: 10_000n, threat: 1_000n, notary: 2_000n } as const;
+export const PRICES = { check: 10_000n, threat: 1_000n, notary: 2_000n, watch: 50_000n } as const;
 /** Accounts whose payments are ours (seed sources + our own agents) and never count as outside revenue. */
 export const OURS_STATIC: readonly string[] = [OWNER_SOURCES.operator, OWNER_SOURCES.demoBuyer];
