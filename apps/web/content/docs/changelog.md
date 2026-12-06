@@ -31,4 +31,4 @@ Workspace, dependencies, database, deploy and CI.
 
 ## Control room
 
-The site, the docs and the live pages were rebuilt on 6 Dec in one theme. The landing structure and motion are reused from NiryatIQ (see the repository's New vs reused note).
+The site, the docs and the live pages were rebuilt on 6 Dec in one theme.

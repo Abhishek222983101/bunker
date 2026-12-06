@@ -72,7 +72,7 @@
   {
     "id": "G11",
     "title": "New work only; new vs reused is clear",
-    "url": "New vs reused is disclosed in the README section 'New vs reused' (https://github.com/Abhishek222983101/bunker/blob/main/README.md#new-vs-reused) and the UI lane notes (the landing shell was ported from the owner's earlier public NiryatIQ project, decision D26; all content rewritten)",
+    "url": "New vs reused is stated in the submission notes (https://github.com/Abhishek222983101/bunker/blob/main/docs/07-submission/SUBMISSION.md) and the UI lane notes (the landing shell was ported from the owner's earlier public NiryatIQ project, decision D26; all content rewritten)",
     "chain": "github",
     "status": "done"
   },

@@ -43,7 +43,7 @@ Bunker is a small company of AI agents on Hedera, ENS and Bloxchain. It sells co
 
 Hacky bits: the phone signs the whole `ScheduleCreate` body so it can read what it approves; a Bloxchain pre-signed lockdown is bound to the owner nonce, so we re-sign before each drill (D44); BasicAccount has no ERC-1271, so ENS links the vault by a text record.
 
-New vs reused: all code was written during the event in this repo. The landing shell was ported from the owner's earlier public NiryatIQ project with new content ([README](https://github.com/Abhishek222983101/bunker/blob/main/README.md#new-vs-reused)). AI use: [AI_USAGE.md](https://github.com/Abhishek222983101/bunker/blob/main/docs/07-submission/AI_USAGE.md).
+New vs reused: all code was written during the event in this repo. The landing shell was ported from the owner's earlier public NiryatIQ project with new content. AI use: [AI_USAGE.md](https://github.com/Abhishek222983101/bunker/blob/main/docs/07-submission/AI_USAGE.md).
 
 ## 6. Partner prizes selected (up to 3)
 - Hedera (both tracks: Most Profitable Agent and Smartest DeFi Agent, one partner prize)

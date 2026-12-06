@@ -1,6 +1,6 @@
 "use client";
 
-/* "How it works", driven only by scrolling (NiryatIQ pattern). Desktop: a rail fills as the four steps scroll past and the
+/* "How it works", driven only by scrolling. Desktop: a rail fills as the four steps scroll past and the
    sticky panel beside it follows. Phone: each step is its own card with its example directly underneath (no sticky, no
    negative margins, no cramped two-column grid). */
 import { useRef, useState } from "react";

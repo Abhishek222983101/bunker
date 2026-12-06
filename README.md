@@ -285,7 +285,7 @@ Legend: ✅ proof opens · 🎬 shown in the demo video or the submission form �
 | `G8` | Short intro, at most 4 bullets per slide | 🎬 in the demo video | - |
 | `G9` | Up to 3 partner prizes selected | 🎬 at submission | - |
 | `G10` | Per-partner explanation, feedback, comments | ✅ | [sponsors/](sponsors/README.md) |
-| `G11` | New work only; new vs reused is clear | ✅ | [New vs reused](#new-vs-reused) |
+| `G11` | New work only; new vs reused is clear | ✅ | [submission notes](docs/07-submission/SUBMISSION.md) |
 | `G12` | Version control with real commit history | ✅ | [commit history](https://github.com/Abhishek222983101/bunker/commits/main) |
 | `G13` | AI use documented file by file | ✅ | [AI_USAGE.md](docs/07-submission/AI_USAGE.md) |
 | `G14` | Spec files, prompts, planning artefacts in repo | ✅ | [docs/04-build](docs/04-build/README.md) · [docs/01-product](docs/01-product/README.md) |
@@ -470,18 +470,6 @@ What is real, mocked or broken: [CURRENT-STATE.md](docs/04-build/CURRENT-STATE.m
 | P9 | Control room UI and `/docs` | live |
 | P10 | Harden, prove, document | done; video and the form are the owner's |
 | P11 | Rust verifier | done: CLI, vectors, WASM verify, `/verify` page ([lane notes](docs/04-build/lanes/verifier.md)) |
-
-## New vs reused
-
-**New.** Everything in this repo was written during the hackathon, starting 6 Dec 2026: all code in `apps/`, `packages/` and `scripts/`, plus every doc, diagram and asset.
-
-**Reused.** Only public material:
-- public npm packages ([ARCH §7.2](docs/02-architecture/SYSTEM-ARCHITECTURE.md));
-- the official Bloxchain "first governed action" docs and the x402 package READMEs;
-- the 21st.dev components credited below, re-styled;
-- **the landing page and site shell**, ported from the owner's earlier public project [NiryatIQ](https://github.com/Abhishek222983101/niryatiq) with all content rewritten for Bunker.
-
-**Carried over.** Apart from that landing port, no code, components or assets come from the owner's earlier projects. Two existing testnet accounts are the funding source for the labelled seed.
 
 ## UI credits
 

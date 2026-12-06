@@ -58,6 +58,8 @@ log("phone unlocked");
 
 // Laptop: make a request with the simulated phone profile.
 await lap.goto(`${BASE}/ceremony`);
+await lap.locator('[data-testid^="path-"]').nth(2).click().catch(() => {});
+await lap.getByTestId("role-owner").click().catch(() => {});
 await lap.getByLabel("Operator token").fill(token);
 await lap.locator("select").selectOption("test");
 if (blox) { await lap.getByRole("button", { name: "Review a withdrawal" }).click(); await lap.getByRole("button", { name: blox === "cancel" ? "Ask to cancel" : "Ask to approve" }).click(); }

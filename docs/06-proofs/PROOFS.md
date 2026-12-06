@@ -18,7 +18,7 @@ Legend: ⏳ planned, ✅ proof link opens and shows the thing, ❌ cut (reason i
 | G8 | Short intro, at most 4 bullets per slide | - | ⏳ |
 | G9 | Up to 3 partner prizes selected | - | ⏳ |
 | G10 | Per-partner explanation, feedback, comments | per-partner usage + feedback links (sponsors/<p>/FEEDBACK.md) | ✅ |
-| G11 | New work only; new vs reused is clear | New vs reused is disclosed in the README section 'New vs reused' (https://github.com/Abhishek222983101/bunker/blob/main/README.md#new-vs-reused) and the UI lane notes (the landing shell was ported from the owner's earlier public NiryatIQ project, decision D26; all content rewritten) | ✅ |
+| G11 | New work only; new vs reused is clear | New vs reused is stated in the submission notes (https://github.com/Abhishek222983101/bunker/blob/main/docs/07-submission/SUBMISSION.md) and the UI lane notes (the landing shell was ported from the owner's earlier public NiryatIQ project, decision D26; all content rewritten) | ✅ |
 | G12 | Version control with real commit history | public commit history on main | ✅ |
 | G13 | AI use documented file by file | AI use per area and per folder | ✅ |
 | G14 | Spec files, prompts, planning artefacts in repo | Planning artefacts: docs/01-product, 02-architecture, 03-design, 04-build (plan, decisions, lanes, scrubbed prompt export PROMPTS-EXPORT.md if present) | ✅ |
