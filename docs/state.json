@@ -2,18 +2,20 @@
   "project": "bunker",
   "phase": "P0",
   "next": "P0.1",
-  "updated": "2026-12-06T08:55+05:30",
+  "updated": "2026-12-06T09:40+05:30",
   "deadline": "2026-12-06T22:30+05:30",
   "submit_target": "2026-12-06T21:30+05:30",
   "lanes": {
-    "A": "P0 bootstrap",
-    "B": "starts B0 at 10:00",
-    "C": "starts P5 at 10:00"
+    "A": "P0 at 09:45",
+    "B": "B0 at 10:30",
+    "C": "P5 at 10:30",
+    "D": "P9a at 10:30"
   },
   "blocked_on_owner": [
-    "ENS parent name (default bunkerdesk.eth at 10:45)",
-    "phone pairing at 10:10"
+    "phone pairing ~10:45",
+    "Twilio yes + voice clip"
   ],
   "repo": "https://github.com/Abhishek222983101/bunker",
-  "db": "Neon personal org (create project bunker in P0.4)"
+  "db": "Neon personal org (create project bunker in P0.4)",
+  "ens_parent": "bunkerdesk.eth"
 }

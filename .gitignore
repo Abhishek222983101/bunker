@@ -21,7 +21,7 @@ keystore*/
 /graft/
 .graft/
 # private logs (a scrubbed export goes to docs/planning/ at submission)
-docs/build/PROMPT-LOG.md
+docs/04-build/PROMPT-LOG.md
 docs/media/raw/
 # tests and contracts build output
 playwright-report/

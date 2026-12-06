@@ -95,7 +95,7 @@ Versions used: `@bloxchain/sdk` 2.0.2 and `@bloxchain/contracts` 2.0.0 at resear
 ### 11. Pre-signed meta-transactions go stale
 - **What happened:** A new `SIGN_META_REQUEST_AND_APPROVE` must carry `txId == txCounter` and the signer's current nonce. Any other request on the vault changes the counter, so a batch signed in advance becomes invalid whatever its deadline. There is no revoke-all call.
 - **Evidence:** `EngineBlox.verifySignature` (`validateTransactionId`, `validateNonce`); docs "Meta-transactions" points 7 to 9. `[TO CONFIRM IN BUILD: submit a pre-signed batch after a second request and record the revert]`
-- **Impact:** Our "owner pre-signs a lockdown at setup" design does not hold. The fallback is an owner-run script. See `sponsors/bloxchain/INTEGRATION.md` section 9.
+- **Impact:** Our "owner pre-signs a lockdown at setup" design does not hold. The fallback is an owner-run script. See `docs/05-sponsors/bloxchain/INTEGRATION.md` section 9.
 - **Suggestion:** An optional "any txId" or "valid until nonce" mode for tighten-only policies, or a standing emergency role that can only remove permissions.
 - **Severity:** High for pre-signed emergency actions.
 
@@ -125,5 +125,5 @@ Add one block per session, newest first. Each claim needs a tx or file link.
 - Proof link: ⏳ none yet `[TO CONFIRM IN BUILD]`
 
 ## Other partners' feedback
-- Hedera: `sponsors/hedera/FEEDBACK.md`
-- ENS: `sponsors/ens/FEEDBACK.md`
+- Hedera: `docs/05-sponsors/hedera/FEEDBACK.md`
+- ENS: `docs/05-sponsors/ens/FEEDBACK.md`

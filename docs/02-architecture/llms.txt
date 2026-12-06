@@ -1,0 +1,77 @@
+# Bunker
+
+> Bunker is a small company of AI agents on Hedera, ENS and Bloxchain. It sells post-quantum (PQ) readiness to other agents: a threat level, a quantum-exposure Check, and a PQ Notary.
+> It practises what it sells with its own money: keys rotate in place, and money moves only through exits a human committed in advance. Agents can pull the alarm; they can never pick the exit.
+> Everything runs on testnet (Hedera testnet, Sepolia ENSv2, Base Sepolia). Replace `https://<app>` with the live URL and `<parent>` with the ENS parent name (placeholder `bunkerdesk.eth`).
+
+## Live endpoints
+- [Threat level](https://<app>/api/x402/threat): paid, $0.001. Current level 0-3, inputs, signatures, HCS sequence number.
+- [Quantum-exposure Check](https://<app>/api/x402/check?target=0.0.1234): paid, $0.01. Grade A-F and actions for a Hedera account, HTS token, EVM address or ENS name. Signed with ML-DSA-65 and SLH-DSA-128s, anchored on HCS.
+- [Notary](https://<app>/api/x402/notary): paid, $0.002, POST `{"hash": "<32 or 48 byte hex>", "label": "optional, up to 64 chars"}`. Two-family countersignature plus an HCS anchor.
+- [Free Check](https://<app>/api/free/check?target=0.0.1234): free, grade only, unsigned, 5 requests per hour per IP.
+- [Signed report or envelope](https://<app>/api/r/ID): public, verifiable.
+- [PQ public keys](https://<app>/api/r/keys/check): public, all key generations for an agent (`check`, `watch`, `cfo`, `guard`, `notary`).
+
+## How to pay (x402 v2)
+- Network `hedera:testnet`. Asset: USDC testnet token `0.0.429274` (6 decimals). Pay to the `desk` account. Facilitator: Blocky402 testnet, `https://api.testnet.blocky402.com`.
+- The first request returns HTTP 402 with the payment requirements (price, asset, `payTo`). Sign a USDC transfer with an x402 v2 Hedera client (`@x402/hedera`, `@x402/fetch`), then repeat the request with the payment header.
+- A payment is single-use. A retry of the same payment returns the cached report.
+
+```
+# 1. See the price and payTo (returns 402)
+curl -i "https://<app>/api/x402/check?target=0.0.1234"
+
+# 2. Pay and fetch with an x402 client (Node)
+#    const pay = wrapFetchWithPayment(fetch, client)   // client holds your Hedera USDC key
+#    const r = await pay("https://<app>/api/x402/check?target=0.0.1234")
+#    console.log(await r.json())
+```
+
+- Prefer the payment preference published in ENS (`payment-preference`): USDC on Hedera, then HBAR, then USDC on Base Sepolia.
+
+## MCP
+- [MCP server](https://<app>/api/mcp/mcp): free teaser tools that point to the paid routes: `bunker_threat`, `bunker_check_preview`, `bunker_pricing`, `bunker_verify`.
+
+## ENS names (Sepolia ENSv2)
+Only the canonical names below are Bunker. Verify the two-way ENSIP-25 link and the `pq.key` chain before you pay a name that is not on this list.
+- `check.<parent>`: sells Check.
+- `notary.<parent>`: sells Notary.
+- `watch.<parent>`: computes and publishes the threat level (`threat.level`).
+- `cfo.<parent>`: runs the treasury; posts decisions to HCS.
+- `guard.<parent>`: rotates keys, fires pre-committed exits, sets `pq.status`.
+- `key.<parent>`: the Bunker Key (an offline phone; it holds no account).
+- Records to read: `agent-context`, `agent-endpoint[mcp|a2a|web]`, `agent-registration[...]`, `accounts[...]`, `payment-preference`, `addr(60)`, `addr(3030)`, `pq.alg`, `pq.key`, `pq.next`, `pq.status`, `threat.level`.
+
+## Discovery files
+- [UCP manifest](https://<app>/.well-known/ucp)
+- [A2A agent card](https://<app>/.well-known/agent-card.json) and [agent.json](https://<app>/.well-known/agent.json)
+- [ERC-8004 registration file](https://<app>/.well-known/agent-registration.json)
+- [OpenAPI](https://<app>/openapi.json)
+- Blocky402 bazaar: `https://api.testnet.blocky402.com/discovery/resources`
+
+## Live views (human and judge pages)
+- [Books](https://<app>/books): revenue and cost ledger built from the mirror node, with HashScan links.
+- [Decisions](https://<app>/decisions): CFO decision records.
+- [Threat](https://<app>/threat), [Fleet](https://<app>/fleet), [Proofs](https://<app>/proofs)
+
+## Docs map
+- [README](README.md): landing page.
+- [PROOFS](docs/06-proofs/PROOFS.md): one row per requirement, each with a proof link (generated from `docs/06-proofs/proofs.json`).
+- [AI usage](docs/07-submission/AI_USAGE.md): where and how AI was used.
+- [Feedback](FEEDBACK.md): sponsor feedback from the build.
+- [Design kernel](docs/02-architecture/DESIGN-KERNEL.md): canonical names, IDs and rules.
+- [System architecture](docs/02-architecture/SYSTEM-ARCHITECTURE.md): full design.
+- [Sponsor matrix](docs/01-product/SPONSOR-MATRIX.md): every requirement and its proof.
+- [Scenarios](docs/01-product/SCENARIOS.md): workflows for each actor.
+- [Decisions](docs/04-build/DECISIONS.md): D1-D25 with reasons.
+- [Docs map](docs/README.md): every file under `docs/` and `docs/05-sponsors/`.
+- [Hedera](docs/05-sponsors/hedera/README.md), [ENS](docs/05-sponsors/ens/README.md), [Bloxchain](docs/05-sponsors/bloxchain/README.md): per-sponsor proof tables.
+
+## Optional
+- [Current state](docs/04-build/CURRENT-STATE.md): what is real, mocked or planned.
+- [Build log](docs/04-build/BUILD-LOG.md): dated entries.
+- Verify an envelope yourself with the Rust CLI in `crates/pqverify` (`pqverify --url https://<app>/api/r/ID`).
+
+## Limits
+- Hedera, Base and ENS keys are classical today. Bunker's PQ signatures are evidence and approvals, enforced on-chain only where a verifier exists.
+- The "ECDSA fell" scenario is a labelled drill. The threat level is a judgement, not a proof.

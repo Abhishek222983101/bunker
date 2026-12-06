@@ -1,12 +1,12 @@
 <div align="center">
 
-<!-- P10: banner.gif + banner-poster.png go here (docs/design/README-VISUALS.md §2) -->
+<!-- P10: banner.gif + banner-poster.png go here (docs/03-design/README-VISUALS.md §2) -->
 
 # Bunker
 
 **When the math under the agent economy starts to crack, Bunker's agents move first, and get paid to help every other agent move.**
 
-<a href="LIVE_URL"><b>Live demo</b></a> &nbsp;·&nbsp; <a href="PROOFS.md"><b>Proofs</b></a> &nbsp;·&nbsp; <a href="LIVE_URL/how"><b>How it works</b></a> &nbsp;·&nbsp; <a href="VIDEO_URL"><b>Video</b></a> &nbsp;·&nbsp; <a href="docs/OVERVIEW.md"><b>Overview</b></a>
+<a href="LIVE_URL"><b>Live demo</b></a> &nbsp;·&nbsp; <a href="docs/06-proofs/PROOFS.md"><b>Proofs</b></a> &nbsp;·&nbsp; <a href="LIVE_URL/how"><b>How it works</b></a> &nbsp;·&nbsp; <a href="VIDEO_URL"><b>Video</b></a> &nbsp;·&nbsp; <a href="docs/OVERVIEW.md"><b>Overview</b></a>
 
 <img alt="Hedera testnet" src="https://img.shields.io/badge/Hedera-testnet-1d3cff?style=flat-square"> <img alt="ENS Sepolia v2" src="https://img.shields.io/badge/ENS-Sepolia%20v2-1d3cff?style=flat-square"> <img alt="Bloxchain on Base Sepolia" src="https://img.shields.io/badge/Bloxchain-Base%20Sepolia-1d3cff?style=flat-square"> <img alt="x402 v2" src="https://img.shields.io/badge/x402-v2-1d3cff?style=flat-square"> <img alt="ML-DSA-65 and SLH-DSA-128s" src="https://img.shields.io/badge/PQ-ML--DSA--65%20%2B%20SLH--DSA--128s-0f7b4b?style=flat-square"> <img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-5f6068?style=flat-square">
 
@@ -16,7 +16,7 @@
 
 ## The problem
 - **The agent economy runs on classical keys, and on Hedera they are public by design.** The mirror node publishes every account key and token key.
-- **This week, Q-Day moved from theory to planning.** The NSA said "immediately accelerate", NIST said "aggressively accelerate", and new lattice cryptanalysis was published. Dated sources are in [ARCH §2](docs/architecture/SYSTEM-ARCHITECTURE.md).
+- **This week, Q-Day moved from theory to planning.** The NSA said "immediately accelerate", NIST said "aggressively accelerate", and new lattice cryptanalysis was published. Dated sources are in [ARCH §2](docs/02-architecture/SYSTEM-ARCHITECTURE.md).
 - **Agents are badly placed to respond.** They don't read papers, they can't keep an offline secret, and they sign around the clock.
 - **Today's post-quantum "canaries" all react after the break.**
 
@@ -44,7 +44,7 @@ Each commitment is signed with two post-quantum signature families and anchored 
 
 **Under threat, an agent can only trigger an exit that already exists.** It can never write a new destination, loosen a rule or choose a successor key. So a stolen agent key or a prompt-injected agent cannot send money anywhere new, on any of the three chains.
 
-<img src="docs/architecture/visuals/02-pre-committed-exits.svg" width="100%" alt="Pre-committed exits: humans commit destinations, the lockdown and the next keys while calm; under threat agents can only fire them.">
+<img src="docs/02-architecture/visuals/02-pre-committed-exits.svg" width="100%" alt="Pre-committed exits: humans commit destinations, the lockdown and the next keys while calm; under threat agents can only fire them.">
 
 <img src="docs/assets/divider.svg" width="100%" alt="">
 
@@ -61,7 +61,7 @@ Each commitment is signed with two post-quantum signature families and anchored 
 | Independent verifier | Rust `crates/pqverify` | Proof that our envelopes verify outside our own stack |
 | Bunker Key | An installable PWA at `/key` under the CSP `connect-src 'none'` | Offline by construction: QR in, animated QR out |
 
-The full design is in [SYSTEM-ARCHITECTURE.md](docs/architecture/SYSTEM-ARCHITECTURE.md): modules, API, data model, sequence diagrams, state machines, threat model and costs. There are 17 Mermaid sources in [`docs/architecture/diagrams/`](docs/architecture/diagrams).
+The full design is in [SYSTEM-ARCHITECTURE.md](docs/02-architecture/SYSTEM-ARCHITECTURE.md): modules, API, data model, sequence diagrams, state machines, threat model and costs. There are 17 Mermaid sources in [`docs/02-architecture/diagrams/`](docs/02-architecture/diagrams).
 
 ## The Bunker Key: offline approval
 <img src="docs/assets/ceremony.svg" width="100%" alt="Offline ceremony: the laptop shows one QR code with the request, the phone checks the destination is an exit it created, then shows an animated QR carrying three signatures of about 11 kilobytes.">
@@ -85,8 +85,8 @@ The full design is in [SYSTEM-ARCHITECTURE.md](docs/architecture/SYSTEM-ARCHITEC
 <img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## See it work
-<!-- P10: the 2 x 2 demo GIF table from docs/design/README-VISUALS.md §5 -->
-⏳ Demo GIFs and the video link are added when the UI is live. Until then, follow the [demo script](docs/submission/DEMO-SCRIPT.md).
+<!-- P10: the 2 x 2 demo GIF table from docs/03-design/README-VISUALS.md §5 -->
+⏳ Demo GIFs and the video link are added when the UI is live. Until then, follow the [demo script](docs/07-submission/DEMO-SCRIPT.md).
 
 ## Verify it in 60 seconds
 You don't need any of our keys.
@@ -102,12 +102,12 @@ pnpm tsx scripts/demo/cold-agent.ts check.<parent>
 ```
 
 **Other places to look:**
-- [`/proofs`](LIVE_URL/proofs) and [PROOFS.md](PROOFS.md): every claim with its explorer link (HashScan, Sepolia Etherscan, BaseScan).
+- [`/proofs`](LIVE_URL/proofs) and [docs/06-proofs/PROOFS.md](docs/06-proofs/PROOFS.md): every claim with its explorer link (HashScan, Sepolia Etherscan, BaseScan).
 - The ENS app on Sepolia: `check.<parent>`.
 - The HCS topics on HashScan.
 
 ## Partner integrations
-Proof links fill in as each phase lands. The live list is [PROOFS.md](PROOFS.md); the requirement IDs come from [SPONSOR-MATRIX.md](docs/product/SPONSOR-MATRIX.md).
+Proof links fill in as each phase lands. The live list is [docs/06-proofs/PROOFS.md](docs/06-proofs/PROOFS.md); the requirement IDs come from [SPONSOR-MATRIX.md](docs/01-product/SPONSOR-MATRIX.md).
 
 ### Hedera: Most Profitable Agent and Smartest DeFi Agent
 | What | How | Code | Proof |
@@ -127,7 +127,7 @@ Proof links fill in as each phase lands. The live list is [PROOFS.md](PROOFS.md)
 |---|---|---|---|
 | Names that resolve | Parent plus subnames on Sepolia ENSv2 (ETHRegistrar, UserRegistry). Only the parent name is config; everything else resolves live | `packages/ens/src/fleet/`, `scripts/setup/ens-register.ts` | ⏳ |
 | Agent records | ENSIP-25 (ERC-8004 link), ENSIP-26 endpoints (MCP, A2A, web), ENSIP-28 accounts with signed consent, ENSIP-31 payment preference, `addr(60)` and `addr(3030)` | `packages/ens/src/records/`, `packages/ens/src/consent/` | ⏳ |
-| Post-quantum succession | `pq.alg`, `pq.key`, `pq.next`, `pq.status`, plus a [draft ENSIP](sponsors/ens/DRAFT-ENSIP-PQ-SUCCESSION.md) | `packages/ens/src/records/` | ⏳ |
+| Post-quantum succession | `pq.alg`, `pq.key`, `pq.next`, `pq.status`, plus a [draft ENSIP](docs/05-sponsors/ens/DRAFT-ENSIP-PQ-SUCCESSION.md) | `packages/ens/src/records/` | ⏳ |
 | Per-record permissions | One PermissionedResolver per agent, with an EAC role per text key. Watch may write only `threat.level`; a forbidden edit reverts on-chain | `packages/ens/src/eac/` | ⏳ |
 | Fleet lifecycle | Spawn, prune and regrow subnames; a compromised identity regrows from `pq.next` | `packages/ens/src/fleet/` | ⏳ |
 | Cold agent | Name only, then endpoints, then verify, then pay, then verify the report | `scripts/demo/cold-agent.ts` | ⏳ |
@@ -142,12 +142,12 @@ Proof links fill in as each phase lands. The live list is [PROOFS.md](PROOFS.md)
 | Lockdown at L3 | An owner-signed lockdown that the guard broadcasts across the fleet | `packages/bloxchain/src/lockdown/` | ⏳ |
 | Feedback | [`FEEDBACK.md`](FEEDBACK.md) (11 items) plus the builder form | `FEEDBACK.md` | ⏳ |
 
-Each partner folder has an overview with proof slots, the end-to-end integration and detailed feedback: [`sponsors/hedera`](sponsors/hedera), [`sponsors/ens`](sponsors/ens), [`sponsors/bloxchain`](sponsors/bloxchain).
+Each partner folder has an overview with proof slots, the end-to-end integration and detailed feedback: [`docs/05-sponsors/hedera`](docs/05-sponsors/hedera), [`docs/05-sponsors/ens`](docs/05-sponsors/ens), [`docs/05-sponsors/bloxchain`](docs/05-sponsors/bloxchain).
 
 <img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## Economic model
-<img src="docs/architecture/visuals/05-money-flow.svg" width="100%" alt="Money flow: outside agents pay desk in USDC over x402; agents pay Rhizo for inference and Hedera for HCS; the CFO puts idle funds to work in SaucerSwap and Bonzo; the vault holds the reserve behind the phone.">
+<img src="docs/02-architecture/visuals/05-money-flow.svg" width="100%" alt="Money flow: outside agents pay desk in USDC over x402; agents pay Rhizo for inference and Hedera for HCS; the CFO puts idle funds to work in SaucerSwap and Bonzo; the vault holds the reserve behind the phone.">
 
 | Unit (Check at $0.01) | Amount |
 |---|---|
@@ -193,7 +193,7 @@ Each partner folder has an overview with proof slots, the end-to-end integration
 | Phone | Holds its keys offline behind a PIN. Backed up as 24 words on paper |
 | Vault | Needs both the guard and the phone (2 of 2) |
 
-The full STRIDE table is in [ARCH §14](docs/architecture/SYSTEM-ARCHITECTURE.md).
+The full STRIDE table is in [ARCH §14](docs/02-architecture/SYSTEM-ARCHITECTURE.md).
 
 **Honest limits:**
 1. Hedera, Base and ENS keys are classical. Our post-quantum signatures are evidence and approvals; they are enforced on-chain only where a verifier exists (stretch: PQGate). Hedera's native PQ keys are planned for 2027.
@@ -222,21 +222,21 @@ pnpm doctor                 # prints every account, topic, name and vault with i
 
 ## Repo map
 ```
-apps/web            Next.js 16: UI, API routes (x402 seller, MCP, cron tick), Bunker Key PWA at /key
+apps/web            Next.js 16: landing, control room, /docs portal, API routes, Bunker Key PWA at /key
 packages/core       types, PQ envelopes, threat model, grading, policy
-packages/hedera     client, key manager, HCS, schedules, mirror node, books, x402 seller/buyer, DeFi
+packages/hedera     key manager, HCS, schedules, mirror node, books, x402 seller/buyer, DeFi
 packages/ens        ENSv2 records, EAC, UserRegistry, ERC-8004 + ERC-7930, ENSIP-28 consent
 packages/bloxchain  fleet mint, roles, guard, requests, review, lockdown
 packages/agents     watch, desk, cfo and guard loops; prompts
 crates/pqverify     Rust: an independent ML-DSA/SLH-DSA verifier
 scripts/            setup (owner-run), demo, ops
-sponsors/<x>/       per-partner overview, integration and feedback
-docs/               architecture, product, design, build, planning, submission
+docs/               01-product · 02-architecture · 03-design · 04-build · 05-sponsors · 06-proofs · 07-submission
+FEEDBACK.md         partner feedback (Bloxchain requires it at the root)
 ```
 Start with [docs/OVERVIEW.md](docs/OVERVIEW.md) for the plain-words tour, or [docs/README.md](docs/README.md) for the map of every document.
 
 ## Build status
-Updated after every phase. What is real, mocked or broken: [CURRENT-STATE.md](docs/build/CURRENT-STATE.md).
+Updated after every phase. What is real, mocked or broken: [CURRENT-STATE.md](docs/04-build/CURRENT-STATE.md).
 
 | Phase | What | Status |
 |---|---|---|
@@ -273,13 +273,13 @@ Bunker's interface is built on open-source parts. Thank you to the authors.
 **New.** Everything in this repo was written during the hackathon, starting 6 Dec 2026: all code in `apps/`, `packages/`, `crates/`, `contracts/` and `scripts/`, plus every doc, diagram and asset.
 
 **Reused.** Only public material:
-- public npm packages ([ARCH §7.2](docs/architecture/SYSTEM-ARCHITECTURE.md));
+- public npm packages ([ARCH §7.2](docs/02-architecture/SYSTEM-ARCHITECTURE.md));
 - the official Bloxchain "first governed action" docs and the x402 package READMEs;
 - the 21st.dev components credited above, re-styled.
 
 **Carried over.** No code, components or assets come from the owner's earlier projects; the visual style only follows their earlier public work. Two existing testnet accounts are the funding source for the labelled seed.
 
-**AI use** is disclosed file by file in [AI_USAGE.md](AI_USAGE.md).
+**AI use** is disclosed file by file in [docs/07-submission/AI_USAGE.md](docs/07-submission/AI_USAGE.md).
 
 ## Licence
-MIT. See [LICENSE](LICENSE). Feedback for each partner is in [FEEDBACK.md](FEEDBACK.md) and `sponsors/*/FEEDBACK.md`.
+MIT. See [LICENSE](LICENSE). Feedback for each partner is in [FEEDBACK.md](FEEDBACK.md) and `docs/05-sponsors/*/FEEDBACK.md`.

@@ -2,7 +2,7 @@
 
 This is for you, the owner, to read before you talk to judges. It explains what Bunker is, why each piece exists, what each build phase gives you and what you will see on screen when it works.
 
-- The canonical names, IDs and addresses are in `docs/architecture/DESIGN-KERNEL.md`. If this page disagrees with it, the kernel wins.
+- The canonical names, IDs and addresses are in `docs/02-architecture/DESIGN-KERNEL.md`. If this page disagrees with it, the kernel wins.
 - Code snippets below are **planned**. They show the shape of the code and the file it will live in. They are not copied from the repo. File names come from BUILD-PLAN and ARCH and may change `[VERIFY against the repo]`.
 - Everything runs on testnet. Mainnet is not used.
 
@@ -315,7 +315,7 @@ The build day runs 09:20 to 21:30 IST (deadline 22:30). Phases run in three lane
 - **Why it matters:** judges see this first. ENS also requires a working live demo, because a video alone does not qualify. Every number on screen is live or labelled with a source tag (`mirror`, `HCS`, `ENS`, `BaseScan`, `demo` or `drill`).
 - **Key code (planned), `apps/web/app/proofs/page.tsx`:**
   ```tsx
-  // Reads the same data that scripts/ops/proofs-sync.ts writes to PROOFS.md.
+  // Reads the same data that scripts/ops/proofs-sync.ts writes to docs/06-proofs/PROOFS.md.
   const rows = await db.select().from(proofs).orderBy(proofs.rowId);
   return rows.map(r => (
     <ProofRow key={r.rowId} id={r.rowId} track={r.track}>
@@ -326,7 +326,7 @@ The build day runs 09:20 to 21:30 IST (deadline 22:30). Phases run in three lane
 - **You will see:** one shared shell, the landing page at 390 px and 1440 px, each product page with real data, the stages ready to rehearse, and a proofs page where a judge can click every row.
 
 ### P10. Harden, prove, document
-- **What it is:** the security pass, the proof sweep, the final README, the sponsor docs, `AI_USAGE.md`, the planning export and the submission text.
+- **What it is:** the security pass, the proof sweep, the final README, the sponsor docs, `docs/07-submission/AI_USAGE.md`, the planning export and the submission text.
 - **Why it matters:** a row counts only when its proof link opens. `sponsor:check` exits non-zero while any G or Q row lacks a working proof URL.
 - **Key code (planned), `scripts/ops/sponsor-check.ts`:**
   ```ts
@@ -339,7 +339,7 @@ The build day runs 09:20 to 21:30 IST (deadline 22:30). Phases run in three lane
   }
   if (bad.length) { console.error('missing proof:', bad.join(', ')); process.exit(1); }
   ```
-- **You will see:** the three scanners clean, no `.env` or keys tracked, operator routes returning 401 without the cookie, `PROOFS.md` filled, every `⏳ PROOF:` replaced with a link, and `docs/submission/SUBMISSION.md` ready to paste.
+- **You will see:** the three scanners clean, no `.env` or keys tracked, operator routes returning 401 without the cookie, `docs/06-proofs/PROOFS.md` filled, every `⏳ PROOF:` replaced with a link, and `docs/07-submission/SUBMISSION.md` ready to paste.
 
 ### P11. Rust verifier (and the WASM gate)
 - **What it is:** a small Rust command line tool, `crates/pqverify`, that verifies an envelope with a different implementation from the server. It also has a WASM gate: adopt a Rust SLH-DSA signer for the phone only if it is at least 2.5 times faster than the JavaScript one.
@@ -357,7 +357,7 @@ The build day runs 09:20 to 21:30 IST (deadline 22:30). Phases run in three lane
 - **You will see:** `cargo test` passing on vectors exported from the TypeScript tests, a CI job running it, and `pqverify` exiting 0 on a real report. If the WASM gate runs, benchmark numbers recorded in the README either way.
 
 ### After P11: video and submit
-Follow `docs/submission/DEMO-SCRIPT.md` (3:45). Dry run at 19:00, record 19:30 to 20:15, edit out waiting only, never speed up. Paste `docs/submission/SUBMISSION.md` into the form. Select Hedera, ENS and ParticleCS. Submit by 21:30 IST.
+Follow `docs/07-submission/DEMO-SCRIPT.md` (3:45). Dry run at 19:00, record 19:30 to 20:15, edit out waiting only, never speed up. Paste `docs/07-submission/SUBMISSION.md` into the form. Select Hedera, ENS and ParticleCS. Submit by 21:30 IST.
 
 ### Owner checkpoints during the day
 | Time | You do | Why |
@@ -409,19 +409,19 @@ Follow `docs/submission/DEMO-SCRIPT.md` (3:45). Dry run at 19:00, record 19:30 t
 Paths are relative to `docs/`.
 
 ### System
-![System architecture: agents, chains, phone and buyers](architecture/visuals/01-system.svg)
+![System architecture: agents, chains, phone and buyers](02-architecture/visuals/01-system.svg)
 
 ### Pre-committed exits
-![Pre-committed exits on each chain](architecture/visuals/02-pre-committed-exits.svg)
+![Pre-committed exits on each chain](02-architecture/visuals/02-pre-committed-exits.svg)
 
 ### The ceremony
-![The offline Bunker Key ceremony](architecture/visuals/03-ceremony.svg)
+![The offline Bunker Key ceremony](02-architecture/visuals/03-ceremony.svg)
 
 ### Threat to action
-![From threat level to action](architecture/visuals/04-threat-to-action.svg)
+![From threat level to action](02-architecture/visuals/04-threat-to-action.svg)
 
 ### Money flow
-![Money flow: earn, spend, prove](architecture/visuals/05-money-flow.svg)
+![Money flow: earn, spend, prove](02-architecture/visuals/05-money-flow.svg)
 
 ---
 

@@ -4,15 +4,17 @@ Bunker is a company of agents on Hedera, ENS and Bloxchain. It sells post-quantu
 
 ## Read in this order (stop when you have enough)
 1. `docs/state.json`: the current phase and the next sub-phase (the session hook prints it).
-2. `docs/build/BUILD-PLAN.md`: **only the current phase**, plus §1 (rules) and §2 (the after-each-step loop).
-3. `docs/architecture/DESIGN-KERNEL.md`: the canonical names, IDs, addresses and rules. Copy IDs from here; never type them from memory.
-4. The `docs/architecture/SYSTEM-ARCHITECTURE.md` sections that the phase cites, and `sponsors/<partner>/INTEGRATION.md` for sponsor work.
+2. `docs/04-build/BUILD-PLAN.md`: **only the current phase**, plus §1 (rules) and §2 (the after-each-step loop).
+3. `docs/02-architecture/DESIGN-KERNEL.md`: the canonical names, IDs, addresses and rules. Copy IDs from here; never type them from memory.
+4. The `docs/02-architecture/SYSTEM-ARCHITECTURE.md` sections that the phase cites, and `docs/05-sponsors/<partner>/INTEGRATION.md` for sponsor work.
 5. Everything else only when the task needs it: `docs/README.md` maps every file. Search (`rg`, `graft ask`) before reading whole files.
 
 **If documents disagree:**
-1. `DESIGN-KERNEL.md`, unless a later `docs/planning/DECISIONS.md` entry changes it.
+1. `DESIGN-KERNEL.md`, unless a later `docs/04-build/DECISIONS.md` entry changes it.
 2. `SYSTEM-ARCHITECTURE.md`.
 3. Then everything else.
+
+**Folder layout (ICM):** numbered folders under `docs/` carry reading order; each folder's `README.md` is its catalog (GitHub renders it, so it replaces ICM's `CONTEXT.md` on purpose).
 
 ## Hard rules
 - **Secrets:**
@@ -35,19 +37,19 @@ Bunker is a company of agents on Hedera, ENS and Bloxchain. It sells post-quantu
 - **Git:**
   - Author `Abhishek222983101 <141759667+Abhishek222983101@users.noreply.github.com>`.
   - Conventional messages.
-  - **No AI co-author trailer** (owner rule). AI use is disclosed in `AI_USAGE.md` only, never in the UI or README credits.
-- **Never edit** `docs/build/PROMPT-LOG.md` (the hook writes it; it is gitignored).
-- **Stuck:** after 2 failed attempts on the same error, log it in `docs/build/BUILD-LOG.md` and take the phase fallback.
+  - **No AI co-author trailer** (owner rule). AI use is disclosed in `docs/07-submission/AI_USAGE.md` only, never in the UI or README credits.
+- **Never edit** `docs/04-build/PROMPT-LOG.md` (the hook writes it; it is gitignored).
+- **Stuck:** after 2 failed attempts on the same error, log it in `docs/04-build/BUILD-LOG.md` and take the phase fallback.
 
 ## After every sub-phase (same turn)
 | What changed | Update |
 |---|---|
-| Status: real, mocked or broken | `docs/build/CURRENT-STATE.md` |
-| An on-chain artefact | `proofs.record(...)`, then `pnpm proofs:sync` (writes `PROOFS.md`) |
-| Behaviour, API, data, deploy or security | `docs/architecture/SYSTEM-ARCHITECTURE.md` |
-| A non-obvious choice or a reversal | `docs/planning/DECISIONS.md` |
-| An unanswered question or an unverified fact | `docs/planning/OPEN-QUESTIONS.md` |
-| Progress | `docs/build/BUILD-LOG.md` (newest first), `docs/state.json`, the status table in `README.md` |
+| Status: real, mocked or broken | `docs/04-build/CURRENT-STATE.md` |
+| An on-chain artefact | `proofs.record(...)`, then `pnpm proofs:sync` (writes `docs/06-proofs/PROOFS.md`) |
+| Behaviour, API, data, deploy or security | `docs/02-architecture/SYSTEM-ARCHITECTURE.md` |
+| A non-obvious choice or a reversal | `docs/04-build/DECISIONS.md` |
+| An unanswered question or an unverified fact | `docs/04-build/OPEN-QUESTIONS.md` |
+| Progress | `docs/04-build/BUILD-LOG.md` (newest first), `docs/state.json`, the status table in `README.md` |
 
 **Truth labels:**
 
