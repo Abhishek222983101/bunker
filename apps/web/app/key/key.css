@@ -116,3 +116,5 @@
 @media (prefers-reduced-motion: reduce) { .k-spin .a { animation-duration: 3s; } }
 @media (prefers-contrast: more) { .key-page { --hairline: var(--hairline-strong); --brand-tint: transparent; } .k-panel { border: 1px solid var(--ink); } }
 @media (max-width: 380px) { .k-h1 { font-size: 32px; } .k-words .w { font-size: 19px; } }
+
+.k-note-small { margin: 8px 2px 0; font-size: 14px; line-height: 1.45; color: var(--ink-muted); }

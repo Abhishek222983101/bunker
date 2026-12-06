@@ -19,7 +19,8 @@
     "db:migrate": "pnpm --filter @bunker/db db:migrate",
     "secrets": "tsx scripts/setup/gen-secrets.ts",
     "env:push": "tsx scripts/ops/env-push.ts",
-    "proofs:sync": "tsx scripts/ops/proofs-sync.ts"
+    "proofs:sync": "tsx scripts/ops/proofs-sync.ts",
+    "pair:save": "tsx scripts/ops/save-pairing.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

@@ -317,7 +317,8 @@ export default function KeyApp() {
               </li>
             ))}
           </ol>
-          <p className="k-panel">Anyone with these words controls this key. Do not photograph them.</p>
+          <p className="k-panel">Anyone with these words controls this key. Do not photograph or screenshot them.</p>
+          <CopyWords words={screen.words} />
           <div className="k-actions">
             <button
               className="k-btn k-btn-primary"
@@ -450,4 +451,29 @@ export default function KeyApp() {
         </main>
       );
   }
+}
+
+/** Copies all 24 words in order (space separated), then wipes the clipboard after 60 s if the page still has focus. */
+function CopyWords({ words }: { words: string[] }) {
+  const [state, setState] = useState<"idle" | "copied" | "cleared" | "failed">("idle");
+  useEffect(() => {
+    if (state !== "copied") return;
+    const t = setTimeout(() => {
+      navigator.clipboard.writeText("").then(() => setState("cleared"), () => setState("idle"));
+    }, 60_000);
+    return () => clearTimeout(t);
+  }, [state]);
+  const copy = () => navigator.clipboard.writeText(words.join(" ")).then(() => setState("copied"), () => setState("failed"));
+  return (
+    <div className="k-actions">
+      <button className="k-btn k-btn-quiet" onClick={copy} aria-live="polite">
+        {state === "copied" ? "Copied all 24 words" : state === "cleared" ? "Clipboard cleared" : "Copy all 24 words"}
+      </button>
+      <p className="k-note-small">
+        {state === "failed"
+          ? "Copy was blocked by the browser. Write them down instead."
+          : "Paste straight into a password manager. Other apps can read the clipboard, so it is wiped after 60 seconds."}
+      </p>
+    </div>
+  );
 }

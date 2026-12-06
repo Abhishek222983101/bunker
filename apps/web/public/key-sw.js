@@ -1,6 +1,6 @@
 // Bunker Key service worker: precaches the /key route so the app opens in airplane mode.
 // The asset list is written by scripts/ops/key-precache.ts into /key-precache.json after `next build`.
-const CACHE = "bunker-key-v1";
+const CACHE = "bunker-key-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -38,23 +38,27 @@ self.addEventListener("fetch", (event) => {
   const asset = url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/key-");
   if (!inScope && !asset && url.pathname !== "/key.webmanifest") return;
 
-  // Cache first, fill on a miss. Navigations fall back to the cached /key shell when offline.
+  // Pages (navigations): network first so an update reaches the phone, cached copy when offline.
+  // Hashed assets (/_next/static): cache first, they never change under the same name.
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
-      const hit = await cache.match(req, { ignoreSearch: req.mode === "navigate" });
-      if (hit) return hit;
-      try {
-        const res = await fetch(req);
-        if (res.ok) cache.put(req, res.clone());
-        return res;
-      } catch (e) {
-        if (req.mode === "navigate") {
-          const shell = await cache.match("/key");
+      if (req.mode === "navigate") {
+        try {
+          const res = await fetch(req, { signal: AbortSignal.timeout(4000) });
+          if (res.ok) cache.put("/key", res.clone());
+          return res;
+        } catch {
+          const shell = (await cache.match(req, { ignoreSearch: true })) || (await cache.match("/key"));
           if (shell) return shell;
+          throw new Error("offline and not cached");
         }
-        throw e;
       }
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok) cache.put(req, res.clone());
+      return res;
     })(),
   );
 });

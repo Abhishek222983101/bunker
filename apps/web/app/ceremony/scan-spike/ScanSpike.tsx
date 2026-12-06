@@ -169,6 +169,12 @@ export default function ScanSpike() {
           <h2 className="text-xl font-medium">Decoded pairing</h2>
           <pre className="mt-3 max-h-80 overflow-auto rounded-[10px] border border-black/10 bg-[#fafafa] p-4 font-mono text-xs leading-relaxed">{JSON.stringify(json, null, 2)}</pre>
           <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button
+              className={`${btn} border border-black/15 bg-white`}
+              onClick={() => navigator.clipboard.writeText(JSON.stringify(json)).then(() => setSaved("Copied. On the laptop run: pnpm pair:save"), () => setSaved("Copy blocked by the browser"))}
+            >
+              Copy pairing
+            </button>
             <input
               type="password"
               value={token}
