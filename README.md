@@ -53,16 +53,16 @@
 
 <table>
 <tr>
-<td width="50%"><a href="https://bunker-delta-two.vercel.app"><img src="docs/assets/shots/landing.jpg" alt="Landing page: the one rule and the four-step live demo"></a><br><sub><b>Landing.</b> The rule, then Watch, Sell, Move, Approve.</sub></td>
-<td width="50%"><a href="https://bunker-delta-two.vercel.app/live"><img src="docs/assets/shots/live.jpg" alt="Live economy page with outside revenue and an agent map"></a><br><sub><b>Live.</b> Other teams' agents paying ours, coin by coin.</sub></td>
+<td width="50%"><a href="https://bunker-delta-two.vercel.app"><img src="docs/assets/shots/landing.gif" alt="Landing page: the one rule and the four-step live demo"></a><br><sub><b>Landing.</b> The rule, then Watch, Sell, Move, Approve.</sub></td>
+<td width="50%"><a href="https://bunker-delta-two.vercel.app/live"><img src="docs/assets/shots/live.gif" alt="Live economy page with outside revenue and an agent map"></a><br><sub><b>Live.</b> Other teams' agents paying ours, coin by coin.</sub></td>
 </tr>
 <tr>
-<td width="50%"><a href="https://bunker-delta-two.vercel.app/ceremony"><img src="docs/assets/shots/ceremony.jpg" alt="Ceremony page: laptop shows a QR, offline phone signs"></a><br><sub><b>Ceremony.</b> The offline phone signs three ways.</sub></td>
-<td width="50%"><a href="https://bunker-delta-two.vercel.app/hedera"><img src="docs/assets/shots/hedera.jpg" alt="Hedera sponsor page"></a><br><sub><b>Hedera.</b> Why each Hedera feature is load-bearing.</sub></td>
+<td width="50%"><a href="https://bunker-delta-two.vercel.app/ceremony"><img src="docs/assets/shots/ceremony.gif" alt="Ceremony page: laptop shows a QR, offline phone signs"></a><br><sub><b>Ceremony.</b> The offline phone signs three ways.</sub></td>
+<td width="50%"><a href="https://bunker-delta-two.vercel.app/hedera"><img src="docs/assets/shots/hedera.gif" alt="Hedera sponsor page"></a><br><sub><b>Hedera.</b> Why each Hedera feature is load-bearing.</sub></td>
 </tr>
 <tr>
-<td width="50%"><a href="https://bunker-delta-two.vercel.app/ens"><img src="docs/assets/shots/ens.jpg" alt="ENS sponsor page"></a><br><sub><b>ENS.</b> A cold agent finds, verifies and pays by name.</sub></td>
-<td width="50%"><a href="https://bunker-delta-two.vercel.app/bloxchain"><img src="docs/assets/shots/blox.jpg" alt="Bloxchain sponsor page"></a><br><sub><b>Bloxchain.</b> Split authority, with on-chain refusals.</sub></td>
+<td width="50%"><a href="https://bunker-delta-two.vercel.app/ens"><img src="docs/assets/shots/ens.gif" alt="ENS sponsor page"></a><br><sub><b>ENS.</b> A cold agent finds, verifies and pays by name.</sub></td>
+<td width="50%"><a href="https://bunker-delta-two.vercel.app/bloxchain"><img src="docs/assets/shots/blox.gif" alt="Bloxchain sponsor page"></a><br><sub><b>Bloxchain.</b> Split authority, with on-chain refusals.</sub></td>
 </tr>
 </table>
 
