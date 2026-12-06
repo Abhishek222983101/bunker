@@ -107,16 +107,18 @@
   {
     "id": "MPA-Q1",
     "title": "Own Hedera account that earns and spends",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/account/0.0.11757048",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "desk earns x402 USDC (settlement 0.0.7162784@1796535681.266251122) and spends on Rhizo inference (0.0.7162784@1796535681.032066301) in the same job"
   },
   {
     "id": "MPA-Q2",
     "title": "Revenue and cost ledger with HashScan links",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://bunker-delta-two.vercel.app/api/data/books",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "books v0: every line from the mirror with a HashScan link, outside vs ours apart (UI in P5)"
   },
   {
     "id": "MPA-Q3",
@@ -163,9 +165,10 @@
   {
     "id": "MPA-X4",
     "title": "Discoverable through UCP or a directory",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://api.testnet.blocky402.com/discovery/resources",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "listed in the Blocky402 bazaar (resource /api/x402/check) + https://bunker-delta-two.vercel.app/.well-known/ucp"
   },
   {
     "id": "MPA-X5",
@@ -184,9 +187,10 @@
   {
     "id": "MPA-H2",
     "title": "Pay for own inference, data and compute",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/transaction/0.0.7162784%401796535681.032066301",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "desk pays Rhizo 0.003 USDC per paid Check summary via x402; policy-guarded buyer"
   },
   {
     "id": "MPA-H3",
@@ -198,9 +202,10 @@
   {
     "id": "MPA-H4",
     "title": "Service agent idea",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://bunker-delta-two.vercel.app/llms.txt",
+    "chain": "hedera-testnet",
+    "status": "done",
+    "note": "service agent: Check $0.01 / Threat $0.001 / Notary $0.002 over x402"
   },
   {
     "id": "MPA-H5",

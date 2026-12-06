@@ -31,7 +31,8 @@
     "@bunker/db": "workspace:*",
     "viem": "2.58.10",
     "drizzle-orm": "0.45.4",
-    "ulid": "3.0.1"
+    "ulid": "3.0.1",
+    "fast-xml-parser": "^5.12.1"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1"

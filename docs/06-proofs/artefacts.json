@@ -169,5 +169,23 @@
     "url": "https://hashscan.io/testnet/topic/0.0.11757068",
     "note": "Report anchor: sha384 + ML-DSA sig hash + verify URL; ML-DSA and SLH both verify",
     "at": "2026-12-06T05:26:31.233Z"
+  },
+  {
+    "name": "x402:prod-paid-check",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "id": "0.0.7162784@1796535681.266251122",
+    "url": "https://hashscan.io/testnet/transaction/0.0.7162784%401796535681.266251122",
+    "note": "first paid Check on production; report 01M94XY9TR5AK7R45051D61J0T verifies (ML-DSA + SLH), HCS reports seq 5",
+    "at": "2026-12-06T05:42:09.629Z"
+  },
+  {
+    "name": "x402:rhizo-inference",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "id": "0.0.7162784@1796535681.032066301",
+    "url": "https://hashscan.io/testnet/transaction/0.0.7162784%401796535681.032066301",
+    "note": "desk → Rhizo 0.003 USDC for the report summary",
+    "at": "2026-12-06T05:42:09.855Z"
   }
 ]

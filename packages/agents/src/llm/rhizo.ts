@@ -2,7 +2,7 @@
 // Every call pays through paidFetch (policy-checked, written to payments_out as an "inference" cost).
 import { paidFetch, RHIZO, type AgentName } from "@bunker/hedera";
 
-export const MODELS = { fast: "nvidia/nemotron-3.5-bolt", reason: "nvidia/nemotron-3-super-120b" } as const;
+export const MODELS = { fast: "nvidia/nemotron-3.5-bolt", json: "poolside/laguna-xs-2.1", reason: "nvidia/nemotron-3-super-120b" } as const;
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 export type ChatResult = { content: string; model: string; payment?: { tx: string; amount: bigint } ; ms: number };
 
@@ -20,7 +20,9 @@ export async function chat(agent: AgentName, messages: ChatMessage[], opts: { mo
     signal: AbortSignal.timeout(opts.timeoutMs ?? 45_000),
   });
   if (!res.ok) throw new Error(`rhizo ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  const j = (await res.json()) as { model?: string; choices?: { message?: { content?: string } }[] };
-  const content = (j.choices?.[0]?.message?.content ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+  const j = (await res.json()) as { model?: string; choices?: { message?: { content?: string | null; reasoning_content?: string | null; reasoning?: string | null } }[] };
+  const msg = j.choices?.[0]?.message;
+  // A saturated model may be swapped for a reasoning model whose answer can land in the reasoning field.
+  const content = (msg?.content || msg?.reasoning_content || msg?.reasoning || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
   return { content, model: res.headers.get("x-rhizo-served-model") ?? j.model ?? opts.model ?? MODELS.fast, payment: payment ? { tx: payment.tx, amount: payment.amount } : undefined, ms: Date.now() - t0 };
 }

@@ -249,6 +249,9 @@ importers:
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@neondatabase/serverless@1.2.2)(@types/pg@8.23.1)(pg@8.23.1)
+      fast-xml-parser:
+        specifier: ^5.12.1
+        version: 5.12.1
       langchain:
         specifier: ^1.6.10
         version: 1.6.10(@langchain/core@1.5.2(@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.8)(zod@4.6.7))(openai@7.71.0(undici@8.14.1)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7))(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10)))(@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.8)(zod@4.6.7))(openai@7.71.0(undici@8.14.1)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))
