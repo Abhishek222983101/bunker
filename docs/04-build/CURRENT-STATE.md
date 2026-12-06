@@ -2,6 +2,33 @@
 
 Updated 6 Dec 2026, 10:15 IST (P0 done: workspace, deps, DB, deploy at https://bunker-delta-two.vercel.app/api/health, CI green). Source of the module list: `docs/02-architecture/SYSTEM-ARCHITECTURE.md` §8 and §9.
 
+## 6 Dec 17:00 IST snapshot (P10 done): read this first
+The tables below this section are older snapshots (10:15 and 12:30) and show "planned" for modules that are now built. Truth now, with the proof in PROOFS.md (47 of 68 rows) and the live site https://bunker-delta-two.vercel.app.
+
+| Area | Status | Where |
+|---|---|---|
+| `packages/core`, `hedera`, `ens`, `bloxchain`, `agents`, `db` | real on testnets | lane notes in `lanes/` |
+| Paid Check, Threat, Notary over x402; bazaar listing; books | real; outside revenue $0.06 from 6 jobs, profit negative (network fees) | `/books` |
+| CFO: snapshot, LLM, policy, SaucerSwap swap, HCS record, scoring | real. **Bonzo deposits revert for every caller (upstream)**; liquidation guard is logic plus tests only; `SWEEP_TO_VAULT` not exercised | `lanes/cfo.md`, `/decisions` |
+| Guard, drill (rotate, caps, exit, lockdown, ENS, alert call), attacker 5/5 | real and rehearsed (34 s); the on-camera owner steps remain | `lanes/drill.md`, `/drill` |
+| Judge "call me" | built; code set; dials only while the owner's laptop service runs | `/api/alert/judge` |
+| ENS fleet, EAC reverts, ERC-8004 501-504, consents, cold agent | real on Sepolia | `lanes/ens.md` |
+| Bloxchain fleet, allowed and rejected, review, lockdown | real on Base Sepolia. BLX-H4 review was run with a simulated phone and a dev reviewer key | `lanes/bloxchain.md` |
+| Ceremony with the real phone | real: EXIT-1 signed offline, fired, schedule `0.0.11759370` executed | `lanes/ceremony.md` |
+| Worker on Railway (4 graphs) | real | `lanes/runtime.md`, worker `/healthz` |
+| UI: 15 routes and `/docs` | real, screenshots in `docs/screens/p9/` | `lanes/ui.md` |
+| Security pass | done; no high finding; one low fix (AES-GCM tag length) | `SECURITY-PASS.md` |
+| README, AI_USAGE, SUBMISSION, VIDEO-SCRIPT | done; `<VIDEO_URL>` and `<JUDGE_CODE>` to fill | `docs/07-submission/` |
+| `crates/pqverify` (P11), `contracts/` PQGate | not built (stretch) | README honest limits |
+| `pnpm sponsor:check` | script does not exist; `pnpm proofs:sync` is the check | |
+| Prompt export (G14) | `PROMPT-LOG.md` does not exist in the repo (gitignored hook); BUILD-PROMPT and lane notes are linked instead | `docs/README.md` |
+
+## Needs (owner)
+1. Record the video from `docs/07-submission/VIDEO-SCRIPT.md`; fill `<VIDEO_URL>` and `<JUDGE_CODE>`; submit by 21:30.
+2. Rows still open: G1 to G10, MPA-Q5, SDA-Q3, BLX-Q3b, BLX-Q4 (form is done; mark it), and the not-claimed rows (MPA-X1, ENS-X1, MPA-X3, MPA-H3, SDA-H3, BLX-H5, BLX-H6).
+3. Run `pnpm test` and redeploy once to ship the AES-GCM tag-length change and the refreshed `/proofs` data (`apps/web/content/proofs.json`).
+4. Rotate the Alchemy RPC key, the Neon password and `KEY_ENCRYPTION_KEY` after the hackathon.
+
 ## Legend
 | Status | Meaning |
 |---|---|

@@ -4,7 +4,7 @@ import {
   GUARD_CONTROLLER_FUNCTION_SELECTORS as G,
   type InnerTxOutcome, type MetaTransaction, type RoleConfigAction, type GuardConfigAction,
 } from "@bloxchain/sdk";
-import type { Address, Hex, PublicClient, TransactionReceipt, WalletClient } from "viem";
+import { decodeAbiParameters, type Address, type Hex, type PublicClient, type TransactionReceipt, type WalletClient } from "viem";
 import { guardReader, rbacReader, buildNewMeta, buildExistingMeta, signMeta, attachSignature, transferParams, reviewMeta, ROUTINE, BATCH, type VaultCtx } from "./meta.ts";
 import { ERC20_TRANSFER_OPERATION, TRANSFER } from "./roles.ts";
 import { roleConfigBatchExecutionParams, guardConfigBatchExecutionParams } from "@bloxchain/sdk";
@@ -123,4 +123,24 @@ export type { PublicClient };
 export async function submitPhoneSignature(c: VaultCtx, o: { kind: "approve" | "cancel"; unsigned: MetaTransaction; signature: Hex; broadcaster: Wallet }): Promise<Outcome> {
   const signed = await attachSignature(c, o.unsigned, o.signature);
   return submitReview(c, { kind: o.kind, signed, broadcaster: o.broadcaster });
+}
+
+export type PendingRequest = { txId: string; recipient?: Address; amountMicro?: string; releaseTime?: string };
+
+/** PENDING requests in the vault's time lock (views are permissioned: `c.readAs` must hold a role). Newest first. */
+export async function listPending(c: VaultCtx): Promise<PendingRequest[]> {
+  const g = guardReader(c);
+  const ids = await g.getPendingTransactions();
+  const out: PendingRequest[] = [];
+  for (const id of ids) {
+    const rec = await g.getTransaction(id);
+    if (rec.status !== 1) continue;
+    const p = rec.params;
+    let recipient: Address | undefined, amount: bigint | undefined;
+    if (p.executionSelector === TRANSFER && p.executionParams !== "0x") {
+      [recipient, amount] = decodeAbiParameters([{ type: "address" }, { type: "uint256" }], p.executionParams) as [Address, bigint];
+    }
+    out.push({ txId: id.toString(), ...(recipient ? { recipient, amountMicro: amount!.toString() } : {}), releaseTime: rec.releaseTime?.toString() });
+  }
+  return out.sort((a, b) => Number(BigInt(b.txId) - BigInt(a.txId)));
 }

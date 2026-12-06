@@ -3,6 +3,13 @@
 Newest entry first. Add one entry per sub-phase, or every 1–2 hours. Times are IST.
 
 
+## 6 Dec 17:00 IST: P7 to P10 done, ready for the video
+- **P7 CFO:** snapshot, LLM form, policy, SaucerSwap swap (+1 scored), HCS decision records, `/decisions`. Bonzo deposits revert for every caller (upstream, labelled). Notes: `lanes/cfo.md`.
+- **P8 drill:** desk rotation in place, level reactions, five-way attacker, alert call, `/drill` page, judge "call me" queue. Rehearsal 34 s. Notes: `lanes/drill.md`.
+- **P9 UI:** 15 routes plus `/docs`, screenshots in `docs/screens/p9/`. Notes: `lanes/ui.md`.
+- **P10:** security pass (Semgrep, manual sweep, live 401 and CSP checks; one low fix, AES-GCM tag length), proof sweep (39 to 47 of 68; MPA-Q3, MPA-X2 and MPA-H1 re-recorded with real URLs), README rewrite with live books, AI_USAGE filled, SUBMISSION and VIDEO-SCRIPT written. Not run: `supply-chain-risk-auditor`, `security-review`; no `sponsor:check` script; no banner or GIF tools (screenshots used); P11 Rust verifier not built.
+- AI role: drafted by Claude Code agents under the owner's direction. Files: `README.md`, `docs/04-build/{SECURITY-PASS,CURRENT-STATE,BUILD-LOG}.md`, `docs/07-submission/*`, `docs/README.md`, `docs/state.json`, `docs/06-proofs/*`, `packages/hedera/src/keys/crypto.ts`.
+- Next: owner records the video, fills `<VIDEO_URL>` and `<JUDGE_CODE>`, submits by 21:30.
 
 ## 6 Dec 14:00 IST: real-phone ceremony passed
 - Owner's phone (offline Bunker Key) signed EXIT-1 with ECDSA + ML-DSA-65 + SLH-DSA; laptop read the 11,279 B animated QR via scrcpy window capture, verified all three, desk paid the ScheduleCreate (D35); guard fired: schedule 0.0.11759370 executed, 1 HBAR vault 0.0.11758134 -> sealed-1 0.0.11758135. HCS ceremony topic msg 8.

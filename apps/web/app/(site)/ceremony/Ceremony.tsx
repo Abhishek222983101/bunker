@@ -27,6 +27,9 @@ export default function Ceremony() {
   const [kind, setKind] = useState<"exit.commit" | "proposal" | "blox.review">("exit.commit");
   const [op, setOp] = useState<"approve" | "cancel">("cancel");
   const [amount, setAmount] = useState("1");
+  const [target, setTarget] = useState<"new" | "pending">("new");
+  const [pending, setPending] = useState<Array<{ tx_id: string; to?: string; amount_usdc?: number }> | null>(null);
+  const [txId, setTxId] = useState("");
   const [profile, setProfile] = useState<"real" | "test">("real");
   const [req, setReq] = useState<Req | null>(null);
   const [now, setNow] = useState(0);
@@ -84,18 +87,28 @@ export default function Ceremony() {
     return { ok: res.ok, status: res.status, j };
   }, [token]);
 
+  const loadPending = useCallback(async () => {
+    setError(null); setPending(null); setTxId("");
+    const res = await fetch("/api/ceremony/pending?vault=bunker", { headers: { authorization: `Bearer ${token}` } }).catch(() => null);
+    const j = await res?.json().catch(() => null);
+    if (!res?.ok) { setError(res?.status === 401 ? "The operator token was not accepted." : `Could not read the vault${j?.error?.detail ? `: ${j.error.detail}` : "."}`); return; }
+    setPending(j.pending);
+    if (j.pending[0]) setTxId(j.pending[0].tx_id);
+    say(`${j.pending.length} pending request(s) on the Bunker Vault`);
+  }, [say, token]);
+
   const newRequest = useCallback(async () => {
     setError(null); setResult(null); setFired(null); setScan(null); setElapsed(null); setStalled(false);
     stop();
     sessionStorage.setItem("bunker.op", token);
     setBusy("request");
-    const r = await api("/api/ceremony/request", { kind, op, amount_hbar: kind === "blox.review" ? undefined : Number(amount) || 1, profile, memo: kind === "exit.commit" ? (profile === "test" ? "EXIT-1-TEST" : "EXIT-1") : "PROPOSAL" }).catch(() => null);
+    const r = await api("/api/ceremony/request", { kind, op, ...(kind === "blox.review" && target === "pending" ? { vault: "bunker", tx_id: txId } : {}), amount_hbar: kind === "blox.review" ? undefined : Number(amount) || 1, profile, memo: kind === "exit.commit" ? (profile === "test" ? "EXIT-1-TEST" : "EXIT-1") : "PROPOSAL" }).catch(() => null);
     setBusy("");
     if (!r?.ok) { setError(r?.status === 401 ? "The operator token was not accepted." : `Could not build the request${r?.j?.error?.detail ? `: ${r.j.error.detail}` : "."}`); return; }
     setReq(r.j as Req);
     decRef.current = makeScanDecoder();
     say(`Request ${String(r.j.id).slice(-6)} shown, ${r.j.bytes} B in one code`);
-  }, [api, amount, kind, op, profile, say, stop, token]);
+  }, [api, amount, kind, op, profile, say, stop, token, target, txId]);
 
   const submit = useCallback(async (bytes: Uint8Array) => {
     const cur = reqRef.current;
@@ -222,6 +235,12 @@ export default function Ceremony() {
                     <label className="cer-field" style={{ width: 120 }}>Amount (HBAR)
                       <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
                     </label>)}
+                    {kind === "blox.review" && (
+                      <div className="cer-seg" role="group" aria-label="Which request">
+                        <button aria-pressed={target === "new"} onClick={() => setTarget("new")}>Open a new test one</button>
+                        <button aria-pressed={target === "pending"} onClick={() => setTarget("pending")}>Review a pending Bloxchain request</button>
+                      </div>
+                    )}
                     <label className="cer-field" style={{ width: 240 }}>Operator token
                       <input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} aria-label="Operator token" />
                     </label>
@@ -232,8 +251,24 @@ export default function Ceremony() {
                       </select>
                     </label>
                   </div>
+                  {kind === "blox.review" && target === "pending" && (
+                    <div style={{ marginTop: 20 }} data-testid="pending-picker">
+                      <button className="cer-btn cer-secondary" disabled={!token} onClick={loadPending}>Load pending requests (Bunker Vault)</button>
+                      {pending && pending.length === 0 && <p className="cer-small" style={{ marginTop: 8 }}>Nothing is pending on the Bunker Vault.</p>}
+                      {pending && pending.length > 0 && (
+                        <div role="radiogroup" aria-label="Pending requests" style={{ marginTop: 12, display: "grid", gap: 6 }}>
+                          {pending.map((p) => (
+                            <label key={p.tx_id} className="cer-small" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                              <input type="radio" name="pending-tx" checked={txId === p.tx_id} onChange={() => setTxId(p.tx_id)} />
+                              <span className="cer-mono">#{p.tx_id}</span> {p.amount_usdc ?? "?"} USDC to <span className="cer-mono">{p.to ? `${p.to.slice(0, 8)}...${p.to.slice(-4)}` : "unknown"}</span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div style={{ marginTop: 20 }}>
-                    <button className="cer-btn cer-primary" disabled={!token || busy === "request"} onClick={newRequest} data-testid="show-request">{busy === "request" ? "Building" : "Show request"}</button>
+                    <button className="cer-btn cer-primary" disabled={!token || busy === "request" || (kind === "blox.review" && target === "pending" && !txId)} onClick={newRequest} data-testid="show-request">{busy === "request" ? "Building" : "Show request"}</button>
                   </div>
                   {error && <p className="cer-err" role="alert">{error}</p>}
                 </div>

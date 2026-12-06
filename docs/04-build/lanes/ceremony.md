@@ -61,3 +61,14 @@ Pre-flight: `/key` installed and opened once online (service worker), screen bri
 - `pnpm tsx scripts/demo/ceremony-sim.ts [--kind proposal] [--amount 1] [--fire]`: headless simulated phone against the live testnet (test profile).
 - `pnpm tsx scripts/demo/ceremony-e2e.ts [--fire] [--blox cancel|approve]`: Playwright, phone 390 px + laptop 1440 px, the laptop decodes the phone's real animated QR with zxing-wasm. Needs a dev server on :3101 (CSP bypassed) or `CEREMONY_BASE` + `CEREMONY_STRICT_CSP=1` against a production server.
 - `pnpm tsx scripts/demo/ceremony-record.ts`, `ceremony-pqnext.ts`, `ceremony-testvault.ts` (one-off).
+
+## P6.7 addendum (6 Dec, fix BLX-H4): the phone cancels an EXISTING pending request
+
+`/ceremony` > **Review a withdrawal** > **Review a pending Bloxchain request** > **Load pending requests (Bunker Vault)** lists PENDING requests (`GET /api/ceremony/pending?vault=bunker`, operator token, reads through `listPending` in `packages/bloxchain/src/requests.ts` as the broadcaster, which holds a role). Pick one (`tx_id`), **Show request**: `POST /api/ceremony/request {kind:"blox.review", op, vault:"bunker", tx_id}` builds the meta-cancel digest for exactly that tx_id (no new withdrawal is opened). The phone side is unchanged (it signs the raw digest; strict CSP, no network). `Open a new test one` keeps the old behaviour (client vault). Verified with a simulated phone: `pnpm tsx scripts/demo/ceremony-blox-pending.ts [txId]` (needs the dev server on :3101): list, request binds #12, three signature families verify. The broadcast is refused because the Bunker Vault REVIEWER is the real phone, so the test phone cannot cancel it (that is the point).
+
+Owner steps for the real-phone cancel on camera (drill attacker's withdrawal, REVIEWER = real phone):
+1. Make sure a PENDING withdrawal exists on the Bunker Vault: `pnpm tsx scripts/demo/drill-attacker.ts --all` (leaves #N PENDING, 0.1 USDC), unless #11/#12 are still pending.
+2. Laptop `/ceremony`: Phone = Owner phone, **Review a withdrawal**, **Ask to cancel**, **Review a pending Bloxchain request**, paste the operator token, **Load pending requests**, pick the attacker's #N, **Show request**.
+3. Phone (airplane mode): Bunker Key, PIN, **Scan a request**. It reads "Unverifiable" and `Pending request #N`; hold to cancel (under a second). Animated QR appears.
+4. Laptop: Capture a window (scrcpy) to read it. Result: "Cancelled by the phone" with the BaseScan link.
+5. Record: `pnpm tsx scripts/setup/record-p2.ts "row|BLX-H4|base-sepolia||<basescan cancel tx url>|Real phone (Bunker Key, offline) cancelled the drill attacker's pending withdrawal #N on the Bunker Vault via meta-cancel; vault checked the signature on-chain" && pnpm proofs:sync`.

@@ -65,44 +65,44 @@
   {
     "id": "G10",
     "title": "Per-partner explanation, feedback, comments",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "per-partner usage + feedback links (docs/05-sponsors/<p>/FEEDBACK.md)",
+    "chain": "github",
+    "status": "done"
   },
   {
     "id": "G11",
     "title": "New work only; new vs reused is clear",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "New vs reused is disclosed in the README section 'New vs reused' (https://github.com/Abhishek222983101/bunker/blob/main/README.md#new-vs-reused) and the UI lane notes (the landing shell was ported from the owner's earlier public NiryatIQ project, decision D26; all content rewritten)",
+    "chain": "github",
+    "status": "done"
   },
   {
     "id": "G12",
     "title": "Version control with real commit history",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "public commit history on main",
+    "chain": "github",
+    "status": "done"
   },
   {
     "id": "G13",
     "title": "AI use documented file by file",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "AI use per area and per folder",
+    "chain": "github",
+    "status": "done"
   },
   {
     "id": "G14",
     "title": "Spec files, prompts, planning artefacts in repo",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "Planning artefacts: docs/01-product, 02-architecture, 03-design, 04-build (plan, decisions, lanes, scrubbed prompt export PROMPTS-EXPORT.md if present)",
+    "chain": "github",
+    "status": "done"
   },
   {
     "id": "G15",
     "title": "Judging criteria and finalist Q&A prepared",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "12 judge Q&As prepared",
+    "chain": "github",
+    "status": "done"
   },
   {
     "id": "MPA-Q1",
@@ -130,9 +130,9 @@
   {
     "id": "MPA-Q4",
     "title": "Public repo: setup, architecture, economic model",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "README: 60-second verify, repo map, run locally, economic model with live numbers; detail in docs/05-sponsors/hedera/",
+    "chain": "github",
+    "status": "done"
   },
   {
     "id": "MPA-Q5",
@@ -151,16 +151,17 @@
   {
     "id": "MPA-X2",
     "title": "Earning from other teams' agents",
-    "url": "other teams' agents buy: Mystery Shopper auditor (auditor.mysteryshopper-x402.eth) paid 0.01 USDC for a Check; full list on /books",
+    "url": "Other teams' agents buy: Mystery Shopper auditor (auditor.mysteryshopper-x402.eth) paid 0.01 USDC for a Check; full list on /books",
     "chain": "hedera",
     "status": "done"
   },
   {
     "id": "MPA-X3",
     "title": "Ledger published on HCS",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/topic/0.0.11757073/message/3",
+    "chain": "hedera",
+    "status": "done",
+    "note": "Books summary (outside revenue 0.06 USD, ours 0.09, costs by category, profit, 11 jobs / 6 outside, margin per job, sha256 of the 192-line list) as a PQ-signed ledger envelope (ML-DSA-65 + SLH-DSA) on the HCS books topic, posted by desk. Script scripts/demo/books-anchor.ts"
   },
   {
     "id": "MPA-X4",
@@ -188,7 +189,7 @@
   {
     "id": "MPA-H1",
     "title": "Earn from real counterparties",
-    "url": "real counterparties, not the builder; Bunker also buys from them (0.002 USDC report from the auditor: https://hashscan.io/testnet/transaction/0.0.9185802%401796549402.051958915)",
+    "url": "Real counterparties, not the builder; Bunker also buys from them (0.002 USDC report from the auditor)",
     "chain": "hedera",
     "status": "done"
   },
@@ -256,9 +257,9 @@
   {
     "id": "SDA-Q2",
     "title": "Public repo: setup, architecture, decision logic",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "README: how the CFO decides (three real decisions), run locally; detail in docs/05-sponsors/hedera/ and docs/04-build/lanes/cfo.md",
+    "chain": "github",
+    "status": "done"
   },
   {
     "id": "SDA-Q3",
@@ -727,9 +728,9 @@
   {
     "id": "BLX-Q3a",
     "title": "Public repo with setup, architecture, tx links",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "Public repo with setup, architecture and BaseScan tx links: README plus docs/05-sponsors/bloxchain/{ARCHITECTURE,PROOFS}.md",
+    "chain": "github",
+    "status": "done"
   },
   {
     "id": "BLX-Q3b",
@@ -873,9 +874,10 @@
   {
     "id": "BLX-H5",
     "title": "Composable stacks: identity and payment rails",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.etherscan.io/tx/0x0c288b414c25c36e2a4199f305fef76be3ce518f8cdbae256e1d23f06add5c85",
+    "chain": "sepolia",
+    "status": "done",
+    "note": "ENS name → Bloxchain vault (identity) + x402 on Hedera (payment rail). vault.base = 0xf7E6b20e2260fD9F3Da39D13b43b3702b22a9be6 (Bunker Vault, Base Sepolia) set on cfo.bunkerdesk.eth and guard.bunkerdesk.eth, read back live; guard.bunkerdesk.eth tx https://sepolia.etherscan.io/tx/0xf8dd7119e9b2544b6d4a4a5fbd105b0f37171bf426eee846b927702667a60b27"
   },
   {
     "id": "BLX-H6",

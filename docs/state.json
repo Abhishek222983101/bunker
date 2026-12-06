@@ -1,20 +1,17 @@
 {
   "project": "bunker",
-  "phase": "P4\u2013P6 + PE done",
-  "next": "P7 CFO/DeFi, P8 drill, P9 UI revamp",
-  "updated": "2026-12-06T12:30+05:30",
+  "phase": "P10 done",
+  "next": "video + submit",
+  "updated": "2026-12-06T17:00+05:30",
   "deadline": "2026-12-06T22:30+05:30",
   "submit_target": "2026-12-06T21:30+05:30",
   "lanes": {
-    "A": "P1 next",
-    "B": "B0",
-    "C": "P5",
-    "D": "P9a",
-    "E": "PE.1"
+    "P10": "done"
   },
   "blocked_on_owner": [
-    "voice clip (5 s, own voice) before P8.5",
-    "phone pairing for B0"
+    "record the video from docs/07-submission/VIDEO-SCRIPT.md",
+    "fill <VIDEO_URL> and <JUDGE_CODE> in SUBMISSION.md, submit by 21:30",
+    "rotate secrets after the hackathon (see SECURITY-PASS.md)"
   ],
   "repo": "https://github.com/Abhishek222983101/bunker",
   "db": "Neon project bunker (green-waterfall-90178860), 23 tables migrated",

@@ -10,6 +10,7 @@ const Body = z.object({
   kind: z.enum(["exit.commit", "proposal", "blox.review"]),
   op: z.enum(["approve", "cancel"]).optional(),
   vault: z.enum(["bunker", "client"]).optional(),
+  tx_id: z.string().regex(/^\d{1,12}$/).optional(),
   amount_hbar: z.number().positive().max(1000).optional(),
   memo: z.string().max(40).optional(),
   to: z.string().regex(/^0\.0\.\d+$/).optional(),
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
   const b = parsed.data;
   try {
     if (b.kind === "blox.review") {
-      const r = await createBloxRequest({ op: b.op ?? "cancel", vault: b.vault, profile: b.profile });
+      const r = await createBloxRequest({ op: b.op ?? "cancel", vault: b.vault, profile: b.profile, txId: b.tx_id });
       return json({ id: r.id, qr: r.qr, bytes: r.bytes, exp: r.request.exp, summary: r.request.summary, request_hash: r.request.request_hash, kind: r.request.kind, pending_tx: r.pendingTx });
     }
     const r = await createRequest({ kind: b.kind, amountTinybar: b.amount_hbar ? BigInt(Math.round(b.amount_hbar * 1e8)) : undefined, memo: b.memo, to: b.to, drill: b.drill, profile: b.profile, threadId: b.thread_id });
