@@ -407,16 +407,30 @@
   {
     "id": "BLX-Q1",
     "title": "Latest @bloxchain packages, official addresses",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.basescan.org/address/0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8",
+    "chain": "base-sepolia",
+    "status": "done",
+    "note": "official addresses resolved in code from @bloxchain/contracts JSON; @bloxchain/sdk 2.0.2, @bloxchain/contracts 2.0.0, viem 2.58.10"
   },
   {
     "id": "BLX-Q2",
     "title": "Deploy on a supported network with a governed Account",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.basescan.org/tx/0xb4e26baade4e06e98d41c6c419367d7bfbfdf3cdf9ae1eaa7a094282fd091b2d",
+    "chain": "base-sepolia",
+    "status": "done",
+    "note": "Bunker Vault: BasicAccount clone from the official BasicFactory",
+    "links": [
+      {
+        "label": "Bunker Vault mint",
+        "url": "https://sepolia.basescan.org/tx/0xb4e26baade4e06e98d41c6c419367d7bfbfdf3cdf9ae1eaa7a094282fd091b2d",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "Client Vault (demo) mint",
+        "url": "https://sepolia.basescan.org/tx/0xb758bd7f37e14c658448584ea1cd2977c5d842d71df0839a228febd29b6a697d",
+        "chain": "base-sepolia"
+      }
+    ]
   },
   {
     "id": "BLX-Q3a",
@@ -442,30 +456,117 @@
   {
     "id": "BLX-H1",
     "title": "Rules enforced on-chain, not off-chain checks",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.basescan.org/tx/0x5b0c735eaee2b4425f0b328baff1df8a1645f4c90dd27beaf3ac483953baaa76",
+    "chain": "base-sepolia",
+    "status": "done",
+    "note": "rules enforced by the vault contract: NoPermission (agent approves its own withdrawal) and TargetNotWhitelisted, both mined reverts; plus the routine request that reverts after lockdown",
+    "links": [
+      {
+        "label": "rejected: TargetNotWhitelisted",
+        "url": "https://sepolia.basescan.org/tx/0x22deabd582cdb24d01dcd7b85ce2224972d27d15d6caf7a27d52dd84c3a36cb7",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "allowed: transfer",
+        "url": "https://sepolia.basescan.org/tx/0x5f56f5da2277102cf8669200ebc32836aacabfa598f12b432f80b00bde9b87d2",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "rejected after lockdown",
+        "url": "https://sepolia.basescan.org/tx/0xfb60a3fe5b833582645aa2ca45823bbbb55aacf9e356b631ff5522fd5c71b2e3",
+        "chain": "base-sepolia"
+      }
+    ]
   },
   {
     "id": "BLX-H2",
     "title": "Multi-actor accounts, no single key",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.basescan.org/tx/0x83ee25d518759d2ee0470049de66865b7097780272fd132904e7c0856cebc77d",
+    "chain": "base-sepolia",
+    "status": "done",
+    "note": "OWNER, BROADCASTER, RECOVERY, AGENT_REQUESTER and REVIEWER are separate keys; no role holds both a sign and an execute half (checked on-chain and offline)",
+    "links": [
+      {
+        "label": "Bunker Vault whitelist-usdc",
+        "url": "https://sepolia.basescan.org/tx/0xc8934269fc3c772c99186aa46b592a8e751797ddb7e093b5d10ac53a1bd6cc00",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "Bunker Vault role-requester",
+        "url": "https://sepolia.basescan.org/tx/0x55a7948b0578833efe7e1f6e602f17104031a4af829d0ae4575aa5e902245b66",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "Bunker Vault role-reviewer",
+        "url": "https://sepolia.basescan.org/tx/0x83ee25d518759d2ee0470049de66865b7097780272fd132904e7c0856cebc77d",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "Bunker Vault grant-broadcaster",
+        "url": "https://sepolia.basescan.org/tx/0x9ed88b345d1d0b7cfedc50ab61575c822384a58b95ebc77ea6ed0d1581ffade8",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "Client Vault (demo) whitelist-usdc",
+        "url": "https://sepolia.basescan.org/tx/0x88ccc478c9a106b9e981ba3eeea8c992da8f2eaaa9d9d867f026a86eed567858",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "Client Vault (demo) role-requester",
+        "url": "https://sepolia.basescan.org/tx/0x4f4b3e78247b85046e30b9406cad5693df9f794a8e65b6c7b9a7ef54ad88f798",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "Client Vault (demo) role-reviewer",
+        "url": "https://sepolia.basescan.org/tx/0x81cbc9a7176d0e077dc13ea8fde4ca8dd4bb669af94d5937735683c3cd5b8eb9",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "Client Vault (demo) grant-broadcaster",
+        "url": "https://sepolia.basescan.org/tx/0x1af54a26ecdc44a63dbf17df121e5383006add44823c01ffe12cedf877956f4a",
+        "chain": "base-sepolia"
+      }
+    ]
   },
   {
     "id": "BLX-H3",
     "title": "Coordinated account fleet",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.basescan.org/address/0xf7E6b20e2260fD9F3Da39D13b43b3702b22a9be6",
+    "chain": "base-sepolia",
+    "status": "done",
+    "note": "fleet of two governed accounts: Bunker Vault + Client Vault (demo)",
+    "links": [
+      {
+        "label": "Bunker Vault",
+        "url": "https://sepolia.basescan.org/address/0xf7E6b20e2260fD9F3Da39D13b43b3702b22a9be6",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "Client Vault (demo)",
+        "url": "https://sepolia.basescan.org/address/0x215F0ae1CBb73a769CE19538a466C62Ece94dc6f",
+        "chain": "base-sepolia"
+      }
+    ]
   },
   {
     "id": "BLX-H4",
     "title": "Review-before-settle flows",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://sepolia.basescan.org/tx/0x154e2beaecc757031bfbb08bb0912c7eb71afd27c399e3aff5616b7e837f3b59",
+    "chain": "base-sepolia",
+    "status": "done",
+    "note": "PENDING -> COMPLETED and PENDING -> CANCELLED by a REVIEWER meta-signature. Signed by the TEMPORARY dev reviewer key; the phone redo is P6.7",
+    "links": [
+      {
+        "label": "PENDING -> CANCELLED",
+        "url": "https://sepolia.basescan.org/tx/0x87024ec6d01ab4141ca0214e0bdcc345c85afb1e90d393e3375fb0c92c499c19",
+        "chain": "base-sepolia"
+      },
+      {
+        "label": "lockdown guard batch",
+        "url": "https://sepolia.basescan.org/tx/0xb361677b6d4f78516b82b51e6ed6b84503bc370863f42283798ff047a4714633",
+        "chain": "base-sepolia"
+      }
+    ]
   },
   {
     "id": "BLX-H5",

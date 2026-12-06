@@ -205,5 +205,642 @@
     "url": "https://hashscan.io/testnet/topic/0.0.11757064",
     "note": "first scored level (rules + CISA joint statement): L1, 0.403",
     "at": "2026-12-06T06:04:07.792Z"
+  },
+  {
+    "name": "vault",
+    "kind": "account",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/account/0.0.11758134",
+    "id": "0.0.11758134",
+    "note": "P6.1: KeyList [guard, Bunker Key phone] threshold 2; 100 HBAR + 2 USDC",
+    "at": "2026-12-06T06:46:54.369Z"
+  },
+  {
+    "name": "sealed-1",
+    "kind": "account",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/account/0.0.11758135",
+    "id": "0.0.11758135",
+    "note": "P6.1: hollow account (key null) at the phone-derived EVM alias; never signed",
+    "at": "2026-12-06T06:47:03.927Z"
+  },
+  {
+    "name": "sealed-2",
+    "kind": "account",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/account/0.0.11758139",
+    "id": "0.0.11758139",
+    "note": "P6.1: hollow account (key null) at the phone-derived EVM alias; never signed",
+    "at": "2026-12-06T06:47:12.607Z"
+  },
+  {
+    "name": "blox.broadcaster",
+    "kind": "evm-account",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/address/0x392604c3f7CeCf79DfEb5c966e100ea7E9ecB622",
+    "id": "0x392604c3f7CeCf79DfEb5c966e100ea7E9ecB622",
+    "note": "Bloxchain broadcaster (encrypted in agent_keys)",
+    "at": "2026-12-06T06:52:31.717Z"
+  },
+  {
+    "name": "blox.requester",
+    "kind": "evm-account",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/address/0x38B52B9A5d82604Ac506e678A23683EA7e54284e",
+    "id": "0x38B52B9A5d82604Ac506e678A23683EA7e54284e",
+    "note": "Bloxchain requester (encrypted in agent_keys)",
+    "at": "2026-12-06T06:52:35.373Z"
+  },
+  {
+    "name": "blox.reviewerDev",
+    "kind": "evm-account",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/address/0xF162a2625cf6e465f8d407B6392427b31152f5EC",
+    "id": "0xF162a2625cf6e465f8d407B6392427b31152f5EC",
+    "note": "TEMPORARY dev reviewer key until P6.7",
+    "at": "2026-12-06T06:52:36.601Z"
+  },
+  {
+    "name": "ceremony-test-vault",
+    "kind": "account",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/account/0.0.11758168",
+    "id": "0.0.11758168",
+    "note": "P6 simulated-phone test vault (test seed, 5 HBAR). Drill/test only.",
+    "at": "2026-12-06T06:50:53.721Z"
+  },
+  {
+    "name": "ens-owner-resolver",
+    "kind": "ens-resolver",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x30d42104887477fd06fd5d3d836beec5a3fdf5487919b7b994f89918e28a22d7",
+    "id": "0xb80D9d84fFE3969c72F215b4AE3cB0A65Fe9D14C",
+    "note": "PermissionedResolver for bunkerdesk.eth",
+    "at": "2026-12-06T06:52:18.709Z"
+  },
+  {
+    "name": "ens-parent-register",
+    "kind": "ens-name",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x2cd872d7ea181fc5b891f81bdd8752357492481273432e63ffd0a516b05a3b0b",
+    "id": "bunkerdesk.eth",
+    "note": "bunkerdesk.eth registered on Sepolia ENSv2 (commit 0x0a3fd2aa0b5c4d87d238be991c1540098b7d8d1a12568e5fda49490a47efbc70)",
+    "at": "2026-12-06T06:52:18.924Z"
+  },
+  {
+    "name": "ceremony-test-schedule",
+    "kind": "schedule",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/schedule/0.0.11758184",
+    "id": "0.0.11758184",
+    "note": "P6.5 simulated phone (test seed): ScheduleCreate paid by desk, phone-signed, verified ECDSA+ML-DSA+SLH-DSA, pending until guard fires",
+    "at": "2026-12-06T06:52:27.670Z"
+  },
+  {
+    "name": "ceremony-test-hcs",
+    "kind": "hcs-message",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757074/message/3",
+    "note": "P6.5 ceremony envelope anchored on HCS by guard",
+    "at": "2026-12-06T06:52:27.950Z"
+  },
+  {
+    "name": "ceremony-test-fire",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757057%401796539944.348128418",
+    "note": "P6.6 guard ScheduleSign on 0.0.11758184; executed=true",
+    "at": "2026-12-06T06:52:34.684Z"
+  },
+  {
+    "name": "blox.fund.broadcaster",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xe30fb07654754db854efdd2a3303640c0749824730bff351f7fe0b97dac13ba3",
+    "id": "0xe30fb07654754db854efdd2a3303640c0749824730bff351f7fe0b97dac13ba3",
+    "note": "owner funds broadcaster",
+    "at": "2026-12-06T06:52:34.930Z"
+  },
+  {
+    "name": "blox.fund.requester",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xa82d94bb7263531598b28e2b80d53032084a1d6c1cea49ed478a868b1647631d",
+    "id": "0xa82d94bb7263531598b28e2b80d53032084a1d6c1cea49ed478a868b1647631d",
+    "note": "owner funds requester",
+    "at": "2026-12-06T06:52:36.163Z"
+  },
+  {
+    "name": "blox.vault.bunker.mint",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xb4e26baade4e06e98d41c6c419367d7bfbfdf3cdf9ae1eaa7a094282fd091b2d",
+    "id": "0xb4e26baade4e06e98d41c6c419367d7bfbfdf3cdf9ae1eaa7a094282fd091b2d",
+    "note": "Bunker Vault minted from BasicFactory (gas 16156001)",
+    "at": "2026-12-06T06:52:48.249Z"
+  },
+  {
+    "name": "blox.vault.bunker",
+    "kind": "contract",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/address/0xf7E6b20e2260fD9F3Da39D13b43b3702b22a9be6",
+    "id": "0xf7E6b20e2260fD9F3Da39D13b43b3702b22a9be6",
+    "note": "Bunker Vault, BasicAccount clone (timelock 86400 s)",
+    "at": "2026-12-06T06:52:48.484Z"
+  },
+  {
+    "name": "blox.vault.client.mint",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xb758bd7f37e14c658448584ea1cd2977c5d842d71df0839a228febd29b6a697d",
+    "id": "0xb758bd7f37e14c658448584ea1cd2977c5d842d71df0839a228febd29b6a697d",
+    "note": "Client Vault (demo) minted from BasicFactory (gas 16156013)",
+    "at": "2026-12-06T06:52:50.503Z"
+  },
+  {
+    "name": "blox.vault.client",
+    "kind": "contract",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/address/0x215F0ae1CBb73a769CE19538a466C62Ece94dc6f",
+    "id": "0x215F0ae1CBb73a769CE19538a466C62Ece94dc6f",
+    "note": "Client Vault (demo), BasicAccount clone (timelock 86400 s)",
+    "at": "2026-12-06T06:52:50.716Z"
+  },
+  {
+    "name": "blox.bunker.whitelist-usdc",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xc8934269fc3c772c99186aa46b592a8e751797ddb7e093b5d10ac53a1bd6cc00",
+    "id": "0xc8934269fc3c772c99186aa46b592a8e751797ddb7e093b5d10ac53a1bd6cc00",
+    "note": "Bunker Vault: whitelist-usdc",
+    "at": "2026-12-06T06:53:02.322Z"
+  },
+  {
+    "name": "blox.bunker.role-requester",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x55a7948b0578833efe7e1f6e602f17104031a4af829d0ae4575aa5e902245b66",
+    "id": "0x55a7948b0578833efe7e1f6e602f17104031a4af829d0ae4575aa5e902245b66",
+    "note": "Bunker Vault: role-requester",
+    "at": "2026-12-06T06:53:05.119Z"
+  },
+  {
+    "name": "blox.bunker.role-reviewer",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x83ee25d518759d2ee0470049de66865b7097780272fd132904e7c0856cebc77d",
+    "id": "0x83ee25d518759d2ee0470049de66865b7097780272fd132904e7c0856cebc77d",
+    "note": "Bunker Vault: role-reviewer",
+    "at": "2026-12-06T06:53:06.642Z"
+  },
+  {
+    "name": "blox.bunker.grant-broadcaster",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x9ed88b345d1d0b7cfedc50ab61575c822384a58b95ebc77ea6ed0d1581ffade8",
+    "id": "0x9ed88b345d1d0b7cfedc50ab61575c822384a58b95ebc77ea6ed0d1581ffade8",
+    "note": "Bunker Vault: grant-broadcaster",
+    "at": "2026-12-06T06:53:08.070Z"
+  },
+  {
+    "name": "blox.client.whitelist-usdc",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x88ccc478c9a106b9e981ba3eeea8c992da8f2eaaa9d9d867f026a86eed567858",
+    "id": "0x88ccc478c9a106b9e981ba3eeea8c992da8f2eaaa9d9d867f026a86eed567858",
+    "note": "Client Vault (demo): whitelist-usdc",
+    "at": "2026-12-06T06:53:11.953Z"
+  },
+  {
+    "name": "blox.client.role-requester",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x4f4b3e78247b85046e30b9406cad5693df9f794a8e65b6c7b9a7ef54ad88f798",
+    "id": "0x4f4b3e78247b85046e30b9406cad5693df9f794a8e65b6c7b9a7ef54ad88f798",
+    "note": "Client Vault (demo): role-requester",
+    "at": "2026-12-06T06:53:13.841Z"
+  },
+  {
+    "name": "ens-sepolia-key-desk",
+    "kind": "evm-account",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/address/0x389faC80ABA0e28095D3c64aF75936A6829D039B",
+    "id": "0x389faC80ABA0e28095D3c64aF75936A6829D039B",
+    "note": "Sepolia key of agent desk (encrypted in agent_keys); funded by 0xefba4107cc36a2e06ad6c63ba4fb40882ccca4346e794a1de5d3fae940c54847",
+    "at": "2026-12-06T06:53:14.676Z"
+  },
+  {
+    "name": "blox.client.role-reviewer",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x81cbc9a7176d0e077dc13ea8fde4ca8dd4bb669af94d5937735683c3cd5b8eb9",
+    "id": "0x81cbc9a7176d0e077dc13ea8fde4ca8dd4bb669af94d5937735683c3cd5b8eb9",
+    "note": "Client Vault (demo): role-reviewer",
+    "at": "2026-12-06T06:53:15.563Z"
+  },
+  {
+    "name": "blox.client.grant-broadcaster",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x1af54a26ecdc44a63dbf17df121e5383006add44823c01ffe12cedf877956f4a",
+    "id": "0x1af54a26ecdc44a63dbf17df121e5383006add44823c01ffe12cedf877956f4a",
+    "note": "Client Vault (demo): grant-broadcaster",
+    "at": "2026-12-06T06:53:17.277Z"
+  },
+  {
+    "name": "ens-sepolia-key-watch",
+    "kind": "evm-account",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/address/0x5427BD5E487d8BF920BF78C4e86B1fcbf309993D",
+    "id": "0x5427BD5E487d8BF920BF78C4e86B1fcbf309993D",
+    "note": "Sepolia key of agent watch (encrypted in agent_keys); funded by 0x0fe259ac198b222f5bc4e01f62b33bca912230a7b214af215fe5c0dfbccc0df6",
+    "at": "2026-12-06T06:53:31.228Z"
+  },
+  {
+    "name": "blox.bunker.float",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x908a81961ab54a0ba913e1a0f82b1f799850839af2c9c24228ad994f0a1edca8",
+    "id": "0x908a81961ab54a0ba913e1a0f82b1f799850839af2c9c24228ad994f0a1edca8",
+    "note": "Bunker Vault float, USDC",
+    "at": "2026-12-06T06:53:31.431Z"
+  },
+  {
+    "name": "blox.client.float",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x4b0e200ae870b4c04832c605ab22401c790327817846f4e02fc221e1db924b74",
+    "id": "0x4b0e200ae870b4c04832c605ab22401c790327817846f4e02fc221e1db924b74",
+    "note": "Client Vault (demo) float, USDC",
+    "at": "2026-12-06T06:53:33.886Z"
+  },
+  {
+    "name": "ens-sepolia-key-cfo",
+    "kind": "evm-account",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/address/0x8D686c08C56FE29332E1e573E6cf33C99D94c48f",
+    "id": "0x8D686c08C56FE29332E1e573E6cf33C99D94c48f",
+    "note": "Sepolia key of agent cfo (encrypted in agent_keys); funded by 0xc79baa02bcfa610cd51d15714d67f9fe085b788b1ca3b5ca7415fdb772603455",
+    "at": "2026-12-06T06:53:38.421Z"
+  },
+  {
+    "name": "blox.allowed.f7E6b2",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x5f56f5da2277102cf8669200ebc32836aacabfa598f12b432f80b00bde9b87d2",
+    "id": "0x5f56f5da2277102cf8669200ebc32836aacabfa598f12b432f80b00bde9b87d2",
+    "note": "allowed: success / inner COMPLETED",
+    "at": "2026-12-06T06:53:39.228Z"
+  },
+  {
+    "name": "blox.withdrawal.requested.for-self-approve.f7E6b2",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x77bf1c40a3f2be3045d17c7da2c041481357740c3caa5b0e744b1427d7650418",
+    "id": "0x77bf1c40a3f2be3045d17c7da2c041481357740c3caa5b0e744b1427d7650418",
+    "note": "withdrawal.requested.for-self-approve: success / inner PENDING",
+    "at": "2026-12-06T06:53:49.535Z"
+  },
+  {
+    "name": "blox.rejected.self-approve.f7E6b2",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x5b0c735eaee2b4425f0b328baff1df8a1645f4c90dd27beaf3ac483953baaa76",
+    "id": "0x5b0c735eaee2b4425f0b328baff1df8a1645f4c90dd27beaf3ac483953baaa76",
+    "note": "rejected.self-approve: reverted / inner NoPermission",
+    "at": "2026-12-06T06:53:51.179Z"
+  },
+  {
+    "name": "blox.review.cleanup-cancel.f7E6b2",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xac255e7d3653efe5be689304f0d309ad30c8f8b66aec14099469925cb40a5266",
+    "id": "0xac255e7d3653efe5be689304f0d309ad30c8f8b66aec14099469925cb40a5266",
+    "note": "review.cleanup-cancel: success / inner CANCELLED",
+    "at": "2026-12-06T06:53:53.112Z"
+  },
+  {
+    "name": "blox.rejected.target-not-whitelisted.f7E6b2",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x22deabd582cdb24d01dcd7b85ce2224972d27d15d6caf7a27d52dd84c3a36cb7",
+    "id": "0x22deabd582cdb24d01dcd7b85ce2224972d27d15d6caf7a27d52dd84c3a36cb7",
+    "note": "rejected.target-not-whitelisted: reverted / inner TargetNotWhitelisted",
+    "at": "2026-12-06T06:53:54.796Z"
+  },
+  {
+    "name": "ens-sepolia-key-guard",
+    "kind": "evm-account",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/address/0x4042757d62672A0Da0D2EfF4679f3ED8Bf6fe8E8",
+    "id": "0x4042757d62672A0Da0D2EfF4679f3ED8Bf6fe8E8",
+    "note": "Sepolia key of agent guard (encrypted in agent_keys); funded by 0x0f3f46d69fd88870974535e792f49fef4e1d8cc5d8787a4b23887bd03ff41b9c",
+    "at": "2026-12-06T06:53:55.783Z"
+  },
+  {
+    "name": "blox.withdrawal.requested.to-cancel.f7E6b2",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xbf812a3bb4bc8a57e8c84fa5c8f148938033e899c4df5fc1adb88333a34f3fb7",
+    "id": "0xbf812a3bb4bc8a57e8c84fa5c8f148938033e899c4df5fc1adb88333a34f3fb7",
+    "note": "withdrawal.requested.to-cancel: success / inner PENDING",
+    "at": "2026-12-06T06:54:05.250Z"
+  },
+  {
+    "name": "blox.withdrawal.requested.to-approve.f7E6b2",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x4726515fbfd9370203a629b4c5aad852b79e3818b68e64bb911fd03aa227c555",
+    "id": "0x4726515fbfd9370203a629b4c5aad852b79e3818b68e64bb911fd03aa227c555",
+    "note": "withdrawal.requested.to-approve: success / inner PENDING",
+    "at": "2026-12-06T06:54:06.363Z"
+  },
+  {
+    "name": "blox.review.cancelled.f7E6b2",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x87024ec6d01ab4141ca0214e0bdcc345c85afb1e90d393e3375fb0c92c499c19",
+    "id": "0x87024ec6d01ab4141ca0214e0bdcc345c85afb1e90d393e3375fb0c92c499c19",
+    "note": "review.cancelled: success / inner CANCELLED",
+    "at": "2026-12-06T06:54:07.995Z"
+  },
+  {
+    "name": "blox.review.completed.f7E6b2",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x154e2beaecc757031bfbb08bb0912c7eb71afd27c399e3aff5616b7e837f3b59",
+    "id": "0x154e2beaecc757031bfbb08bb0912c7eb71afd27c399e3aff5616b7e837f3b59",
+    "note": "review.completed: success / inner COMPLETED",
+    "at": "2026-12-06T06:54:09.543Z"
+  },
+  {
+    "name": "ens-sepolia-key-watch-backup",
+    "kind": "evm-account",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/address/0x9A17070230543Af8BA1bd653c6Ea0717BaD6049e",
+    "id": "0x9A17070230543Af8BA1bd653c6Ea0717BaD6049e",
+    "note": "Sepolia key of agent watch-backup (encrypted in agent_keys); funded by 0x3da0e65e03df56736ba9fc82d1658de238fc4fa9f8c289651bd65824c4e9ff2a",
+    "at": "2026-12-06T06:54:16.621Z"
+  },
+  {
+    "name": "blox.allowed.client.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x97d1c1c383a0860696a424b589598c42ebd8a8d64134110246f2f1866210551d",
+    "id": "0x97d1c1c383a0860696a424b589598c42ebd8a8d64134110246f2f1866210551d",
+    "note": "allowed.client: success / inner COMPLETED",
+    "at": "2026-12-06T06:55:36.526Z"
+  },
+  {
+    "name": "ens-user-registry",
+    "kind": "ens-registry",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x968066aa82e0c0b2c65333349adf26e60e447b6d0b9aa5ee17956ff06e344663",
+    "id": "0x8114D57F09a6F4a3eDe59a0067DCb1c5410B243e",
+    "note": "UserRegistry for bunkerdesk.eth",
+    "at": "2026-12-06T06:54:55.726Z"
+  },
+  {
+    "name": "ens-set-subregistry",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xfc81b5576929af4e7174cfa51e8b11923f38c3b8a0c040bac13c5ac276e0f09a",
+    "id": "0x8114D57F09a6F4a3eDe59a0067DCb1c5410B243e",
+    "note": "bunkerdesk.eth subregistry set to the UserRegistry",
+    "at": "2026-12-06T06:55:06.547Z"
+  },
+  {
+    "name": "ens-orchestrator-roles",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xa1a89c358558973caca3bc756006b67167b21ea804c1eb5ad2579c8e2fc10482",
+    "id": "0x4042757d62672A0Da0D2EfF4679f3ED8Bf6fe8E8",
+    "note": "UserRegistry roles for the orchestrator (guard Sepolia key)",
+    "at": "2026-12-06T06:55:17.106Z"
+  },
+  {
+    "name": "blox.lockdown.presigned.guard.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x5082424896ee75d4596a6cbc91dc776d8008345cc4b10b1ff173504f4cc7b9af",
+    "id": "0x5082424896ee75d4596a6cbc91dc776d8008345cc4b10b1ff173504f4cc7b9af",
+    "note": "lockdown.presigned.guard: success / inner COMPLETED",
+    "at": "2026-12-06T06:55:38.257Z"
+  },
+  {
+    "name": "blox.lockdown.presigned.role.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x5963bb14cfd7dafea3fa0440d123edfcc015ad3459897b0a271e34f9cfd425b5",
+    "id": "0x5963bb14cfd7dafea3fa0440d123edfcc015ad3459897b0a271e34f9cfd425b5",
+    "note": "lockdown.presigned.role: success / inner COMPLETED",
+    "at": "2026-12-06T06:55:38.704Z"
+  },
+  {
+    "name": "blox.post-lockdown.rejected.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xfb60a3fe5b833582645aa2ca45823bbbb55aacf9e356b631ff5522fd5c71b2e3",
+    "id": "0xfb60a3fe5b833582645aa2ca45823bbbb55aacf9e356b631ff5522fd5c71b2e3",
+    "note": "post-lockdown.rejected: reverted / inner NoPermission",
+    "at": "2026-12-06T06:55:57.583Z"
+  },
+  {
+    "name": "blox.rearm.guard.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x3279aae8a8c36a7a6659fb99ba73949f1659c7df26cff4cec377a00f6f5a9280",
+    "id": "0x3279aae8a8c36a7a6659fb99ba73949f1659c7df26cff4cec377a00f6f5a9280",
+    "note": "rearm.guard: success / inner COMPLETED",
+    "at": "2026-12-06T06:56:47.719Z"
+  },
+  {
+    "name": "blox.rearm.role.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x36b6719bd8efd9ec5142b23971bd42337b673c72aed865a3ae0588a2f06e4f3e",
+    "id": "0x36b6719bd8efd9ec5142b23971bd42337b673c72aed865a3ae0588a2f06e4f3e",
+    "note": "rearm.role: success / inner COMPLETED",
+    "at": "2026-12-06T06:56:49.327Z"
+  },
+  {
+    "name": "blox.lockdown.presigned.stale-owner-nonce.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xaeeb55989f1d46fb176f6528838c1b86638fa4699f067652d8fe4c8faf3897db",
+    "id": "0xaeeb55989f1d46fb176f6528838c1b86638fa4699f067652d8fe4c8faf3897db",
+    "note": "lockdown.presigned.stale-owner-nonce: reverted / inner InvalidNonce",
+    "at": "2026-12-06T06:55:44.551Z"
+  },
+  {
+    "name": "ens-subname-watch",
+    "kind": "ens-name",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x7060ab96f3e719135d4c499b6def47891eb983533ff9d387db4ae18a59ece49b",
+    "id": "watch.bunkerdesk.eth",
+    "note": "resolver 0x04882885b55907697bE319Eab4f28E470F333D65",
+    "at": "2026-12-06T06:55:53.936Z"
+  },
+  {
+    "name": "blox.lockdown.guard.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xb361677b6d4f78516b82b51e6ed6b84503bc370863f42283798ff047a4714633",
+    "id": "0xb361677b6d4f78516b82b51e6ed6b84503bc370863f42283798ff047a4714633",
+    "note": "lockdown.guard: success / inner COMPLETED",
+    "at": "2026-12-06T06:55:56.200Z"
+  },
+  {
+    "name": "blox.lockdown.role.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xf2aceafd2cc3d2b6c0836190787f1bb7d990058982945ccecf35fe513667c8ef",
+    "id": "0xf2aceafd2cc3d2b6c0836190787f1bb7d990058982945ccecf35fe513667c8ef",
+    "note": "lockdown.role: success / inner COMPLETED",
+    "at": "2026-12-06T06:55:56.635Z"
+  },
+  {
+    "name": "ens-subname-check",
+    "kind": "ens-name",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x042b819ef376e3b9d9ba8aa338045d460e178368b8e2f93e3350db0b6d7344c9",
+    "id": "check.bunkerdesk.eth",
+    "note": "resolver 0xC0b6B0f4A1c187AEC338c46A227aD26DcFFA5eFb",
+    "at": "2026-12-06T06:56:18.795Z"
+  },
+  {
+    "name": "ens-subname-notary",
+    "kind": "ens-name",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x63992f73d9628ace09d51a8c6a8d7ca87692216b9933dd5fb7c447bb9190b982",
+    "id": "notary.bunkerdesk.eth",
+    "note": "resolver 0xC0b6B0f4A1c187AEC338c46A227aD26DcFFA5eFb",
+    "at": "2026-12-06T06:56:33.291Z"
+  },
+  {
+    "name": "blox.lockdown.stored-blob.guard.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xbb354d94f583419a6ab3c64f996b676ba074a472974e93e7bedf7860f7e95307",
+    "id": "0xbb354d94f583419a6ab3c64f996b676ba074a472974e93e7bedf7860f7e95307",
+    "note": "lockdown.stored-blob.guard: success / inner COMPLETED",
+    "at": "2026-12-06T06:56:38.024Z"
+  },
+  {
+    "name": "blox.lockdown.stored-blob.role.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x9fa0092621f4dcec5e519808b4375cc2eb19ba574afe93a30ea82c5278d591d3",
+    "id": "0x9fa0092621f4dcec5e519808b4375cc2eb19ba574afe93a30ea82c5278d591d3",
+    "note": "lockdown.stored-blob.role: success / inner COMPLETED",
+    "at": "2026-12-06T06:56:38.538Z"
+  },
+  {
+    "name": "ens-subname-cfo",
+    "kind": "ens-name",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x472a005d86c1ef856585cca748ee07971e95edcf0e2cae307c91227521d0196a",
+    "id": "cfo.bunkerdesk.eth",
+    "note": "resolver 0xc707515E377AC29F93ad9248A48C453a40238202",
+    "at": "2026-12-06T06:57:03.261Z"
+  },
+  {
+    "name": "blox.withdrawal.requested.phone-rehearsal.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x682a1af6305d4344db8f6cf5872a71cb669baabe00d38664b7d4b6badf909e03",
+    "id": "0x682a1af6305d4344db8f6cf5872a71cb669baabe00d38664b7d4b6badf909e03",
+    "note": "withdrawal.requested.phone-rehearsal: success / inner PENDING",
+    "at": "2026-12-06T06:57:10.614Z"
+  },
+  {
+    "name": "blox.review.phone-rehearsal.cancel.215F0a",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0x3c1892fe3df1c28f87fa50b2ded3e1f5ae4c6700d8b9ab7455be7c73284bc7cc",
+    "id": "0x3c1892fe3df1c28f87fa50b2ded3e1f5ae4c6700d8b9ab7455be7c73284bc7cc",
+    "note": "review.phone-rehearsal.cancel: success / inner CANCELLED",
+    "at": "2026-12-06T06:57:12.986Z"
+  },
+  {
+    "name": "ens-subname-guard",
+    "kind": "ens-name",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x1617b0f34c12e2b2f5ce2205ab8dc75e227c24a17aca04c6603750f828f380ac",
+    "id": "guard.bunkerdesk.eth",
+    "note": "resolver 0xAFEd29fC33716cbCDDc5c1Bf39f52d3108a9F470",
+    "at": "2026-12-06T06:57:28.299Z"
+  },
+  {
+    "name": "ens-subname-key",
+    "kind": "ens-name",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x8dd3b3d4dd30c85c5c26c4a1bf3125acc3566f14e5947d0aa364fef0b81b832c",
+    "id": "key.bunkerdesk.eth",
+    "note": "resolver 0x340ce7e901Cd3E3571E630021b73A81657dB6E4B",
+    "at": "2026-12-06T06:58:06.098Z"
+  },
+  {
+    "name": "ens-eac-watch-threat.level",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x78d32e9b9ca0ca977ad00f5a48eaad85bd1d7604b760192e88b6e6da642dda9c",
+    "id": "watch.bunkerdesk.eth#threat.level",
+    "note": "grantSetterRoles: watch may set text threat.level",
+    "at": "2026-12-06T06:58:29.178Z"
+  },
+  {
+    "name": "ens-eac-guard-pq.status",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x5b30d4bb2606e5cab36f8ce67ac4bd6320359102cc904d6760cb49d6cbcb2e4a",
+    "id": "guard.bunkerdesk.eth#pq.status",
+    "note": "grantSetterRoles: guard may set text pq.status",
+    "at": "2026-12-06T06:58:39.603Z"
+  },
+  {
+    "name": "ens-eac-guard-pq.key",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x9f2e6cef43d47d44ab5585ff9c49c7be0ec60037052c79ebf08430b6fa29edaf",
+    "id": "guard.bunkerdesk.eth#pq.key",
+    "note": "grantSetterRoles: guard may set text pq.key",
+    "at": "2026-12-06T06:58:54.141Z"
+  },
+  {
+    "name": "ens-records-watch",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xcbe0a5c571aacf220d5dee2164850d2ba1ecbef120af7306c49d2aa7738a3e03",
+    "id": "watch.bunkerdesk.eth",
+    "note": "ENSIP-26/31, addr 60/3030 and pq.* records in one multicall",
+    "at": "2026-12-06T06:59:44.100Z"
+  },
+  {
+    "name": "ens-records-check",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0xbbd9c7be453d83451bdb367cad0ad462757346ee29aef780e432b7d875277066",
+    "id": "check.bunkerdesk.eth",
+    "note": "ENSIP-26/31, addr 60/3030 and pq.* records in one multicall",
+    "at": "2026-12-06T06:59:52.938Z"
+  },
+  {
+    "name": "ens-records-notary",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x2d4690903b8c62638c358f87f554500e963d023c3b05807c6bfd09b2aa8ae2f6",
+    "id": "notary.bunkerdesk.eth",
+    "note": "ENSIP-26/31, addr 60/3030 and pq.* records in one multicall",
+    "at": "2026-12-06T07:00:05.646Z"
+  },
+  {
+    "name": "ens-records-cfo",
+    "kind": "ens-tx",
+    "chain": "sepolia",
+    "url": "https://sepolia.etherscan.io/tx/0x83c0df89bb1637eac8290013240d9d7532006ae3dbc5db6621b89cbf44a0b8ab",
+    "id": "cfo.bunkerdesk.eth",
+    "note": "ENSIP-26/31, addr 60/3030 and pq.* records in one multicall",
+    "at": "2026-12-06T07:00:17.526Z"
   }
 ]
