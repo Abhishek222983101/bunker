@@ -123,9 +123,9 @@
   {
     "id": "MPA-Q3",
     "title": "Revenue from counterparties other than the builder",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "4 outside counterparties (0.0.11741433, 0.0.11708160, 0.0.11759570, 0.0.11644776) paid for Checks over x402; classified outside by funding trail, ours kept separate",
+    "chain": "hedera",
+    "status": "done"
   },
   {
     "id": "MPA-Q4",
@@ -151,9 +151,9 @@
   {
     "id": "MPA-X2",
     "title": "Earning from other teams' agents",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "other teams' agents buy: Mystery Shopper auditor (auditor.mysteryshopper-x402.eth) paid 0.01 USDC for a Check; full list on /books",
+    "chain": "hedera",
+    "status": "done"
   },
   {
     "id": "MPA-X3",
@@ -188,9 +188,9 @@
   {
     "id": "MPA-H1",
     "title": "Earn from real counterparties",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "real counterparties, not the builder; Bunker also buys from them (0.002 USDC report from the auditor: https://hashscan.io/testnet/transaction/0.0.9185802%401796549402.051958915)",
+    "chain": "hedera",
+    "status": "done"
   },
   {
     "id": "MPA-H2",

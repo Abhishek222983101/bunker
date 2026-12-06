@@ -1,5 +1,17 @@
 # Bloxchain integration: end to end, for the build agent
 
+> **Status after the build (6 Dec 2026, about 15:30 IST).** This file was written before the build and is kept as the code-level reference. Where it disagrees with the points below, the points win; the build facts are in [`ARCHITECTURE.md`](ARCHITECTURE.md), [`BUILD.md`](BUILD.md) and [`PROOFS.md`](PROOFS.md).
+> - **Section 0 (a), proven:** a runtime REVIEWER role holds meta-approve and meta-cancel; the BROADCASTER relays and needs `transfer` with the three `EXECUTE_META_*` bits (added with `ADD_FUNCTION_TO_ROLE` on the built-in role).
+> - **Section 0 (b) and section 9, corrected (D44):** a request-and-approve signature carries `txId = 0`, so a pre-signed lockdown does not go stale after other vault requests. It goes stale when the OWNER's nonce moves (`InvalidNonce`, mined) or at its deadline. Re-sign right before each filmed take.
+> - **Section 0 (c):** `Account.sol` has no `isValidSignature` (source read); not called on the deployed vault.
+> - **Mint gas:** 16,156,001 and 16,156,013 against the 16,777,216 cap, about 620k headroom (not 108k).
+> - **Versions installed:** `@bloxchain/sdk` 2.0.2, `@bloxchain/contracts` 2.0.0, `viem` 2.58.10.
+> - **File names changed.** `packages/bloxchain/src` has `official.ts`, `fleet.ts`, `roles.ts`, `meta.ts`, `requests.ts`, `lockdown.ts`, `tokens.ts`, `keys.ts`; scripts are `scripts/setup/blox-*.ts` and `scripts/bloxchain/*.ts`. The plan's `network.ts`, `guard.ts`, `review.ts` and `scripts/demo/bloxchain-*.ts` do not exist.
+> - **ENS link:** `vault.base` was written to ENS after `BLOX_BUNKER_VAULT` was set.
+> - **REVIEWER** is now the phone's `evm_reviewer` address on both vaults (the dev key was revoked).
+> - **Extra sharp edges found:** `generateUnsignedMetaTransactionForNew` overwrites `params.nonce`; every grant is needed on both the execution and the handler selector; a role cannot mix sign and execute halves (`ConflictingMetaTxPermissions`). See the root `FEEDBACK.md`.
+
+
 Source order: `docs/02-architecture/DESIGN-KERNEL.md` wins; then the research file `research/sponsors/bloxchain-particlecs.md`; then the official docs (fetched 6 Dec 2026). Where a name is not in those, it is marked `[VERIFY]`. Read `docs/05-sponsors/bloxchain/README.md` for the why.
 Code lives in `packages/bloxchain/src/`. Setup scripts live in `scripts/setup/` and `scripts/bloxchain/`. They read key files by path and never print keys.
 

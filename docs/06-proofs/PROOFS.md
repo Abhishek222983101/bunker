@@ -4,7 +4,7 @@ Generated from `docs/06-proofs/proofs.json` by `scripts/ops/proofs-sync.ts`. Do 
 
 Legend: ⏳ planned, ✅ proof link opens and shows the thing, ❌ cut (reason in the matrix).
 
-**36 of 68 rows proven.** On-chain artefacts (accounts, topics, schedules): [ADDRESSES.md](ADDRESSES.md).
+**39 of 68 rows proven.** On-chain artefacts (accounts, topics, schedules): [ADDRESSES.md](ADDRESSES.md).
 
 | ID | Requirement (short) | Proof | Status |
 |---|---|---|---|
@@ -25,15 +25,15 @@ Legend: ⏳ planned, ✅ proof link opens and shows the thing, ❌ cut (reason i
 | G15 | Judging criteria and finalist Q&A prepared | - | ⏳ |
 | MPA-Q1 | Own Hedera account that earns and spends <br><sub>desk earns x402 USDC (settlement 0.0.7162784@1796535681.266251122) and spends on Rhizo inference (0.0.7162784@1796535681.032066301) in the same job</sub> | [open](https://hashscan.io/testnet/account/0.0.11757048) | ✅ |
 | MPA-Q2 | Revenue and cost ledger with HashScan links <br><sub>books v0: every line from the mirror with a HashScan link, outside vs ours apart (UI in P5)</sub> | [open](https://bunker-delta-two.vercel.app/api/data/books) | ✅ |
-| MPA-Q3 | Revenue from counterparties other than the builder | - | ⏳ |
+| MPA-Q3 | Revenue from counterparties other than the builder | [open](4 outside counterparties (0.0.11741433, 0.0.11708160, 0.0.11759570, 0.0.11644776) paid for Checks over x402; classified outside by funding trail, ours kept separate) | ✅ |
 | MPA-Q4 | Public repo: setup, architecture, economic model | - | ⏳ |
 | MPA-Q5 | Demo video showing earning and spending | - | ⏳ |
 | MPA-X1 | Mainnet with real revenue (owner decision) | - | ⏳ |
-| MPA-X2 | Earning from other teams' agents | - | ⏳ |
+| MPA-X2 | Earning from other teams' agents | [open](other teams' agents buy: Mystery Shopper auditor (auditor.mysteryshopper-x402.eth) paid 0.01 USDC for a Check; full list on /books) | ✅ |
 | MPA-X3 | Ledger published on HCS | - | ⏳ |
 | MPA-X4 | Discoverable through UCP or a directory <br><sub>listed in the Blocky402 bazaar (resource /api/x402/check) + https://bunker-delta-two.vercel.app/.well-known/ucp</sub> | [open](https://api.testnet.blocky402.com/discovery/resources) | ✅ |
 | MPA-X5 | On-chain identity: ERC-8004 or HCS-14 <br><sub>ERC-8004 registration (agentId 501) on chain 296 plus HCS-14 UAID in the HCS-11 profile</sub> | [open](https://hashscan.io/testnet/transaction/0xc537850512fae2b9bae482ecbfea0d36c21f1e18004977c35e65bef158429d61) · [HCS-11 profile topic](https://hashscan.io/testnet/topic/0.0.11758424) | ✅ |
-| MPA-H1 | Earn from real counterparties | - | ⏳ |
+| MPA-H1 | Earn from real counterparties | [open](real counterparties, not the builder; Bunker also buys from them (0.002 USDC report from the auditor: https://hashscan.io/testnet/transaction/0.0.9185802%401796549402.051958915)) | ✅ |
 | MPA-H2 | Pay for own inference, data and compute <br><sub>desk pays Rhizo 0.003 USDC per paid Check summary via x402; policy-guarded buyer</sub> | [open](https://hashscan.io/testnet/transaction/0.0.7162784%401796535681.032066301) | ✅ |
 | MPA-H3 | Runs without top-ups after the seed | - | ⏳ |
 | MPA-H4 | Service agent idea <br><sub>service agent: Check $0.01 / Threat $0.001 / Notary $0.002 over x402</sub> | [open](https://bunker-delta-two.vercel.app/llms.txt) | ✅ |

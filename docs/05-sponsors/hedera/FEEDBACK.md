@@ -1,117 +1,63 @@
 # Hedera feedback from building Bunker
 
-Written for the Hedera team and the ETHGlobal "explain how you used the tools and give feedback" rule.
+For the Hedera team and the ETHGlobal "explain how you used the tools and give feedback" rule. Written 6 Dec 2026 from the live build on Hedera testnet. Raw timeline: [`SESSION-LOG.md`](SESSION-LOG.md). Lane notes: `docs/04-build/lanes/{ceremony,runtime,drill}.md`.
 
-- Every item says what happened, the evidence, the impact on a builder, a concrete suggestion and a severity.
-- Evidence comes from our research notes dated 5–6 Dec 2026 (`research/sponsors/hedera.md`, `research/ideation/10-CANDIDATES.md`) unless marked.
-- Anything we have not yet seen ourselves in the build is marked `[TO CONFIRM IN BUILD]`.
-- Severity: high = blocks or misleads a builder, medium = costs hours, low = papercut.
+- Severity: **high** blocks or misleads a builder, **medium** costs hours, **low** is a papercut.
+- Evidence is a transaction, a file or a decision ID. Items marked `[ASSUMED]` or "not re-tested" were not proven in the build.
+
+## Issues found in the build
+| # | Severity | What happened | Repro | Workaround | Suggested fix | Evidence |
+|---|---|---|---|---|---|---|
+| H1 | High | `Transaction.fromBytes` on a ScheduleCreate throws `Cannot read properties of undefined (reading 'encode')` in a Next.js production server. The SDK's proto namespace is mis-bundled. Dev server and plain `tsx` work, so it only shows after deploy | `next build` then `next start`, call a route that decodes a ScheduleCreate (`/api/ceremony/submit`) | `serverExternalPackages: ["@hiero-ledger/sdk"]` in `next.config.ts`; the simulated-phone end-to-end then passes on a production build | Make the SDK bundle-safe (export map the bundlers resolve) or document `serverExternalPackages` for Next | `docs/04-build/lanes/ceremony.md` (open questions); BUILD-LOG 6 Dec 13:30 |
+| H2 | High | The payer of a `ScheduleCreate` signs the transaction, and that signature counts toward the schedule. A schedule paid by a KeyList member that also carries the phone's signature executes at creation instead of waiting | Create the vault-to-sealed schedule with `guard` (a KeyList member) as payer plus the phone signature | Desk, which is outside the vault KeyList, pays every exit `ScheduleCreate` (D35) | State it on the schedule docs: "the transaction payer's signature is added to the schedule" | [guard as payer: executed at once, 0.0.11757101](https://hashscan.io/testnet/schedule/0.0.11757101); [desk as payer: pending until guard signs, 0.0.11757098](https://hashscan.io/testnet/schedule/0.0.11757098) |
+| H3 | High | A second copy of `@noble/curves` (v1) returns a Signature object instead of bytes. `addSignature` attached it without an error and the network ignored it, so the first spike run failed with no clear message | Sign a frozen ScheduleCreate body with a v1 noble signer and attach the result | One shared function `signHederaEcdsa` (keccak256, 64-byte r||s, low-S) for phone and server (D36) | Validate the signature type and length in `addSignature`; throw on a non-byte value | D36; spike run in BUILD-LOG 6 Dec 11:15 |
+| H4 | Medium | `Transaction.fromBytes` on a ScheduleCreate loses `expirationTime` in the decoded view. The bytes and signature are intact, but the phone cannot display the 60-day expiry | Decode a frozen ScheduleCreate that has an expiry and read it back | The phone shows what it can decode and does not display the expiry | Keep `expirationTime` when decoding | `docs/04-build/lanes/ceremony.md` decisions |
+| H5 | Medium | Air-gapped signing is tight against the transaction window. The laptop freezes the ScheduleCreate with validStart now + 10 s and validDuration 180 s. The phone must scan, decode, and sign three families (SLH-DSA-128s took about 17 s in Node under load); the response is an 11,279-byte animated QR | Run the ceremony: request QR, hold to approve, read the animated QR, submit | A 190 s request window with a visible countdown; 250-byte QR option and paste fallback. The real phone passed | A docs recipe for external (air-gapped) signing of a frozen schedule body, with the ECDSA hash convention and the window | [real-phone schedule 0.0.11759370](https://hashscan.io/testnet/schedule/0.0.11759370), BUILD-LOG 6 Dec 14:00 |
+| H6 | Medium | The facilitator is the transaction payer of record. Our x402 revenue does not show under "transactions sent by" the desk; the sale shows in `token_transfers`, and the transaction ID is the facilitator's (`0.0.7162784@...`) | Open a settlement on HashScan | Books read `token_transfers` for the desk, not the sender list | Put payee and amount in the settle response in a documented field, or add a HashScan hint | [settlement 0.0.7162784@1796535681.266251122](https://hashscan.io/testnet/transaction/0.0.7162784%401796535681.266251122) |
+| H7 | Medium | The Blocky402 bazaar listed our Check route after paid calls. Whether a listing appears on verify or only on settle is still open (B-11), so a seller cannot test discovery without spending USDC | Add `declareDiscoveryExtension`, settle, read `/discovery/resources` | We settled a labelled self-test first | Document when listing happens; offer a dry-run validate endpoint | [bazaar](https://api.testnet.blocky402.com/discovery/resources) (PROOFS MPA-X4); OPEN-QUESTIONS B-11 |
+| H8 | Medium | Two different testnet USDCs: `0.0.429274` is what x402 and Rhizo accept; SaucerSwap and Bonzo use `0.0.5449`. No WHBAR to `429274` pool exists; WHBAR to `5449` exists only at fee 3000. The testnet pool prices HBAR far off Chainlink: about 3.5 times at first (100 HBAR gives 1.41 USDC against $0.0496) and about 28 times at the CFO run (1 HBAR = 1.38 USDC against $0.049), so an oracle veto would reject every swap | Probe pools and quotes | The CFO holds both USDCs (D28); slippage is checked against the pool's own QuoterV2 quote and Chainlink is context only (D29) | A single documented testnet USDC for DeFi and payments, or a note on which one each protocol uses | D28, D29; OPEN-QUESTIONS B-2 |
+| H9 | Low | Bonzo testnet reserves are not published. We found them by probing: XSAUCE, USDC (5449), KARATE, HBARX, SAUCE, WHBAR | Call the LendingPool reserve list | Direct Aave v2 ABI calls on LendingPool `0.0.4999355` | Publish the testnet reserve list, caps and rates | OPEN-QUESTIONS V5 |
+| H10 | Medium | The HCS-11 standards SDK inscriber logs in to an external service (Kiloscribe) and returned HTTP 401 for the desk key. The SDK reader (Kiloscribe CDN) cannot read a profile written another way | Inscribe an HCS-11 profile with the desk ECDSA key | Wrote the profile as an HCS-1 file with the Hiero SDK; read the topic directly | Offer an inscriber that needs only the account key; let the reader fall back to the topic | [profile topic 0.0.11758424](https://hashscan.io/testnet/topic/0.0.11758424); `docs/04-build/lanes/ens.md` |
+| H11 | Low | HCS messages are 1,024 bytes. A single SLH-DSA-128s signature is 7,856 bytes. Billing per chunk is unverified (B-10) | Post a PQ envelope | HCS carries hashes and URLs; full envelopes sit at `/api/r/<id>` (D24) | Document the per-chunk fee; offer a large-payload topic type | D24; OPEN-QUESTIONS B-10 |
+| H12 | Low | Every setup script ends with an explicit `process.exit(0)`. The cause is not recorded; `[ASSUMED]` the SDK client keeps connections open | Run a script without it `[VERIFY]` | Explicit exit at the end of scripts | Show `client.close()` in the quick-start | `scripts/setup/*.ts` |
+| H13 | Low | Reads right after a receipt can lag the mirror. We did not hit a failure; the design retries a 404 for up to 10 s and reads after the consensus timestamp | n/a | Backoff and retry in the mirror client | State the expected lag; a wait helper | INTEGRATION.md "mirror lag"; drill reads after 6 s |
+| H14 | Low | A hollow account has key null on the mirror node. Whether HashScan shows null or a placeholder is still open (B-13) | Open a sealed account | We cite "key null" from the mirror | Document how hollow accounts look in the explorer | [sealed-1](https://hashscan.io/testnet/account/0.0.11758135); OPEN-QUESTIONS B-13 |
+| H15 | Medium | Rhizo (a paid x402 inference seller) swapped a saturated model for a reasoning model whose answer arrived empty; four paid calls were wasted | Call the classifier with 1,000 tokens against the new model | Non-reasoning model, 1,500 max tokens, read the reasoning field when content is empty (D42) | A stable model alias, or no charge on an empty completion | D42; [Rhizo payment](https://hashscan.io/testnet/transaction/0.0.7162784%401796535681.032066301) |
+| H16 | Low | The measured network fees differ from the fee page we planned with: `ConsensusSubmitMessage` $0.0008, `ScheduleCreate` $0.01, `ScheduleSign` $0.001, `CryptoCreate` $0.05, `TokenAssociate` $0.05 | Read fees from a live testnet transaction | Used the measured values in the economic model (B-6) | Show testnet fees on the fee page | OPEN-QUESTIONS B-6 |
+
+| H17 | High | The Bonzo testnet `LendingPool.deposit` reverts `CALLER_NOT_AUTHORIZED` for every caller (USDC 5449 and WHBAR), since about 5 Dec per the mirror's contract results. Approve, wrap and reads work. Bonzo mainnet lend was paused after an oracle exploit on 11 Jul 2026 (their blog); the testnet pool looks gated the same way `[VERIFY: cause]` | Call `deposit` from any account | Policy simulates the exact call first and vetoes on a revert; the decision menu shows DEPOSIT_BONZO rejected with that reason. Borrow-then-repay is logic and tests only | Say on the Bonzo docs when the testnet pool is gated; keep one working lending pool up in hackathon weeks | `docs/04-build/lanes/cfo.md`; [USDC revert](https://hashscan.io/testnet/transaction/0.0.11757056%401796548369.401569344), [WHBAR revert](https://hashscan.io/testnet/transaction/0.0.11757056%401796548459.030454395) |
 
 ## What worked well
-
 | Item | Evidence |
 |---|---|
-| Blocky402 testnet is open: no API key, `GET /supported` answers with the fee payer, rate limit stated (100 req/min/IP) | Live probe, research §2 |
-| The facilitator pays network fees, so a buyer needs only USDC | Research §2 |
-| `@x402/hedera` 2.33.0 has a clear split: client, server, facilitator. `setSpendControls` gives a built-in per-payment cap | Research §2 |
-| Rhizo sells inference over x402 at a flat $0.003, so "pay for its own inference" works with real counterparties | `https://api.rhizo.reza.dev/llms.txt`, research §7 |
-| The Blocky402 bazaar is a real directory and has 60 testnet resources | Research §0 |
-| Mirror node REST covers everything the books need: transactions, token transfers, topic messages, token keys | Research §6 |
-| HashScan accepts the SDK transaction id form `0.0.X@secs.nanos` directly | Research §6 |
-| The ERC-8004 registries are deployed at canonical addresses on Hedera testnet and visible on the mirror node | Research §3 |
-| Hedera Skills and the `.md` suffix on docs pages are useful for agent-assisted builds | Research §4 |
-| The faucet API and the Circle USDC faucet for Hedera testnet exist | Research §6 |
+| In-place key rotation: `AccountUpdate` signed by old and new key, same account ID. Payers, `payTo` and topics stay; rotated twice on the live desk account | [rotation 1](https://hashscan.io/testnet/transaction/0.0.11757048%401796548476.414488918), [rotation 2](https://hashscan.io/testnet/transaction/0.0.11757048%401796548916.105869230); the retired key then gets `INVALID_SIGNATURE` |
+| Schedules with a KeyList gave us a human-in-the-loop exit: the real offline phone signed, the guard fired | [schedule 0.0.11759370](https://hashscan.io/testnet/schedule/0.0.11759370) |
+| Hollow accounts from an EVM alias: sealed exit targets that have never signed (key null) | [sealed-1](https://hashscan.io/testnet/account/0.0.11758135) |
+| The facilitator pays network fees; Blocky402 testnet needs no API key; buyers need only USDC | [first paid Check](https://hashscan.io/testnet/transaction/0.0.7162784%401796534751.163744835) |
+| The bazaar is a real directory: our route is listed and an outside agent bought from us | [bazaar](https://api.testnet.blocky402.com/discovery/resources), [outside buy](https://hashscan.io/testnet/transaction/0.0.7162784@1796546709.196266493) |
+| x402 settle-after-success in `@x402/next` means a failed job is never charged | D39 |
+| Mirror node REST covers the books: transactions, token transfers, topic messages, token keys | `/api/data/books` |
+| HashScan accepts the SDK transaction ID form `0.0.X@secs.nanos`, so every proof is a link | all PROOFS links |
+| ERC-8004 registry on Hedera testnet at the canonical address; four agents registered from their own Hedera keys through hashio | [registration 501](https://hashscan.io/testnet/transaction/0xc537850512fae2b9bae482ecbfea0d36c21f1e18004977c35e65bef158429d61) |
+| Agent Kit v4 policies: a forbidden transfer is refused before any signing | `apps/worker/scripts/prove-refusal.ts` logged `destination_not_committed` (runtime lane) |
+| SaucerSwap V2 router called directly (`multicall[exactInput, refundETH]`) worked first try; the Quoter gave a quote we scored the swap against (+1) | [swap](https://hashscan.io/testnet/transaction/0.0.11757056%401796549086.500860913) |
+| Rhizo sells inference over x402 at a flat $0.003, so "pay for its own inference" works with a real counterparty | [Rhizo payment](https://hashscan.io/testnet/transaction/0.0.7162784%401796535681.032066301) |
 
-## x402 and Blocky402
+## Not re-tested (carried from pre-build research, `research/sponsors/hedera.md`)
+| Item | Note |
+|---|---|
+| The bazaar lists many unusable entries (probe of 58: 18 paywalls, 18 localhost, 14 dead, 8 400/405) | Reject private URLs and show `lastSeen` |
+| The HBAR path needs an allow-list entry in `setSpendControls`; mainnet settlement needs an `X-Api-Key` ("coming soon"); custom-fee tokens are rejected as x402 assets; payer and payee must both be associated with USDC | Not hit; we ran testnet USDC only |
+| `@x402/hedera` pins `@hiero-ledger/sdk` exactly (2.90.1); a second SDK copy crashes at runtime | We pinned the SDK and verified one copy |
+| Chainlink plugin testnet addresses are stale; the working HBAR/USD feed came from another repo | We call the feed directly |
+| Bonzo and SaucerSwap plugins target Agent Kit v3; `plugins: []` silently gives zero tools; no spend-limit policy ships | We call the contracts directly and wrote our own policy |
+| The SaucerSwap V3 order-book testnet API returned 503 on 5 Dec | Order manager idea not used |
+| Faucet limits (100 HBAR per portal account per 24 h) | Not hit |
 
-| # | What happened | Evidence | Impact | Suggestion | Severity |
-|---|---|---|---|---|---|
-| X1 | The directory lists mostly unusable entries. We probed all 58 testnet entries with a plain request: 18 answered with a 402 paywall, 18 were on `localhost`/`127.0.0.1`, 14 were 404 or dead, 8 returned 400/405 | `research/ideation/10-CANDIDATES.md` §0.1 and `research/sources/live/directory-liveness-probe.txt` | A buyer agent that picks from the directory pays for or calls the wrong service. The directory is the recommended discovery path, so this hurts every team | Reject `localhost`/private-IP URLs at listing time. Run a liveness check and hide entries that fail it for N hours. Show `lastSeen` in `/discovery/resources` | high |
-| X2 | The bazaar listing appears only after a settled payment (research); we could not tell whether verify alone is enough | Research §2 | A seller cannot test discovery without spending USDC | Document when listing happens. Offer a dry-run "validate my extension" endpoint | medium `[TO CONFIRM IN BUILD]` |
-| X3 | The facilitator's fee payer is the transaction payer of record, so x402 revenue does not show under "transactions sent by" our account | Research §6, §11 | Anyone auditing "our account's transactions" undercounts revenue. Judges and auditors need to read transfer legs | Put the payee and amount in the settle response in a documented field, and add a HashScan hint. Or let the transaction memo carry the resource URL hash | medium |
-| X4 | The HBAR path is hidden: the client refuses HBAR unless `setSpendControls` allows `0.0.0`, and takes the first acceptable offer | Research §2, §11 | A seller offering both USDC and HBAR gets surprising payments. A builder sees a refusal without a clear reason | Say in the README that HBAR needs an allow-list entry, and make the error name the missing entry | low |
-| X5 | `@x402/hedera` pins `@hiero-ledger/sdk` at exactly 2.90.1 while 2.91.0 is out. A second SDK copy crashes at runtime with `t.startsWith is not a function` | Research §2, §11 | Hours lost to a runtime error far from the cause | Use a peer range, or fail at import with a clear duplicate-SDK message | medium |
-| X6 | Mainnet settlement needs an `X-Api-Key`, and the docs call key issuance "coming soon" | Research §2 | The "mainnet with real revenue" bonus cannot be planned | Publish how to get a key, or open a small free tier | medium `[TO CONFIRM IN BUILD]` |
-| X7 | HTS tokens with custom fees are rejected as x402 assets (`invalid_exact_hedera_custom_fee_asset`) | Research §2 | This blocks fee-based revenue-split designs | Document the reason and the list of rejected token features | low |
-| X8 | Both payer and payee must be associated with USDC, otherwise settle fails | Research §2, §11 | A new buyer gets an error after the 402 round trip | Return a clear pre-check error from `/verify` before the payer signs | medium |
-| X9 | `transferExecutor` is documented but unreleased (PR #4030) | Research §2 | Time wasted reading about a feature that does not exist in the npm client | Remove it from the docs until released | low |
-
-## Agent Kit and plugins
-
-| # | What happened | Evidence | Impact | Suggestion | Severity |
-|---|---|---|---|---|---|
-| A1 | The Chainlink plugin's testnet addresses are stale. The addresses for LINK, USDC, USDT and DAI return `0x` (dead). The working HBAR/USD feed `0x59bC155EB6c6C415fE43255aF66EcF0523c92B4a` came from the Predera repo, not from the plugin | Research §1, §5; issue https://github.com/henrytongv/chainlink-price-plugin-js/issues/1 | An agent built on the plugin gets no price on testnet | Publish the live testnet feed list on docs.hedera.com and link it from the plugin README | high |
-| A2 | The Bonzo plugin on npm (1.0.1) targets Agent Kit v3 (peer `^3.4.0`). GitHub main is v4 but pins `-langchain ^1.0.0`, which conflicts with 2.1.0. Testnet Bonzo is an Aave v2 fork | Research §1 | We call the LendingPool directly with the Aave v2 ABI | Publish a v4 build to npm, and say in the README which Aave version the pool is | medium |
-| A3 | `plugins: []` silently gives zero tools in v4 | Research §1 | A confusing first run | Throw or warn when no plugin is loaded | medium |
-| A4 | No spend-limit policy ships. We wrote `MaxSpendPolicy` (about 20 lines) | Research §1 | Every team writes its own safety code | Ship a `MaxSpendPolicy` and a daily-cap policy | medium |
-| A5 | `HcsAuditTrailHook` throws in `RETURN_BYTES` mode, and swallows its own failures with `console.error` | Research §1 | A human-in-the-loop flow loses the audit hook. A logging failure is invisible | Support `RETURN_BYTES`, or log the intent. Add an option to fail closed | medium |
-| A6 | Third-party plugin READMEs lag. `saucer-swap-plugin` 0.3.1 still shows v3 imports | Research §1 | Wrong imports on first try | Add a CI check that README imports compile | low |
-| A7 | Package naming is confusing: `hedera-agent-kit` 3.8.2 is v3, v4 is `@hashgraph/hedera-agent-kit`. The SDK moved to `@hiero-ledger/sdk` | Research §11 | Many tutorials and search results point to the wrong package | Deprecate the old names with a pointer in the npm message | medium |
-| A8 | Node 22.23.4 or newer is required (v4.1.1), but npm only warns | Research §11 | A silent mismatch | Add `engines` with `engine-strict` guidance in the quick-start | low |
-
-## Mirror node
-
-| # | What happened | Evidence | Impact | Suggestion | Severity |
-|---|---|---|---|---|---|
-| M1 | Public rate limits are not documented where we looked | Research §6 (no limit found) | We cannot size books sync and funding-trail walks with confidence | State the public limit per IP and the paging advice on the REST page | medium `[TO CONFIRM IN BUILD]` |
-| M2 | No single call returns "who funded this account". A funding-trail walk needs several calls per payer | Our design, section 7 of INTEGRATION.md | Revenue auditing, which judges now expect, is expensive | Add a `creator`/`first funded by` field on `/accounts/{id}` | medium |
-| M3 | Hollow-account key display is unknown to us. We want to show that a sealed account has no public key revealed | INTEGRATION.md section 2.5 | Affects the proof shown to judges | Document how a hollow account looks on the mirror node and on HashScan | low `[TO CONFIRM IN BUILD]` |
-| M4 | Lag after a transaction: reads right after a receipt can 404 | Research gotchas, our retry design | Races in rotation reconcile and books sync | Say the expected lag, and add a `consensus-timestamp` wait helper | low `[TO CONFIRM IN BUILD]` |
-
-## HCS
-
-| # | What happened | Evidence | Impact | Suggestion | Severity |
-|---|---|---|---|---|---|
-| H1 | A message is 1024 bytes per chunk. Our PQ signatures are 3,309 bytes (ML-DSA-65) and 7,856 bytes (SLH-DSA-128s), so full signatures need chunking | Kernel measured table; HCS skill (default max 20 chunks) | Each chunk is a separate transaction, with its own fee. A post-quantum audit trail costs many times a classical one | Document the per-chunk fee in the HCS fee table and offer a larger message size, or a "blob topic" for large payloads | medium `[TO CONFIRM IN BUILD]` |
-| H2 | The current `TopicMessageSubmit` fee ($0.0008, from the HIP-1261 table) needs checking against a real testnet transaction | Research §3 | Our margin model depends on it | Show the live fee on the fee page with the testnet value | low `[TO CONFIRM IN BUILD]` |
-| H3 | Topic submit keys must be updated after an in-place key rotation. This is easy to forget | Our rotation design, INTEGRATION.md section 2.6 | A rotated agent can no longer post | Add a short "rotating keys" page that covers account keys and topic keys together | low |
-
-## Schedules
-
-| # | What happened | Evidence | Impact | Suggestion | Severity |
-|---|---|---|---|---|---|
-| S1 | The long-term schedule expiry (up to 62 days, HIP-423) is described in HIP and CLI docs. The research did not confirm the network flag on testnet | Research (`R7` note), `hcli schedule --expiration` "Max 62 days" | We cannot be sure `EXIT-1` lives long enough | State which networks have long-term schedules on | medium `[TO CONFIRM IN BUILD]` |
-| S2 | There is no documented JS recipe for adding an external signature (a phone or an HSM) to a frozen `ScheduleSignTransaction`: export the body bytes, sign elsewhere, attach with `addSignature` | Our design, INTEGRATION.md section 6.3 | Air-gapped co-signing, a core Hedera strength, is hard to find and test | Add a docs recipe with the ECDSA hash convention spelled out | high `[TO CONFIRM IN BUILD]` |
-| S3 | Whether scheduled `ContractExecute` works on testnet is unconfirmed by us (HIP-423 / 0.57) | INTEGRATION.md section 6.2 | It decides whether DeFi moves can wait for co-signers | List schedulable transaction types per release in the docs | medium `[TO CONFIRM IN BUILD]` |
-| S4 | Schedule fees were not in the fee table we used | Research §5 | Cost model gap | Add `ScheduleCreate` and `ScheduleSign` to the fee page | low |
-
-## DeFi testnet infrastructure
-
-| # | What happened | Evidence | Impact | Suggestion | Severity |
-|---|---|---|---|---|---|
-| D1 | The SaucerSwap V3 order-book testnet API returned HTTP 503 on 5 Dec. The mainnet order book answers | Research §5 (`https://orderbook-api.saucerswap.finance/books` on mainnet) | The "order manager" idea in the prize text cannot be built on testnet | Keep a testnet order book up during hackathons, or say it is mainnet only | high |
-| D2 | Predera's contract is live on testnet but every market is settled or voidable. A news-trader agent must create its own market (about $2 of token creation plus a reserve) | Research §5 | The "news trader" idea needs setup money | Seed a few open testnet markets for hackathon weeks | medium |
-| D3 | Chainlink testnet feeds can go quiet for hours | Research §5, §11 | A stale price can mislead an agent. We check `updatedAt` | Publish heartbeat expectations per testnet feed | medium |
-| D4 | The Bonzo testnet pool is live but the research gives no list of reserves, caps or rates | Research §5 | We do not know yet which reserves an agent can deposit or borrow | Publish the testnet reserve list and caps in the Bonzo docs | medium `[TO CONFIRM IN BUILD]` |
-| D5 | Testnet pools are thin, so a market-maker agent (prize idea) cannot show a spread | Matrix "not used" row | One of the four MPA ideas is hard to build | Seed incentives or liquidity for hackathon pairs | low |
-
-## Docs
-
-| # | What happened | Evidence | Impact | Suggestion | Severity |
-|---|---|---|---|---|---|
-| G1 | Three package names and two SDK names float around (`hedera-agent-kit` vs `@hashgraph/hedera-agent-kit`; `@hashgraph/sdk` vs `@hiero-ledger/sdk`) | Research §11 | Wrong install on first try | One "which package" page, linked from every quick-start | medium |
-| G2 | HCS-10 and HCS-11 API names were hard to confirm from docs | Research §3 (`[UNVERIFIED current API names]`) | The identity path (extra points) costs time | Add a short HCS-11 profile + HCS-14 UAID recipe in TypeScript | medium |
-| G3 | The UCP-on-Hedera sample is Python only | Research §3 | A TypeScript team has no reference for `/.well-known/ucp` | Add a TypeScript sample | low |
-| G4 | The faucet limits (100 HBAR per portal account per 24 h, one funding per destination per 24 h) are easy to miss | Research §6 | A team can run out of testnet HBAR on the last day | Show the limits on the faucet page and in the error | low |
-| G5 | The prize text lists Blocky402, Agent Kit and Hedera Skills, which is helpful. It does not say whether a project can enter a main track and the Continuity track together | Prize text; research §10 | A team cannot plan its entries | State it in the prize text | low |
-
-## Live build notes
-
-Append below during the build. One block per finding. Keep the same fields. Date and time in IST.
-
-```
-### YYYY-MM-DD HH:MM IST  <short title>
-- Area: x402 | Agent Kit | mirror | HCS | schedules | DeFi | docs
-- What happened:
-- Evidence (command, URL, tx id, file):
-- Impact on a builder:
-- Suggestion:
-- Severity: high | medium | low
-- Status: [TO CONFIRM IN BUILD] | confirmed | not reproduced
-```
-
-### Entries
-
-| Time (IST) | Area | Title | Status |
-|---|---|---|---|
-| ⬜ | | | |
+## Asks
+1. Make `Transaction.fromBytes` and the proto namespace bundle-safe, or document `serverExternalPackages` (H1).
+2. Document that the payer's signature counts toward a schedule (H2) and validate signature types in `addSignature` (H3).
+3. A recipe for air-gapped co-signing of a frozen schedule, including the transaction window (H5).
+4. Say when a bazaar listing appears (H7) and show the payee in the settle response (H6).
+5. One documented testnet USDC for payments and DeFi, the Bonzo reserve list, and a working lending pool (H8, H9, H17).
+6. An HCS-11 inscriber that needs only the account key (H10).

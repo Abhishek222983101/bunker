@@ -1348,5 +1348,13 @@
     "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796548369.401569344",
     "note": "Bonzo deposit reverts CALLER_NOT_AUTHORIZED for all callers (mirror shows other accounts' deposits failing the same way since ~5 Dec)",
     "at": "2026-12-06T09:37:28.165Z"
+  },
+  {
+    "name": "Bunker buys a trust report from another team's auditor",
+    "kind": "kind",
+    "chain": "hedera",
+    "url": "https://hashscan.io/testnet/transaction/0.0.9185802%401796549402.051958915",
+    "note": "endpoint read from ENS auditor.mysteryshopper-x402.eth",
+    "at": "2026-12-06T09:51:34.475Z"
   }
 ]

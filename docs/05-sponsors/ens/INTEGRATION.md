@@ -1,5 +1,16 @@
 # ENS integration: end to end
 
+> **Status after the build (6 Dec 2026, about 15:30 IST).** This file was written before the build and is kept as the code-level reference. Where it disagrees with the points below, the points win; the build facts are in [`ARCHITECTURE.md`](ARCHITECTURE.md), [`BUILD.md`](BUILD.md) and [`PROOFS.md`](PROOFS.md).
+> - **File names changed.** `packages/ens/src` is organised as `registry/` (register, fleet, resolver, lifecycle), `eac/`, `records/`, `consent/`, `erc8004/`, `pq/`, `resolve/`. The plan's `resolve.ts`, `eac.ts`, `ensip26.ts` and similar single files do not exist.
+> - **EAC:** the text-key resource is `keccak256(stringToHex(key))` (confirmed by `hasRoles` read-back, V-ENS-1). `grantRoles` reverts `EACCannotGrantRoles` on PermissionedResolver; use `grantSetterRoles(bytes setter, address account)` (D32). Roles are per resolver, so each agent has its own (check and notary share the desk's).
+> - **`addr(3030)`** is the 20-byte EVM alias of the agent's Hedera ECDSA key (candidate (a) of section 6.6). ENSIP-31 and ERC-7930 for Hedera 296 stay `[VERIFY]` with clients.
+> - **History reads** use the `TextUpdated` event and a log-friendly gateway (free Alchemy caps `eth_getLogs` at 10 blocks).
+> - **Key-set hash** uses `pqCommitment` (sha256 over both public keys), not the draft's node-bound preimage.
+> - **ERC-8004** agentIds 501 to 504 on Hedera chain 296; the registry-to-name half is read from `/.well-known/agent-registration.json?agent=<label>`.
+> - **Vault link:** BasicAccount has no ERC-1271; the vault is linked by text record. `vault.base` was skipped at first and written after the vault address was set in env (ens-records rerun).
+> - **Cold agent:** `pnpm cold-agent check.bunkerdesk.eth` passes live; the paid step is not run in tests.
+
+
 For the build agent. Read `docs/02-architecture/DESIGN-KERNEL.md` first; it wins over this file.
 Code goes in `packages/ens/src/`. Setup scripts go in `scripts/setup/`. Owner-run scripts read keys from a file path and never print them.
 

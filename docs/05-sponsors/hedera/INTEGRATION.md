@@ -1,5 +1,15 @@
 # Hedera integration, end to end
 
+> **Status after the build (6 Dec 2026, about 15:30 IST).** This file was written before the build and is kept as the code-level reference. Where it disagrees with the points below, the points win; the build facts are in [`ARCHITECTURE.md`](ARCHITECTURE.md), [`BUILD.md`](BUILD.md) and [`PROOFS.md`](PROOFS.md).
+> - **File names changed.** The x402 seller is `apps/web/lib/server/x402.ts` (`paidRoute()` over `withX402`, D39); schedules live in `packages/hedera/src/schedule/`; ERC-8004 registration is in `packages/ens/src/erc8004/registry.ts`; identity helpers are in `packages/hedera/src/identity/`. The buyer is `packages/hedera/src/x402/buyer.ts` (two-step, D40). `scripts/demo/buy-check.ts` does not exist; `scripts/demo/outside-buyer.ts` is the reference buyer.
+> - **Schedule payer rule (section 6):** the `ScheduleCreate` is paid by `desk`, never by a vault KeyList member (D35, observed). All secp256k1 signing goes through `signHederaEcdsa` (D36).
+> - **Next.js:** `Transaction.fromBytes` needs `serverExternalPackages: ["@hiero-ledger/sdk"]` in a production build.
+> - **Open questions closed:** `ConsensusSubmitMessage` $0.0008, `ScheduleCreate` $0.01, `ScheduleSign` $0.001, `CryptoCreate` $0.05, `TokenAssociate` $0.05 (B-6); a 60-day schedule expiry is accepted on testnet (B-16, spike); Bonzo reserves and the two-USDC split (V5, D28). Still open: whether the bazaar lists on verify or on settle (B-11), mirror rate limit (B-12), hollow-key display in HashScan (B-13), HCS chunk billing (B-10).
+> - **Mirror lag:** not seen as a failure; the client retries.
+> - **HCS-11:** written as an HCS-1 file with the Hiero SDK (the standards inscriber returned HTTP 401).
+> - **CFO and DeFi (P7):** one real SaucerSwap swap is proven ([tx](https://hashscan.io/testnet/transaction/0.0.11757056%401796549086.500860913)) with anchored decisions on `decisions`. The Bonzo deposit reverts `CALLER_NOT_AUTHORIZED` for every caller since about 5 Dec (upstream, labelled), so borrow-then-repay is not live. The swap goes through the router directly, not the Kit plugin. Observed pool price is about 28 times off Chainlink (the kernel said 3.5 times).
+
+
 For the build agent. The design kernel (`docs/02-architecture/DESIGN-KERNEL.md`) wins over this file. Facts come from `research/sponsors/hedera.md` (called "the research" below). `[VERIFY]` means check during the build. `[ASSUMED]` means our inference.
 
 Everything here runs on **Hedera testnet** (`hedera:testnet`, chain id 296 for JSON-RPC).

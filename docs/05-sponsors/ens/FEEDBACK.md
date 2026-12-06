@@ -1,232 +1,54 @@
-# ENS feedback
+# ENS feedback from building Bunker
 
-For the ENS team and for the ETHGlobal sponsor feedback requirement. Written from the research and the planned build, 6 Dec 2026.
+For the ENS team and the ETHGlobal "explain how you used the tools and give feedback" rule. Written 6 Dec 2026 from the live build on Sepolia ENSv2. Raw timeline: [`SESSION-LOG.md`](SESSION-LOG.md). Lane notes: `docs/04-build/lanes/ens.md`.
 
-Rules for this file:
-- Anything not yet proven in our build is marked `[TO CONFIRM IN BUILD]`.
-- "Evidence" points to our research file `research/sponsors/ens.md` (R-ENS) unless stated.
-- Severity: high (blocks or silently breaks a build), medium (costs hours or money), low (annoying).
-- Build facts go in the "Live build notes" section at the end.
+- Severity: **high** blocks or silently breaks a build, **medium** costs hours, **low** is a papercut.
+- Evidence is a transaction, a file or a decision ID. "Not re-tested" means we carried it from pre-build research and the build did not exercise it.
+
+## Issues found in the build
+| # | Severity | What happened | Repro | Workaround | Suggested fix | Evidence |
+|---|---|---|---|---|---|---|
+| E1 | Medium | `grantRoles` reverts `EACCannotGrantRoles` on a PermissionedResolver. An agent cannot pass its role on; that needs root admin. Our "watch passes its role on" row (ENS-H5) was unworkable | Call `grantRoles` from the role holder | The owner grants the backup watcher with `grantSetterRoles(bytes setter, address account)`. ENS-H5 was re-defined this way (D32) | Say so on the resolver page; let a holder re-delegate within its own scope | D32; [owner grants](https://sepolia.etherscan.io/tx/0xfd2d63a51be3a2b34da36eca6dd5df769396bc1d50e6eb6fe47bd73b86b6e07f), [backup writes](https://sepolia.etherscan.io/tx/0x4a22b5256a8cf5db7a22f9065869e81f6c0cf658ab52b89a4518ca5d93191f3f) |
+| E2 | Medium | The resource encoding for a text key is not stated. A wrong encoding grants a role on a resource nobody reads, and the agent write then reverts with no hint | Grant `ROLE_SET_TEXT` for a key, read back `hasRoles` | Resource = `keccak256(stringToHex(key))`, confirmed by read-back: true for `threat.level`, false for `pq.next` and cross-agent keys (V-ENS-1) | State the derivation on the permissioned-resolver page with one worked example | [allowed write](https://sepolia.etherscan.io/tx/0x94043776cfac99ee9c5c76fb75be1373f39c60b1a560ef066df1cba3a2775b5c), [revert](https://sepolia.etherscan.io/tx/0xa498fd0f376af503de15610fb4e6a91dd9f6a6bab5b104e8d29bb90f66130947) |
+| E3 | Medium | Resolver roles apply to every name on that resolver instance. One agent with rights over only its own record needs its own resolver | Grant `threat.level` to `watch` on a shared resolver and try a sibling name | One PermissionedResolver per agent (5 resolvers for 6 names; check and notary share the desk's) | Allow a grant scoped to (node, key), or document the per-agent pattern with a gas note. We did not record gas per resolver | [five resolver addresses in ARCHITECTURE.md](ARCHITECTURE.md); [guard resolver at create](https://sepolia.etherscan.io/tx/0x1617b0f34c12e2b2f5ce2205ab8dc75e227c24a17aca04c6603750f828f380ac) |
+| E4 | Medium | ERC-8004 for the registry lives on Hedera (chain 296). ENSIP-25 needs the registry as ERC-7930 bytes and no helper exists for chain 296; we built `0x00010000020128148004a818…` by hand. The registry-to-name half is checked by reading a hosted JSON file, so the link could not pass until the web app was deployed | Run the cold agent step 3 before the deploy | `records/erc7930.ts`; registered each agent from its own Hedera key through hashio; deployed the file, then the walk passed | ERC-7930 helper in ensjs with a non-EVM-ecosystem example. Document that ENSIP-25 verification needs a reachable `agentURI` | [registration 501](https://hashscan.io/testnet/transaction/0xc537850512fae2b9bae482ecbfea0d36c21f1e18004977c35e65bef158429d61), [ENSIP-25 text](https://sepolia.etherscan.io/tx/0xc3cb592ec3802234c119aaf60bfa4fa45f9faf23cf28687d2708a1e60a408856) |
+| E5 | Medium | History reads need `eth_getLogs`. Free Alchemy caps it at 10 blocks and publicnode prunes. The resolver event is `TextUpdated(uint256 indexed recordId, string indexed keyHash, string key, string value)`, not `TextChanged` | Walk `pq.next` history on Sepolia with a free RPC | Tenderly public gateway for log reads (`SEPOLIA_LOGS_RPC_URL` overrides) | Document the event signatures on the resolver page; note which public RPCs allow log ranges | `resolve/history.ts`; lane note decisions |
+| E6 | Low | `addr(3030)` (Hedera) has no defined byte format: 20-byte alias, long-zero or text `0.0.N`. Also the asset address for an HTS token in ENSIP-31 | Write `addr(3030)` for a Hedera account | 20-byte EVM alias of the agent's Hedera ECDSA key; the cold agent maps it to `0.0.N` through the mirror and checks it equals the 402 `payTo`. HTS USDC as the long-zero form `0x…068cda` | Define it in ENSIP-9 or a small ENSIP; add a non-EVM example and test vectors | [notary records (payment-preference)](https://sepolia.etherscan.io/tx/0x2d4690903b8c62638c358f87f554500e963d023c3b05807c6bfd09b2aa8ae2f6) |
+| E7 | Low | We could not confirm that an ENSIP-31 client accepts an `eip155:296` entry for Hedera, or that chain id 296 is the right reading in ENSIP-28 | Write the entries; no client to test with | Our reading, labelled `[VERIFY]` | Test vectors and a reference client check | lane note "Open questions" |
+| E8 | Medium | ENSIP-28 consent for a contract account needs ERC-1271. Our Bloxchain vault (BasicAccount) has none, so it cannot be listed through consent | Source read of `Account.sol`; we did not call `isValidSignature` on the deployed vault | Vault linked by text records (`agent-context`, `vault.base`, D20). `vault.base` was skipped at first and written after the vault address was set in env (ens-records rerun) | Document counterfactual accounts, ERC-6492 and non-EVM accounts in ENSIP-28 | D20; `docs/04-build/lanes/ens.md` |
+| E9 | Low | Reads go through the Universal Resolver one call at a time; our cold-agent walk makes many calls and there is no batch for data records | Run `pnpm cold-agent check.bunkerdesk.eth` with logging | Individual calls with a 15 s cache | A documented batch read for text and data records | lane note P4.7 |
+| E10 | Low | Custom agent keys (`pq.*`, `threat.level`) have no home. ENSIP-25 and 26 use brackets; we use dots. Our draft ENSIP's node-bound key-set hash could not be used, because the phone cannot recompute it, so a commitment is replayable across names | Read the draft and the lane decision | `pqCommitment` (sha256 over both public keys); written down as draft rule 5 cost | A short guide for naming custom keys; a registry of agent-related keys | [`DRAFT-ENSIP-PQ-SUCCESSION.md`](DRAFT-ENSIP-PQ-SUCCESSION.md) |
+
+## Risks we avoided (and how)
+| # | What | How we avoided it | Evidence |
+|---|---|---|---|
+| R1 | Zero-resolver trap: committing without a resolver registers a name that does not resolve | The real resolver went into the commitment; the subregistry was `0x0` at register time and was accepted | [register](https://sepolia.etherscan.io/tx/0x2cd872d7ea181fc5b891f81bdd8752357492481273432e63ffd0a516b05a3b0b), [owner resolver](https://sepolia.etherscan.io/tx/0x30d42104887477fd06fd5d3d836beec5a3fdf5487919b7b994f89918e28a22d7) |
+| R2 | Orchestrator with a setter role could write `pq.next` | Resolver rights come in through `initialize(grants, calls)` for spawn and regrow, so the orchestrator never holds a setter role | [spawn](https://sepolia.etherscan.io/tx/0x870c7dcecf6c891c51d27b43217ae0397db72c5098e7ddb33cb38720ff9510ae) |
 
 ## What worked well
-
-| Item | Detail |
+| Item | Evidence |
 |---|---|
-| ENSv2 is live on Sepolia and mainnet | A hackathon can use the real deployment, not a mock |
-| Universal Resolver proxy at the same address on both networks | Libraries ship it, so switching chain is enough for reads |
-| MockUSDC with a free `mint` | Registration needs no faucet beyond Sepolia ETH |
-| EAC design | Per-key roles are the right idea for agents. The role bitmap and admin roles are easy to reason about |
-| UserRegistry and `createSubname` with `roleBitmap` | A clear way to build a fleet as a subtree |
-| `initialize(grants, calls)` on the resolver | Deploy plus records in one step |
-| `llms.txt` and `llms-full.txt` | Let an agent read the docs in one go |
-| ensjs 5.4 v2 wallet actions | `createSubname`, `grantRoles`, `deleteSubname` and others cover most of the fleet work |
-| ens-cli agent features (`--mcp`, `--llms`) | Writes emit calldata, so a human or key store signs. A safe default for agents |
-| Agent ENSIPs 25, 26, 28, 31 | Together they give a full find, verify, pay story |
-| Prize text | Clear list of features. Easy to map to a build |
+| ENSv2 is live on Sepolia; a real registration with a MockUSDC fee needed no extra faucet | [register](https://sepolia.etherscan.io/tx/0x2cd872d7ea181fc5b891f81bdd8752357492481273432e63ffd0a516b05a3b0b) |
+| EAC is the right idea for agents: per-key roles are easy to reason about, and the forbidden edit is a clean mined revert with a named error | [allowed](https://sepolia.etherscan.io/tx/0x94043776cfac99ee9c5c76fb75be1373f39c60b1a560ef066df1cba3a2775b5c), [revert](https://sepolia.etherscan.io/tx/0xa498fd0f376af503de15610fb4e6a91dd9f6a6bab5b104e8d29bb90f66130947) |
+| `initialize(grants, calls)` on the resolver: deploy plus records and grants in one step | [regrow on a fresh resolver](https://sepolia.etherscan.io/tx/0xe77347a6d578f40b968a548b64dd03be407681fe1795a01e4b9df1c85acb36de) |
+| UserRegistry with `createSubname` and role bitmaps is a clear way to run a fleet as a subtree; prune with `ROLE_UNREGISTER` | [spawn](https://sepolia.etherscan.io/tx/0x870c7dcecf6c891c51d27b43217ae0397db72c5098e7ddb33cb38720ff9510ae), [prune](https://sepolia.etherscan.io/tx/0x316b396c6f7b2ffc7d123774bed43a459da4019870a4e9611d98916c3cc1f12b) |
+| The agent ENSIPs 25, 26, 28 and 31 together give a full find, verify and pay story that a cold agent can follow | `pnpm cold-agent check.bunkerdesk.eth` passes live (BUILD-LOG 6 Dec 13:30) |
+| One multicall per name wrote all records in one transaction | [check records](https://sepolia.etherscan.io/tx/0xbbd9c7be453d83451bdb367cad0ad462757346ee29aef780e432b7d875277066) |
+| An outside team's agent could be found and used from its ENS record alone | [desk buys its report](https://hashscan.io/testnet/transaction/0.0.9185802%401796549402.051958915) |
 
-## Friction
-
-### F1. ens-cli is not on npm
-
-| Field | Detail |
+## Not re-tested (carried from pre-build research, `research/sponsors/ens.md`)
+| Item | Note |
 |---|---|
-| What happened | The agent-native CLI named in the prize links installs only from a preview build URL (`pkg.pr.new`) |
-| Evidence | R-ENS §2 and §6; ens-cli README. Last commit 6 Nov 2026 |
-| Impact | Install can break or change. A build script cannot pin a version. Supply-chain review is harder |
-| Suggestion | Publish to npm with a version tag. Until then, pin a commit in the README |
-| Severity | medium |
-| Status | `[TO CONFIRM IN BUILD]` whether the preview install works on our machine |
+| ens-cli installs only from a preview build URL, not npm | The build used TypeScript scripts; the sources record no ens-cli run |
+| viem has no data-record read; ensjs `setRecords` does not write data records; ens-cli has no data setter | ENSIP-28 and 31 need data records (ENSIP-24) |
+| Old v1 tutorials (NameWrapper, fuses) rank above v2 pages; setters take DNS-encoded names | A "from v1 to v2" page would help |
+| Namechain (L2) status is unclear in older material | One sentence in the overview would help |
+| Limits: 15 holders per role per resource; EAC gates edits, not spending | Fine for us |
+| No official hosted ENS MCP | A hosted read-only MCP would help agents |
 
-### F2. The zero-resolver trap
-
-| Field | Detail |
-|---|---|
-| What happened | If you commit without `--resolver` and the owner has no OwnedResolver, ens-cli commits a zero resolver. The name registers and does not resolve |
-| Evidence | R-ENS §2 "Trap" and Gotchas |
-| Impact | You pay the fee and wait 60 s, and then the name shows nothing. The resolver is part of the commitment, so it cannot be fixed in the reveal step |
-| Suggestion | Refuse a zero resolver by default, or print a loud warning. Require an explicit `--no-resolver` |
-| Severity | high |
-| Status | `[TO CONFIRM IN BUILD]` we avoid it by passing the resolver to both calls |
-
-### F3. Resolver roles cannot be scoped per name
-
-| Field | Detail |
-|---|---|
-| What happened | A `ROLE_SET_TEXT` grant for one key applies to every name on that resolver instance |
-| Evidence | R-ENS §3 "Gotcha" and Gotchas |
-| Impact | To give one agent rights over only its own record, each agent needs its own resolver. That is one proxy deploy and one `initialize` per agent: extra gas, more addresses to track, and more setup code. Our fleet needs 5 or 6 resolvers for 6 names |
-| Suggestion | Allow a grant scoped to (node, key), or a per-name resource inside one resolver. Or document the per-agent resolver pattern with a cost note |
-| Severity | medium |
-| Status | `[TO CONFIRM IN BUILD]` gas per resolver (see INTEGRATION.md §10) |
-
-### F4. Resource encoding for a text key is not clear
-
-| Field | Detail |
-|---|---|
-| What happened | Docs say the resource is "root or text key". The research shows `BigInt(keccak256(toHex(key)))`, but we found no spec line that states the derivation |
-| Evidence | R-ENS §3 |
-| Impact | A wrong encoding grants a role on a resource nobody reads. The agent write then reverts with no hint |
-| Suggestion | State the derivation in the permissioned-resolver page and give one worked example with a key string and the resulting number |
-| Severity | medium |
-| Status | `[TO CONFIRM IN BUILD]` test grant, allowed write, and out-of-scope write |
-
-### F5. viem has no `getEnsData`; ensjs `setRecords` has no data records
-
-| Field | Detail |
-|---|---|
-| What happened | ENSIP-28 and ENSIP-31 use data records (ENSIP-24). viem has `getEnsText` and `getEnsAddress` but no data read. ensjs 5.4 `setRecords` writes texts, coins, contenthash and abi, not data |
-| Evidence | R-ENS §4, §6 and Gotchas |
-| Impact | We hand-roll the DNS-encoded call to the Universal Resolver for reads and `setData` for writes. More code to test, easy to get wrong |
-| Suggestion | Add `getEnsData` and a data entry in `setRecords`. Add ENSIP-28 and ENSIP-31 helpers (read, verify, encode) to ensjs |
-| Severity | medium |
-| Status | `[TO CONFIRM IN BUILD]` |
-
-### F6. No data setter in ens-cli
-
-| Field | Detail |
-|---|---|
-| What happened | The command list has `set address`, `text`, `contenthash`, `batch`, `name`. We saw no data-record setter |
-| Evidence | R-ENS §6 |
-| Impact | The agent-native CLI cannot write ENSIP-28 or ENSIP-31, the two agent standards in the prize text that need data records |
-| Suggestion | Add `ens set data <name> <key> <hex>` and ENSIP-aware helpers |
-| Severity | medium |
-| Status | `[TO CONFIRM IN BUILD]` re-check the CLI help at install time |
-
-### F7. ENSIP-31 and ERC-7930 for non-EVM chains such as Hedera
-
-| Field | Detail |
-|---|---|
-| What happened | Our payee chain is Hedera testnet (chain id 296, a native Hedera account model). ENSIP-31 token entries are ERC-7930 addresses. For Hedera we had to guess: use the EVM chain type with reference 296, and turn the HTS token `0.0.429274` into a long-zero EVM address |
-| Evidence | R-ENS §5 (ENSIP-31 and ERC-7930 text); SPONSOR-MATRIX ENS-H9 marks the encoding unverified |
-| Impact | Two clients can encode the same preference differently. A malformed entry makes clients ignore the whole record, so a mistake is silent |
-| Suggestion | Add a non-EVM example (a Hedera token and HBAR). State whether HTS tokens use the EVM facade address. Add test vectors |
-| Severity | medium |
-| Status | `[TO CONFIRM IN BUILD]` mirror-node check of the token's EVM address |
-
-### F8. `addr(3030)` for Hedera has no defined byte format
-
-| Field | Detail |
-|---|---|
-| What happened | ENSIP-9 gives coin type 3030 for Hedera (SLIP-44), but no ENSIP says how to store a Hedera account in the `bytes` value: 20-byte alias, long-zero address, or the text `0.0.N` |
-| Evidence | Not found in R-ENS. Kernel lists `addr(3030)` as a record |
-| Impact | A payer cannot know how to read it. We chose the 20-byte EVM alias and say so in `agent-context` |
-| Suggestion | Define the encoding in ENSIP-9 or a small ENSIP for Hedera |
-| Severity | low |
-| Status | `[TO CONFIRM IN BUILD]` |
-
-### F9. ENSIP-28 with contract accounts
-
-| Field | Detail |
-|---|---|
-| What happened | Consent for a contract account needs ERC-1271, and the account must already be deployed. Our Bloxchain vault is a contract on Base Sepolia. We do not yet know if it answers ERC-1271 |
-| Evidence | R-ENS §5; SPONSOR-MATRIX ENS-H8 (`[UNVERIFIED]`) |
-| Impact | A smart-account fleet cannot always list its main accounts. The 2-year `expiresAt` limit also forces re-signing |
-| Suggestion | Document counterfactual (not yet deployed) accounts, ERC-6492 support, and non-EVM accounts (Hedera) |
-| Severity | medium |
-| Status | `[TO CONFIRM IN BUILD]` check the vault's `isValidSignature` |
-
-### F10. Docs gaps and old tutorials
-
-| Field | Detail |
-|---|---|
-| What happened | Several things were missing or easy to get wrong: setters take a DNS-encoded name, not a namehash; reads only through `resolve`; token IDs change when roles change; registration rejects ETH value; old tutorials still show NameWrapper, `setSubnodeRecord`, fuses and the old Public Resolver |
-| Evidence | R-ENS Gotchas |
-| Impact | Each one costs a failed transaction or a wasted hour. Search results favour the old v1 pages |
-| Suggestion | A "from v1 to v2" page at the top of the docs. A table of every setter with its argument encoding. A banner on old v1 pages |
-| Severity | medium |
-| Status | `[TO CONFIRM IN BUILD]` list the ones we actually hit |
-
-### F11. Unclear status of Namechain
-
-| Field | Detail |
-|---|---|
-| What happened | Earlier ENSv2 material talked about an L2 (Namechain). The live deployment is on L1 only. We could not find a line that says the L2 plan was dropped |
-| Evidence | R-ENS §1 `[UNVERIFIED]` |
-| Impact | Planning risk for builders who read older posts |
-| Suggestion | One sentence in the overview |
-| Severity | low |
-| Status | n/a |
-
-### F12. Resolver and registry events for building history
-
-| Field | Detail |
-|---|---|
-| What happened | Our succession check needs the ordered history of `pq.next` and `pq.key` writes. We found `TextUpdated(uint256 indexed recordId, string indexed keyHash, string key, string value)` logs (not `TextChanged`) [OBSERVED 6 Dec]. We expected `TextChanged` logs but we have not confirmed the v2 event shape, given setters take a DNS name |
-| Evidence | R-ENS §3 and §5 (setter signature); event not checked |
-| Impact | If events omit the value or the key, a verifier needs an indexer |
-| Suggestion | Document the event signatures on the permissioned-resolver page |
-| Severity | low |
-| Status | `[TO CONFIRM IN BUILD]` |
-
-### F13. Limits that matter for fleets
-
-| Field | Detail |
-|---|---|
-| What happened | Max 15 holders per role per resource. EAC gates record edits, not spending (workshop point) |
-| Evidence | R-ENS §0 and §3 |
-| Impact | Fine for us. A larger fleet sharing one key would hit the cap. Builders may assume EAC protects funds |
-| Suggestion | State both limits in the EAC overview |
-| Severity | low |
-| Status | n/a |
-
-### F14. No official hosted ENS MCP
-
-| Field | Detail |
-|---|---|
-| What happened | Besides ens-cli `--mcp`, the "building with AI" page lists community MCPs only |
-| Evidence | R-ENS §6 |
-| Impact | Agents need a local install to use ENS tools |
-| Suggestion | A hosted read-only MCP for resolution and record checks |
-| Severity | low |
-| Status | n/a |
-
-### F15. Custom record keys for agent-specific data
-
-| Field | Detail |
-|---|---|
-| What happened | Bunker needs `pq.*` and `threat.level`. No standard exists, so we wrote a draft (`DRAFT-ENSIP-PQ-SUCCESSION.md`). The key style differs: ENSIP-25 and ENSIP-26 use brackets, we use dots |
-| Evidence | Draft file |
-| Impact | Custom keys can collide or drift |
-| Suggestion | A short guide on naming custom keys. Consider a registry of agent-related keys |
-| Severity | low |
-| Status | n/a |
-
-## Live build notes
-
-Template. Append an entry for each build session. Use the real date and time (IST). Do not delete older entries. Never write private keys, seeds, or contact details here.
-
-| Field | Value |
-|---|---|
-| Date and time | `<YYYY-MM-DD HH:MM IST>` |
-| Step (INTEGRATION.md §) | `<number>` |
-| What we did | `<one line>` |
-| Result | ⬜ / ✅ / ❌ |
-| Tx hash or link | `<hash or URL>` |
-| Surprise or error | `<exact error text>` |
-| Which feedback item it affects | `<F1 to F15 or new>` |
-| Status change | `[TO CONFIRM IN BUILD]` becomes `<confirmed or refuted>` |
-
-Entries:
-
-### `<date> <time>`
-- Step:
-- Did:
-- Result:
-- Evidence:
-- Feedback item:
-- Status change:
-
-Measured values to fill in:
-
-| Item | Guess in INTEGRATION.md | Measured |
-|---|---|---|
-| `register` gas | 300k to 450k | ⏳ |
-| Resolver proxy deploy gas | 400k to 800k | ⏳ |
-| `createSubname` gas | 200k to 300k | ⏳ |
-| `grantSetterRoles` gas | 60k to 90k | ⏳ |
-| Record batch gas per agent | 400k to 700k | ⏳ |
-| Text-key resource encoding | `keccak256` of key string | ⏳ |
-| `multicall` on the resolver | assumed present | ⏳ |
-| ERC-7930 for Hedera 296 accepted by a library | assumed | ⏳ |
-| Hedera token EVM address (long-zero) | assumed | ⏳ |
-| Bloxchain vault answers ERC-1271 | unknown | ⏳ |
+## Asks
+1. Document the text-key resource derivation and `grantSetterRoles` vs `grantRoles` (E1, E2).
+2. Scope a role to (node, key) so one resolver can serve a fleet (E3).
+3. ERC-7930 and ENSIP-25 helpers with a non-EVM-ecosystem example, plus test vectors for Hedera (E4, E6, E7).
+4. Event signatures and log-range guidance on the resolver page (E5).
+5. A note on counterfactual and contract accounts in ENSIP-28 (E8).
