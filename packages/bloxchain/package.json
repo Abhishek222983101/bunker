@@ -1,0 +1,19 @@
+{
+  "name": "@bunker/bloxchain",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Bloxchain vaults on Base Sepolia",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --reporter=dot --passWithNoTests"
+  },
+  "dependencies": {
+    "@bloxchain/contracts": "2.0.0",
+    "@bloxchain/sdk": "2.0.2",
+    "viem": "2.58.10"
+  }
+}

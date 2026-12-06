@@ -1,0 +1,21 @@
+# Watchdog. The Railway worker is the agent runtime (ARCH §25); this only
+# pings the tick/health endpoint and is off until repo variable HEARTBEAT == 'on'.
+name: heartbeat
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tick:
+    if: vars.HEARTBEAT == 'on'
+    runs-on: ubuntu-latest
+    steps:
+      - name: POST /api/agent/tick
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -fsS -X POST "$APP_URL/api/agent/tick" \
+            -H "Authorization: Bearer $CRON_SECRET" --max-time 60

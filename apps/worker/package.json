@@ -1,0 +1,20 @@
+{
+  "name": "@bunker/worker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Always-on agent runtime (Railway)",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --reporter=dot --passWithNoTests"
+  },
+  "dependencies": {
+    "@bunker/agents": "workspace:*",
+    "@bunker/core": "workspace:*",
+    "@bunker/db": "workspace:*",
+    "@bunker/hedera": "workspace:*",
+    "pino": "^10.4.0"
+  }
+}
