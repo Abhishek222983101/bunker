@@ -1,0 +1,88 @@
+# Current state
+
+Updated 6 Dec 2026, 08:45 IST. Source of the module list: `docs/architecture/SYSTEM-ARCHITECTURE.md` §8 and §9.
+
+## Legend
+| Status | Meaning |
+|---|---|
+| planned | Designed, no code yet |
+| building | Code in progress, not usable |
+| real | Works against the live testnet, with a proof link in `PROOFS.md` |
+| mocked | Works only with fixtures or fake data. Say where |
+| broken | Was working or expected to, and is not. Say why |
+
+A module is `real` only when its proof link opens and shows the thing.
+
+## `packages/core` (pure logic, no network)
+| Module | What it does | Status |
+|---|---|---|
+| `pq/` | Envelope format; ML-DSA-65 and SLH-DSA-128s sign and verify; key derivation | planned |
+| `canonical/` | RFC 8785 canonical JSON and SHA-384 payload hash | planned |
+| `policy/` | Policy engine: caps, slippage, allow-list, health factor, threat gates, exit rule | planned |
+| `threat/` | Score, level and hysteresis | planned |
+| `grade/` | Quantum-exposure grade A–F | planned |
+
+## `packages/hedera`
+| Module | What it does | Status |
+|---|---|---|
+| `client.ts` | SDK client, retries, timeouts | planned |
+| `keys/` | Encrypted key storage, in-place rotation, mirror reconciliation | planned |
+| `accounts/` | Agent accounts, 2-of-2 vault, sealed hollow accounts, USDC association | planned |
+| `hcs/` | Topics, envelope anchors, read-back | planned |
+| `schedules/` | `ScheduleCreate` for the phone, signature attach, `ScheduleSign` to fire | planned |
+| `mirror/` | Typed mirror-node client with paging and backoff | planned |
+| `books/` | Ledger sync, classification, outside vs ours, runway | planned |
+| `x402/seller.ts` | Paid routes through Blocky402, bazaar listing | planned |
+| `x402/buyer.ts` | Paying fetch with caps and asset policy | planned |
+| `defi/saucerswap.ts` | Quote and swap | planned |
+| `defi/bonzo.ts` | Deposit, withdraw, borrow, repay, account data | planned |
+| `defi/chainlink.ts` | HBAR/USD feed with staleness check | planned |
+| `identity/` | ERC-8004 registration, HCS-11 profile, HCS-14 UAID | planned |
+
+## `packages/ens`
+| Module | What it does | Status |
+|---|---|---|
+| `resolve/` | Universal Resolver reads; the name is the only input | planned |
+| `records/` | ENSIP-25/26/28/31, address and `pq.*` records | planned |
+| `eac/` | Role grants per text key; forbidden-edit revert proof | planned |
+| `fleet/` | Spawn, prune, regrow; service lifecycle | planned |
+| `erc8004/` | ERC-7930 encoding, ENSIP-25 key, two-way check | planned |
+| `consent/` | ENSIP-28 EIP-712 consents | planned |
+
+## `packages/bloxchain`
+| Module | What it does | Status |
+|---|---|---|
+| `fleet/` | Official addresses; mint Bunker Vault and Client Vault | planned |
+| `roles/` | Requester and reviewer runtime roles | planned |
+| `guard/` | Whitelist for routine payments | planned |
+| `requests/` | Routine requests and timelock requests | planned |
+| `review/` | Meta-approve and meta-cancel for the phone | planned |
+| `lockdown/` | Store and broadcast the pre-signed lockdown | planned |
+| `proofs/` | Reject proofs sent with `simulationMode: 'skip'` | planned |
+
+## `packages/agents`
+| Module | What it does | Status |
+|---|---|---|
+| `watch/` | Feeds, classify, score, publish | planned |
+| `desk/` | Paid Check, Threat, Notary work | planned |
+| `cfo/` | Snapshot, LLM proposal, policy, execute, record | planned |
+| `guard/` | Rotate, tighten, fire exits, lockdown, ENS status (LLM-free) | planned |
+| `alert/` | Twilio call on L3, capped | planned |
+| `tick.ts` | Tick order, time boxes, lease | planned |
+| `prompts/` | Classification and CFO prompts | planned |
+
+## Other packages, apps and scripts
+| Module | What it does | Status |
+|---|---|---|
+| `packages/db` | Drizzle schema, migrations, queries (Neon) | planned |
+| `apps/web` API routes | x402 routes, free check, MCP, tick, ceremony, drill, data, `/api/r` | planned |
+| `apps/web` discovery files | `/.well-known/*`, `/llms.txt`, `/openapi.json` | planned |
+| `apps/web` site pages | `/`, check, threat, books, decisions, fleet, drill, proofs | planned |
+| `apps/web` ceremony page | Laptop side of the Bunker Key | planned |
+| `apps/web` `/key` | Bunker Key phone PWA, offline, strict CSP | planned |
+| `crates/pqverify` | Rust verifier CLI; optional WASM signer | planned |
+| `contracts/` | Stretch: `PQGate.sol` on Base Sepolia | planned |
+| `scripts/setup/*` | Owner-run setup: accounts, topics, vault, ENS, Bloxchain fleet | planned |
+| `scripts/demo/*` | Cold agent, labelled outside buyer, drill steps | planned |
+| `scripts/ops/*` | doctor, sponsor-check, proofs-sync, books-audit | planned |
+| `.github/workflows` | CI and the 10-minute heartbeat | planned |

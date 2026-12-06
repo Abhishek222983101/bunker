@@ -1,0 +1,18 @@
+{
+  "project": "bunker",
+  "phase": "P0",
+  "next": "P0.1",
+  "updated": "2026-12-06T08:55+05:30",
+  "deadline": "2026-12-06T22:30+05:30",
+  "submit_target": "2026-12-06T21:30+05:30",
+  "lanes": {
+    "A": "P0 bootstrap",
+    "B": "starts B0 at 10:00",
+    "C": "starts P5 at 10:00"
+  },
+  "blocked_on_owner": [
+    "ENS parent name",
+    "database choice",
+    "phone pairing at 10:10"
+  ]
+}
