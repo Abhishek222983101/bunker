@@ -34,3 +34,4 @@ contracts/broadcast/
 
 # local tool config (graft search)
 .ignore
+apps/web/public/key-precache.json
