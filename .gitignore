@@ -1,0 +1,36 @@
+# deps and builds
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.turbo/
+.vercel/
+# secrets: never commit (names only in .env.example)
+.env
+.env.*
+!.env.example
+.secrets/
+*.key
+*.pem
+keystore*/
+# agent tooling stays local so the repo language bar stays TypeScript
+.claude/
+/graft/
+.graft/
+# private logs (a scrubbed export goes to docs/planning/ at submission)
+docs/build/PROMPT-LOG.md
+docs/media/raw/
+# tests and contracts build output
+playwright-report/
+test-results/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+*.log
+.DS_Store
+
+# local tool config (graft search)
+.ignore

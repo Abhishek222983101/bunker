@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.md linguist-documentation
+*.mmd linguist-documentation
+*.svg linguist-documentation
+docs/** linguist-documentation
+sponsors/** linguist-documentation

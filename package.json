@@ -1,0 +1,17 @@
+{
+  "name": "bunker",
+  "private": true,
+  "description": "Post-quantum readiness desk for the agent economy: Hedera x402 agents, ENSv2 identities, Bloxchain-governed vaults.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.2",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm --filter @bunker/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "doctor": "tsx scripts/ops/doctor.ts",
+    "sponsor:check": "tsx scripts/ops/sponsor-check.ts",
+    "outside-agent": "tsx scripts/ops/outside-agent.ts"
+  }
+}
