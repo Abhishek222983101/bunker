@@ -1431,7 +1431,7 @@ The full script, with timestamps, the proof shown in each beat and a recording c
 | Official snippets | The Bloxchain "first governed action" docs page; the x402 package READMEs |
 | UI components | Fetched from 21st.dev and re-tokened (each listed with its author in `docs/03-design/COMPONENTS.md`); shadcn primitives |
 
-Design language: inspired by the owner's earlier public projects, but **no code is copied**.
+Landing page and site shell: ported from the owner's public NiryatIQ repo with all content rewritten (D26, DESIGN-SYSTEM §8). Nothing else is copied.
 
 **AI use (G13).** In `docs/07-submission/AI_USAGE.md`, file by file:
 - what an AI assistant drafted and what the owner decided (`docs/04-build/DECISIONS.md`);

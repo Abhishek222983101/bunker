@@ -275,9 +275,10 @@ Bunker's interface is built on open-source parts. Thank you to the authors.
 **Reused.** Only public material:
 - public npm packages ([ARCH §7.2](docs/02-architecture/SYSTEM-ARCHITECTURE.md));
 - the official Bloxchain "first governed action" docs and the x402 package READMEs;
-- the 21st.dev components credited above, re-styled.
+- the 21st.dev components credited above, re-styled;
+- **the landing page and site shell**, ported from the owner's earlier public project [NiryatIQ](https://github.com/Abhishek222983101/niryatiq) with all content rewritten for Bunker.
 
-**Carried over.** No code, components or assets come from the owner's earlier projects; the visual style only follows their earlier public work. Two existing testnet accounts are the funding source for the labelled seed.
+**Carried over.** Apart from that landing port, no code, components or assets come from the owner's earlier projects. Two existing testnet accounts are the funding source for the labelled seed.
 
 **AI use** is disclosed file by file in [docs/07-submission/AI_USAGE.md](docs/07-submission/AI_USAGE.md).
 

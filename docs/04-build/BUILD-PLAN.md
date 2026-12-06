@@ -41,7 +41,7 @@ gantt
   P7 CFO and DeFi           :c7, after c5, 150m
   P11 Rust verifier         :c11, after c7, 60m
   section Lane D UI and docs
-  P9a Shell and landing     :d1, 10:30, 150m
+  P9a Landing port (NiryatIQ) :d1, 10:30, 90m
   P9b Docs portal and how   :d2, after d1, 120m
   P9c Product pages, stages :d3, after d2, 150m
   section Everyone
@@ -423,7 +423,7 @@ pnpm sponsor:check --track bloxchain             # Q1, Q2, Q3a, Q3b; H1–H5 ✅
 | # | Sub-phase | Technical steps | You will see |
 |---|---|---|---|
 | P9.1 | Shell + components | Site layout, nav, footer. The 5 fetched 21st components (number ticker 21515, audit log 25163, records table 23604, SVG QR 35184 without the reveal helper, stepper 769) are re-tokened and attributed | Pages share one shell |
-| P9.2 | Landing `/` (written new in this repo) | Scroll-driven story with 21st.dev components and motion, all copy from our own docs. Hero (live level badge, one-line pitch, "Run a free check" CTA), economy map (lazy; static image under 768 px), "How it works" in 4 steps, live numbers (outside revenue, checks sold, decisions, proofs), partner strip, "For agents" (curl, MCP, `llms.txt`), FAQ, final CTA | Landing at 390 and 1440 |
+| P9.2 | Landing `/`: **ported from NiryatIQ** (owner decision D26) | Copy the NiryatIQ site shell and landing components per DESIGN-SYSTEM §8 and rewrite every section's content for Bunker; structure and animations stay. Then the leftover grep (§8) must print nothing. Hero (live level badge, one-line pitch, "Run a free check" CTA), economy map (lazy; static image under 768 px), "How it works" in 4 steps, live numbers (outside revenue, checks sold, decisions, proofs), partner strip, "For agents" (curl, MCP, `llms.txt`), FAQ, final CTA | Landing at 390 and 1440 |
 | P9.3 | Product pages | `/check` (free → paid instructions → report view with the signature size panel and HCS link), `/threat` (level history chart + evidence list), `/books` (outside vs ours, runway, HashScan links), `/decisions` (audit-log component), `/fleet` (ENS records with EAC rights; vault fleet with roles and pending requests) | Each page live with real data |
 | P9.4 | Stages | `/ceremony` and `/drill` styled for the camera: large type, a high-contrast QR area, step cards with proof chips | Rehearsal-ready |
 | P9.5 | Proofs + how-it-works | `/proofs` (from `proofs` table, filter by track), `/how` and `/how/{hedera,ens,bloxchain}` (visual SVGs from `docs/02-architecture/visuals/` + "verify ↗" chips per claim) | A judge can click every proof |

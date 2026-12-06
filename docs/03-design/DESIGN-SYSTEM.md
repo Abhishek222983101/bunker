@@ -534,3 +534,26 @@ Goal: someone films the phone from arm's length (about 60 cm, 1080p video) and a
 | Third parties | none at runtime on `/key`; elsewhere only RPC and mirror-node calls from the server |
 
 Checks: `next build` route table must show first-load JS per route; fail the build step (a script in CI or the pre-demo checklist) if a budget is exceeded. Lighthouse mobile on `/` and `/check` before submission (target: Performance 90+, Accessibility 100). Screenshots at 390 and 1440 for every changed route before calling it done.
+
+## 8. Landing: ported from NiryatIQ (owner decision D26)
+The landing and site shell are reused from the owner's public NiryatIQ repo (github.com/Abhishek222983101/niryatiq), the same way Qorescope did it: **structure, components and motion unchanged; every word, label, icon choice and data source rewritten for Bunker.** Disclosed in the README's "New vs reused".
+
+**Copy:** `src/app/(site)/*`, `components/landing/*`, `components/site/*`, `components/ui/*`, `app/layout.tsx`, `app/globals.css`, `app/not-found.tsx`, `app/error.tsx`, the fonts folder, `components.json`.
+**Do not copy:** `app/(app)/*`, `app/api/*`, `components/{app,ask,docs,pack,start}`, `data/`, any NiryatIQ `lib/` domain code.
+
+| # | NiryatIQ section | Bunker content |
+|---|---|---|
+| 1 | Header links | How it works `/how` · Check `/check` · Threat `/threat` · Proofs `/proofs` · Docs `/docs`; primary button "Run a free check" |
+| 2 | Hero (pipeline animation) | Headline: "When the math under the agent economy cracks, Bunker moves first." Sources = advisories, papers, market odds, canary. Destinations = Check, Threat, Notary, Exits. Live level badge |
+| 3 | Marquee | What we actually use: Hedera · x402 · HCS · Schedules · SaucerSwap · Bonzo · ENSv2 · ERC-8004 · Bloxchain · ML-DSA · SLH-DSA · MCP |
+| 3b | KPI strip (number ticker) | Live: outside revenue · checks sold · decisions on HCS · proofs, each with "source" and "as of" |
+| 4 | How it works (4 steps) | Watch · Sell · Move · Approve |
+| 5 | How-to | "Check any account in 60 seconds. No wallet." curl, MCP, ENS name |
+| 6 | Feature grid | The one rule: pre-committed exits; the Bunker Key; three chains |
+| 7 | Explore cards | Docs · Proofs · The drill |
+| 8 | Preview frames | Two real Checks side by side (grade F token vs a hollow sealed account) |
+| 9 | FAQ | Is this PQ hype? · Is the revenue real? · Can the agent drain the vault? · Why a phone in airplane mode? |
+
+The detailed copy is written by lane D in P9.2 from `docs/OVERVIEW.md` and the kernel; numbers on the landing are live or labelled.
+**Leftover grep** (must print nothing after the port): `rg -i "niryatiq|shipment|export|hs code|customs|logithon" apps/web`. Tokens: the copied `globals.css` wins for the site; reconcile §2 to it in the same commit.
+
