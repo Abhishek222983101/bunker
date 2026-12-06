@@ -1,17 +1,20 @@
 import proofs from "@/content/proofs.json";
 import { BONUS_NOT_ENTERED } from "@/content/proof-display";
 import { LandingHero } from "@/components/landing/LandingHero";
+import { PipelineHero } from "@/components/landing/PipelineHero";
 import { Frame } from "@/components/landing/Frame";
 import { Reveal } from "@/components/landing/Reveal";
 import { Sponsors } from "@/components/landing/Sponsors";
 import { JudgePath } from "@/components/landing/JudgePath";
-import { Faq, FinalCta, ForAgents, OneRule, SectionHead, WhyNow } from "@/components/landing/LandingSections";
+import { Faq, FinalCta, ForAgents, OneRule, SectionHead, UsedMarquee, WhyNow } from "@/components/landing/LandingSections";
 
 export default function Home() {
   const entered = proofs.filter((p) => !(p.id in BONUS_NOT_ENTERED));
   const done = entered.filter((p) => p.status === "done").length;
   return (
     <>
+      <PipelineHero />
+      <UsedMarquee />
       <LandingHero proofsDone={done} proofsTotal={entered.length} />
       <Frame id="sponsors" inner="sec-pad !py-0">
         <div className="sec-pad">

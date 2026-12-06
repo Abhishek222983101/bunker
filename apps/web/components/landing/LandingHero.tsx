@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { StoryPanel } from "./StoryPanel";
-import { btn, DataTag } from "@/components/kit";
+import { DataTag } from "@/components/kit";
 import { LEVELS, useLive, type ThreatData } from "@/lib/ui/live";
-import { cn } from "@/lib/utils";
 
 type Books = { totals: { outside_revenue: number; jobs: { paid: number; outside: number } }; as_of: string };
 type Fleet = { topics: { name: string; last_seq: number }[]; as_of: string };
@@ -27,19 +25,15 @@ export function LandingHero({ proofsDone, proofsTotal }: { proofsDone: number; p
   ];
 
   return (
-    <section className="relative border-b border-hairline">
-      <div className="mx-auto w-full max-w-[1200px] px-5 pb-16 pt-14 md:px-10 md:pb-24 md:pt-24">
-        <div className="mx-auto max-w-[980px] text-center">
-          <p className="font-mono text-[14px] text-muted-ink">Bunker · post-quantum desk for agents</p>
-          <h1 className="h-xl mt-5 text-balance">Agents can pull the alarm. They can never pick the exit.</h1>
-          <p className="lead mx-auto mt-6 max-w-[40ch]">Bunker watches for a quantum break, sells checks to other agents, and moves its own money only to exits a human chose first.</p>
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link href="/live?tour=1" className={cn(btn.primary, "h-14 px-8 text-[17px]")}>Start the judge tour <ArrowRight className="size-5" /></Link>
-            <Link href="/check" className={cn(btn.secondary, "h-14 px-8 text-[17px]")}>Run a free check</Link>
-          </div>
+    <section id="how" className="relative border-b border-hairline">
+      <div className="mx-auto w-full max-w-[1200px] px-5 pb-16 pt-16 md:px-10 md:pb-24 md:pt-24">
+        <div className="mx-auto max-w-[900px] text-center">
+          <p className="font-mono text-[14px] text-muted-ink">How it works · ten seconds</p>
+          <h2 className="h-lg mt-4 text-balance">Watch. Sell. Move. Approve.</h2>
+          <p className="lead mx-auto mt-5 max-w-[46ch]">The whole loop in four steps. Click a step, or let it play.</p>
         </div>
 
-        <div className="mt-14 md:mt-20"><StoryPanel live={{ level: lvl?.code, score: c?.score, outside, decisions: dec }} /></div>
+        <div className="mt-12 md:mt-14"><StoryPanel live={{ level: lvl?.code, score: c?.score, outside, decisions: dec }} /></div>
 
         <dl className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {facts.map((x) => (

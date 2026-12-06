@@ -1379,33 +1379,23 @@ export function RevopsPipelineHero({
             <div className="flex h-full flex-col justify-between overflow-hidden rounded-2xl px-4 pb-5 pt-3.5">
               <div className="mx-auto h-1.5 w-14 rounded-full bg-muted/70" aria-hidden="true" />
 
-              {/* Contact Result Pills */}
+              {/* Contact Result Pills: at most three, one line each, stacked from the bottom so they never slide under the query bar */}
               <div
                 aria-live="polite"
-                className="relative z-10 mt-12 flex flex-col items-center gap-2.5"
+                className="relative z-10 mt-auto flex flex-col items-center gap-2 pt-[64px]"
               >
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  {activePreset.contacts.slice(0, 3).map((contact) => (
-                    <div
-                      key={contact.id}
-                      className="inline-flex items-center gap-2 rounded-lg border border-border bg-background/95 px-2.5 py-1.5 text-xs font-medium text-foreground shadow-sm"
-                    >
-                      {contact.avatar}
-                      <span className="whitespace-nowrap">{contact.name}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center justify-center gap-2 opacity-90">
-                  {activePreset.contacts.slice(3, 5).map((contact) => (
-                    <div
-                      key={contact.id}
-                      className="inline-flex items-center gap-2 rounded-lg border border-border/80 bg-background/80 px-2.5 py-1.5 text-xs font-medium text-muted-foreground shadow-xs"
-                    >
-                      {contact.avatar}
-                      <span className="whitespace-nowrap">{contact.name}</span>
-                    </div>
-                  ))}
-                </div>
+                {activePreset.contacts.slice(0, 3).map((contact, i) => (
+                  <div
+                    key={contact.id}
+                    className={cn(
+                      "inline-flex max-w-full items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-sm",
+                      i === 0 ? "border-border bg-background/95 text-foreground" : "border-border/80 bg-background/80 text-muted-foreground",
+                    )}
+                  >
+                    <span className="shrink-0">{contact.avatar}</span>
+                    <span className="truncate">{contact.name}</span>
+                  </div>
+                ))}
               </div>
 
               <div className="h-2" aria-hidden="true" />
