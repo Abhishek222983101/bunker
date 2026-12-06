@@ -9,7 +9,7 @@ import type { Input } from "./snapshot.ts";
 import type { Option } from "./options.ts";
 
 export type DecisionRecord = {
-  id: string; at: string; agent: "cfo"; kind: "cfo.defi" | "cfo.liquidation_guard" | "cfo.proposal"; trigger: string;
+  id: string; at: string; agent: "cfo"; kind: "cfo.defi" | "cfo.dca" | "cfo.lp_open" | "cfo.lp_guard" | "cfo.liquidation_guard" | "cfo.proposal"; trigger: string;
   inputs: Input[]; options: { action: string; expected_value: number; why: string }[]; rejected: { action: string; reason: string }[];
   choice: { action: string; amount?: string; asset?: string }; reasons: string[]; expected_effect: string; confidence: number;
   policy: { rule_version: string; checks: { rule: string; ok: boolean; detail: string }[] };

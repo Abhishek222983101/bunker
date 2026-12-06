@@ -32,6 +32,7 @@ Names only for config and env; no values. Commands run from the repo root. Owner
 | `pnpm tsx scripts/bloxchain/move-reviewer.ts [0xPhoneEvmReviewer]` | P6.7 | Move REVIEWER from the dev key to the phone, revoke the dev key (atomic) |
 | `pnpm tsx scripts/bloxchain/phone-digest.ts <approve\|cancel> <txId> [bunker\|client]` | P6 | Print the digest the phone signs |
 | `pnpm tsx scripts/bloxchain/phone-rehearsal.ts` | P6 | Rehearse the phone path with a dev key (RAW digest) |
+| `pnpm tsx scripts/setup/blox-extend.ts [--compile-only]` | P12 / BLX-H6 | Compile `contracts/BunkerAccount.sol` (solc-js 0.8.35, same settings as the official artifacts, libraries linked to the official deployed addresses), deploy implementation + official BasicFactory pinned to it, `cloneBlox`, `setPqCommitment`, check ERC-1271 (idempotent via kv `blox.extend`) |
 | `pnpm blox:proofs` | P5 | Print every proof with BaseScan links; records BLX-H1 and BLX-H4 (needs env) |
 | `pnpm --filter @bunker/bloxchain test` | P5 | Offline tests (9) |
 

@@ -1,6 +1,7 @@
 "use client";
 import { Check, X } from "lucide-react";
-import { DataTag, EmptyState, H2, Panel, ProofChip, Skeleton } from "@/components/kit";
+import {DataTag, EmptyState, ProofChip, Skeleton } from "@/components/kit";
+import { Card, Head, VisStyles } from "@/components/check/vis";
 import { ago, useLive } from "@/lib/ui/live";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +17,7 @@ function Light({ ok, label, sub, href }: { ok: boolean | undefined; label: strin
         <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full", ok === undefined ? "bg-surface-2" : ok ? "bg-good-soft text-good" : "bg-risk-soft text-risk")}>
           {ok === undefined ? <i className="size-1.5 rounded-full bg-muted-foreground" /> : ok ? <Check className="size-3.5" strokeWidth={2.5} /> : <X className="size-3.5" strokeWidth={2.5} />}
         </span>
-        <span className="min-w-0"><span className="block text-[15px]">{label}</span>{sub && <span className="block truncate text-[12.5px] text-muted-foreground">{sub}</span>}</span>
+        <span className="min-w-0"><span className="block text-[15px]">{label}</span>{sub && <span className="block truncate text-[14px] text-muted-foreground">{sub}</span>}</span>
       </span>
       {href && <ProofChip href={href} label="open" className="hidden shrink-0 sm:inline-flex" />}
     </li>
@@ -32,20 +33,20 @@ export function StatusClient() {
   const allOk = !!st.data?.healthy && !!pr.data?.checks.every((c) => c.ok);
   const loading = !st.data && !ag.data;
   return (
-    <div className="grid gap-10">
-      <Panel tone={loading ? undefined : allOk ? "good" : "warn"} className="fade-up">
+    <div className="grid gap-16 md:gap-24"><VisStyles />
+      <Card tone={loading ? undefined : allOk ? "good" : "warn"} className="fade-up">
         {loading ? <Skeleton className="h-10" /> : (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="font-display text-[34px] leading-none md:text-[44px]">{allOk ? "All systems running." : "Something needs a look."}</p>
+            <p className="font-display text-[40px] leading-none md:text-[64px]">{allOk ? "All systems running." : "Something needs a look."}</p>
             <DataTag at={pr.data?.as_of} stale={pr.stale} />
           </div>
         )}
-      </Panel>
+      </Card>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section>
-          <H2>Agents</H2>
-          <Panel pad={false}>
+          <Head>Agents</Head>
+          <Card pad={false}>
             <ul>
               <Light ok={w ? w.age_s < 120 : undefined} label={w ? `Worker ${w.name}` : "Worker"} sub={w ? `heartbeat ${w.age_s} s ago · up ${Math.round(w.uptime_s / 3600 * 10) / 10} h · ${w.cursors.polls.toLocaleString("en-US")} polls · ${w.cursors.errors} errors` : "reading…"} href="https://bunker-worker-production.up.railway.app/healthz" />
               {ag.data?.graphs.map((g) => (
@@ -53,17 +54,17 @@ export function StatusClient() {
               ))}
               <Light ok={st.data?.watch ? !st.data.watch.error && st.data.watch.age_s < 3 * 3600 : undefined} label="Watch tick (GitHub watchdog)" sub={st.data?.watch ? `tick #${st.data.watch.last_tick}, ${st.data.watch.age_s} s ago${st.data.watch.steps.score ? `, level ${st.data.watch.steps.score.level}` : ""}` : "no tick yet"} />
             </ul>
-          </Panel>
+          </Card>
         </section>
         <section>
-          <H2>Chains and services</H2>
-          <Panel pad={false}>
+          <Head>Chains and services</Head>
+          <Card pad={false}>
             <ul>
               {pr.data?.checks.map((c) => <Light key={c.name} ok={c.ok} label={c.name} sub={`${c.ok ? "reachable" : "not reachable"} · ${c.ms} ms`} />)}
               {!pr.data && <li className="p-4"><Skeleton className="h-24" /></li>}
               {fl.data && <Light ok label="Hedera HCS topics" sub={fl.data.topics.map((t) => `${t.name} #${t.last_seq}`).join(" · ")} href={fl.data.topics[0]?.links.hashscan} />}
             </ul>
-          </Panel>
+          </Card>
           {pr.error && !pr.data && <div className="mt-3"><EmptyState title="Probes did not run" /></div>}
         </section>
       </div>

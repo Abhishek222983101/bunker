@@ -72,7 +72,7 @@ export function Markdown({ source }: { source: string }) {
         {items.map((t, n) => (
           <li key={n} className="grid grid-cols-[40px_minmax(0,1fr)] gap-3 border-b border-hairline px-4 py-4 last:border-b-0">
             <span className="flex size-7 items-center justify-center rounded-full border border-signal/40 bg-brand-soft font-mono text-[12.5px] text-signal">{n + 1}</span>
-            <p className="m-0 text-[15.5px] leading-7">{inline(t, `s${n}`)}</p>
+            <p className="m-0 text-[17px] leading-8">{inline(t, `s${n}`)}</p>
           </li>
         ))}
       </ol>
@@ -92,7 +92,7 @@ export function Markdown({ source }: { source: string }) {
       i++;
       const code = body.join("\n");
       blocks.push(m[1] === "ascii"
-        ? <pre key={key()} className="my-6 overflow-x-auto rounded-lg border border-hairline-strong bg-surface-2 p-4 font-mono text-[12.5px] leading-[1.55] text-ink md:text-[13px]" aria-label="Diagram"><code>{code}</code></pre>
+        ? <pre key={key()} className="mx-auto my-8 w-fit max-w-full overflow-x-auto rounded-lg border border-hairline-strong bg-surface-2 p-5 font-mono text-[13px] leading-[1.6] text-ink md:text-[14.5px]" aria-label="Diagram"><code>{code}</code></pre>
         : <div key={key()} className="my-5"><CodeBlock code={code} lang={m[1] || "text"} title={m[2] ?? (m[1] || undefined)} /></div>);
       continue;
     }
@@ -128,7 +128,7 @@ export function Markdown({ source }: { source: string }) {
       blocks.push(
         <aside key={key()} className={cn("not-prose my-6 flex gap-3 rounded-lg border p-4", c.cls)}>
           <c.icon className={cn("mt-1 size-4 shrink-0", c.tone)} strokeWidth={1.75} aria-hidden />
-          <div className="min-w-0 text-[15px] leading-7"><p className={cn("font-mono text-[11.5px]", c.tone)}>{c.label}</p><p className="m-0">{inline(text)}</p></div>
+          <div className="min-w-0 text-[17px] leading-8"><p className={cn("font-mono text-[13px]", c.tone)}>{c.label}</p><p className="m-0">{inline(text)}</p></div>
         </aside>,
       );
       continue;
@@ -139,7 +139,7 @@ export function Markdown({ source }: { source: string }) {
       while (i < lines.length && /^\|/.test(lines[i])) rows.push(splitRow(lines[i++]));
       blocks.push(
         <div key={key()} className="not-prose my-6 overflow-x-auto rounded-lg border border-hairline-strong bg-surface">
-          <table className="w-full min-w-[520px] border-collapse text-left text-[14px] leading-6">
+          <table className="w-full min-w-[520px] border-collapse text-left text-[16px] leading-7">
             <thead><tr className="bg-surface-2">{head.map((h, n) => <th key={n} className="border-b border-hairline-strong px-4 py-2.5 font-medium">{inline(h, `h${n}`)}</th>)}</tr></thead>
             <tbody>{rows.map((r, a) => <tr key={a} className="border-b border-hairline last:border-b-0">{r.map((c, n) => <td key={n} className="px-4 py-3 align-top">{inline(c, `c${a}${n}`)}</td>)}</tr>)}</tbody>
           </table>
@@ -153,7 +153,7 @@ export function Markdown({ source }: { source: string }) {
       blocks.push(
         <figure key={key()} className="not-prose my-6 rounded-lg border border-hairline bg-surface p-2">
           <div className="overflow-x-auto" tabIndex={0} aria-label={m[1]}><Image src={m[2]} alt={m[1]} width={1100} height={600} unoptimized className="h-auto w-full min-w-[720px]" /></div>
-          <figcaption className="px-1 pt-1 text-[12.5px] text-muted-foreground">{m[1]}</figcaption>
+          <figcaption className="px-1 pt-2 text-center text-[14px] text-muted-foreground">{m[1]}</figcaption>
         </figure>,
       );
       continue;

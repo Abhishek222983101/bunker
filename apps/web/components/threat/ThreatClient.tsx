@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { LEVELS, ago, useLive, type ThreatData } from "@/lib/ui/live";
-import { CodeBlock, DataTag, EmptyState, H2, Panel, ProofChip, Skeleton, Tabs } from "@/components/kit";
+import { CopyButton, EmptyState, ProofChip, Skeleton, Tabs, btn } from "@/components/kit";
+import { Chip, Flow, Frame, Head, Node, VisStyles } from "@/components/check/vis";
 import { ThreatGauge } from "./ThreatGauge";
-import { LevelGlyph } from "@/components/site/ThreatChip";
 import { cn } from "@/lib/utils";
 
 const SRC_GROUP: Record<string, string> = { cisa: "Official", nsa: "Official", nist: "Official", arxiv: "Papers", iacr: "Papers", eprint: "Papers" };
@@ -13,77 +13,118 @@ const SRC_GROUP: Record<string, string> = { cisa: "Official", nsa: "Official", n
 export function ThreatClient() {
   const { data, stale, error, refresh } = useLive<ThreatData>("/api/data/threat", 20000);
   const [tab, setTab] = useState("all");
+  const [all, setAll] = useState(false);
   const items = data?.items ?? [];
   const groups = useMemo(() => {
     const g: Record<string, number> = { all: items.length };
     for (const i of items) { const k = SRC_GROUP[i.source.toLowerCase()] ?? "Other"; g[k] = (g[k] ?? 0) + 1; }
     return g;
   }, [items]);
-  const shown = items.filter((i) => tab === "all" || (SRC_GROUP[i.source.toLowerCase()] ?? "Other") === tab);
+  const filtered = items.filter((i) => tab === "all" || (SRC_GROUP[i.source.toLowerCase()] ?? "Other") === tab);
+  const shown = all ? filtered : filtered.slice(0, 8);
+  const cur = data?.current;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
-      <div className="order-2 grid content-start gap-10 lg:order-1">
-        <section>
-          <H2 sub="Real levels are the solid line. Drill levels are separate, amber and labelled, and never join the real history.">Level history</H2>
-          {!data ? <Skeleton className="h-56" /> : <History h={data.history} />}
-        </section>
-        <section>
-          <H2 sub="Every item carries its source link. Severity is the classifier's score, 0 to 2.">Evidence</H2>
-          <div className="mb-4"><Tabs value={tab} onChange={setTab} tabs={Object.entries(groups).map(([id, count]) => ({ id, label: id === "all" ? "All" : id, count }))} /></div>
-          {error && !data && <EmptyState title="Evidence did not load" action={<button onClick={() => refresh()} className="text-signal underline underline-offset-4">Retry</button>} />}
-          {data && shown.length === 0 && <EmptyState title="No evidence in this group">The watch agent has not classified any item from this source yet.</EmptyState>}
-          <ul className="grid gap-2.5">
-            {shown.map((i, n) => (
-              <li key={i.url} className="fade-up rounded-lg border border-hairline bg-surface p-4" style={{ animationDelay: `${Math.min(n, 6) * 60}ms` }}>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-muted-foreground">
-                  <span className="rounded-sm border border-hairline-strong px-1.5 font-mono uppercase">{i.source}</span>
-                  <span className={cn("font-mono", i.severity >= 2 ? "text-warn" : "")}>severity {i.severity}</span>
-                  {i.family && <span>{i.family}</span>}
-                  {i.published && <span>{new Date(i.published).toISOString().slice(0, 10)}</span>}
-                </div>
-                <a href={i.url} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex items-start gap-1.5 text-[16px] font-medium leading-6 hover:text-signal">{i.title}<ExternalLink className="mt-1.5 size-3.5 shrink-0 text-muted-foreground" /></a>
-                {i.why && <p className="mt-1 text-[14px] leading-6 text-muted-foreground">{i.why}</p>}
-                {i.paid && <p className="mt-2 text-[12.5px] text-muted-foreground">Classified by Rhizo, paid over x402: <ProofChip href={`https://hashscan.io/testnet/transaction/${encodeURIComponent(i.paid)}`} label="the payment" /></p>}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <H2 sub="What a judge can check against the primary sources.">Why this level, today</H2>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Panel title="US government, 2 Dec 2026"><p className="text-[14.5px] leading-6">ONCD, NSA and CISA: recent advances “do not present an immediate and widespread threat”, yet industry should “expeditiously upgrade”. Our watch agent classified this statement as severity 2.</p><div className="mt-3"><ProofChip href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities" label="CISA statement" /></div></Panel>
-            <Panel title="OpenAI and Anthropic, 5 Dec 2026"><p className="text-[14.5px] leading-6">The labs found weaknesses in some deployed cryptography, say they do not affect NIST&apos;s post-quantum standards, and are moving their own migration to the first half of 2027.</p><div className="mt-3"><ProofChip href="https://openai.com/index/joint-statement-recent-advances-cryptography/" label="Joint statement" /></div></Panel>
+    <div className="grid gap-16 md:gap-24">
+      <VisStyles />
+      <section className="grid gap-5">
+        <Frame label="live">
+          <ThreatGauge data={data} stale={stale} />
+        </Frame>
+        {cur && (
+          <div className="flex flex-wrap items-center gap-3" aria-label="Proofs for this level">
+            <span className="font-mono text-[13px] uppercase tracking-[0.08em] text-muted-foreground">Proof</span>
+            {cur.hcs_seq != null && <Chip href="https://hashscan.io/testnet/topic/0.0.11757064" label={`HCS threat #${cur.hcs_seq}`} kind="HashScan" />}
+            <Chip href="https://sepolia.app.ens.domains/watch.bunkerdesk.eth" label="ENS threat.level" kind="ENS app" />
+            {cur.market && <Chip href={cur.market.url} label={`Polymarket ${(cur.market.probability * 100).toFixed(1)}%`} kind="odds" />}
           </div>
-        </section>
-      </div>
-
-      <aside className="order-1 grid content-start gap-5 lg:sticky lg:top-24 lg:order-2 lg:self-start">
-        <ThreatGauge data={data} stale={stale} />
-        {data?.current.market && (
-          <Panel title="Market odds" right={<DataTag at={data.current.as_of} />}>
-            <p className="tabular text-[40px] font-medium leading-none tracking-[-0.02em]">{(data.current.market.probability * 100).toFixed(1)}%</p>
-            <p className="mt-2 text-[13.5px] leading-5 text-muted-foreground">Polymarket: a quantum computer breaks Bitcoin by end-2027. One input to the score, never a veto.</p>
-            <div className="mt-3"><ProofChip href={data.current.market.url} label="Polymarket" /></div>
-          </Panel>
         )}
-        <Panel title="What each level does" pad={false}>
-          <ul>
-            {LEVELS.map((l) => (
-              <li key={l.n} className={cn("flex gap-3 border-b border-hairline px-4 py-3 last:border-b-0", data?.current.level === l.n && "bg-brand-soft")}>
-                <LevelGlyph n={l.n} className="mt-1 size-3 shrink-0" />
-                <p className="text-[13.5px] leading-5"><b className="font-medium">{l.code} {l.label}.</b> <span className="text-muted-foreground">{l.does}</span></p>
+      </section>
+
+      <section>
+        <Head sub="Each level changes what the agents do. The lit one is today.">The level ladder</Head>
+        <Ladder level={cur?.level} />
+      </section>
+
+      <section>
+        <Head sub="Every item links to its source. Severity is the classifier's score, 0 to 2.">Evidence</Head>
+        <div className="mb-5"><Tabs value={tab} onChange={(t) => { setTab(t); setAll(false); }} tabs={Object.entries(groups).map(([id, count]) => ({ id, label: id === "all" ? "All" : id, count }))} /></div>
+        {error && !data && <EmptyState title="Evidence did not load" action={<button onClick={() => refresh()} className="text-signal underline underline-offset-4">Retry</button>} />}
+        {!data && !error && <Skeleton className="h-64" />}
+        {data && filtered.length === 0 && <EmptyState title="No evidence in this group">The watch agent has not classified any item from this source yet.</EmptyState>}
+        <ul className="overflow-hidden rounded-[2px] border border-hairline-strong bg-surface">
+          {shown.map((i) => {
+            const grp = SRC_GROUP[i.source.toLowerCase()] ?? "Other";
+            return (
+              <li key={i.url} className="grid gap-x-4 gap-y-1.5 border-b border-hairline px-4 py-4 last:border-b-0 md:grid-cols-[104px_minmax(0,1fr)_auto] md:items-start">
+                <div className="flex items-center gap-2.5">
+                  <span className={cn("rounded-[3px] border px-2 py-0.5 font-mono text-[12.5px] font-semibold uppercase", grp === "Official" ? "border-signal/50 bg-brand-soft text-signal" : "border-hairline-strong text-muted-foreground")}>{i.source}</span>
+                </div>
+                <div className="min-w-0">
+                  <a href={i.url} target="_blank" rel="noreferrer" className="inline-flex items-start gap-1.5 text-[17px] font-medium leading-6 hover:text-signal"><span className="line-clamp-2">{i.title}</span><ExternalLink className="mt-1.5 size-3.5 shrink-0 text-muted-foreground" /></a>
+                  {i.why && <p className="mt-1 line-clamp-2 text-[15px] leading-6 text-muted-foreground">{i.why}</p>}
+                  <p className="mt-1.5 text-[13.5px] text-muted-foreground">{[i.family, i.published && new Date(i.published).toISOString().slice(0, 10)].filter(Boolean).join(" · ")}{i.paid && <> · classified over x402 <ProofChip href={`https://hashscan.io/testnet/transaction/${encodeURIComponent(i.paid)}`} label="payment" className="ml-1" /></>}</p>
+                </div>
+                <div className="flex items-center gap-1.5 md:justify-end" role="img" aria-label={`severity ${i.severity} of 2`}>
+                  {[0, 1, 2].map((k) => <i key={k} className={cn("size-3 rounded-full border", k < i.severity ? (i.severity >= 2 ? "border-warn bg-warn" : "border-signal bg-signal") : "border-hairline-strong")} />)}
+                  <span className="ml-1 font-mono text-[13px] text-muted-foreground">sev {i.severity}</span>
+                </div>
               </li>
-            ))}
-          </ul>
-        </Panel>
-        <Panel title="Subscribe as an agent">
-          <p className="mb-3 text-[13.5px] leading-5 text-muted-foreground">The signed level costs $0.001 over x402.</p>
-          <CodeBlock lang="shell" code={`curl -i https://bunker-delta-two.vercel.app/api/x402/threat`} />
-        </Panel>
-        {data?.current.hcs_seq != null && <div className="flex flex-wrap gap-2"><ProofChip href="https://hashscan.io/testnet/topic/0.0.11757064" label={`HCS threat #${data.current.hcs_seq}`} /><ProofChip href="https://sepolia.app.ens.domains/watch.bunkerdesk.eth" label="ENS threat.level" /></div>}
-      </aside>
+            );
+          })}
+        </ul>
+        {filtered.length > 8 && <button onClick={() => setAll(!all)} className={btn.secondary + " mt-4"}>{all ? "Show fewer" : `Show all ${filtered.length}`}</button>}
+      </section>
+
+      <section>
+        <Head sub="Two statements from this week. A judge can check both against the primary source.">Why this level, today</Head>
+        <div className="grid gap-5 md:grid-cols-2">
+          <Frame label="US government · 2 Dec 2026">
+            <p className="font-display text-[26px] leading-[1.15] md:text-[30px]">“Do not present an immediate and widespread threat”, yet industry should “expeditiously upgrade”.</p>
+            <p className="mt-4 text-[16px] leading-7 text-muted-foreground">ONCD, NSA and CISA. Our watch agent classified it severity 2.</p>
+            <div className="mt-5"><Chip href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities" label="CISA statement" /></div>
+          </Frame>
+          <Frame label="OpenAI and Anthropic · 5 Dec 2026">
+            <p className="font-display text-[26px] leading-[1.15] md:text-[30px]">Weaknesses in some deployed crypto, none in NIST&apos;s post-quantum standards. Own migration moved to H1 2027.</p>
+            <p className="mt-4 text-[16px] leading-7 text-muted-foreground">A joint statement by the two labs.</p>
+            <div className="mt-5"><Chip href="https://openai.com/index/joint-statement-recent-advances-cryptography/" label="Joint statement" /></div>
+          </Frame>
+        </div>
+      </section>
+
+      <section>
+        <Head sub="Real levels are the solid line. Drill levels are amber, labelled, and never join the real history.">Level history</Head>
+        {!data ? <Skeleton className="h-56" /> : <History h={data.history} />}
+      </section>
+
+      <section>
+        <Frame dark label="subscribe as an agent" right={<CopyButton text="curl -i https://bunker-delta-two.vercel.app/api/x402/threat" label="Copy" className="h-8 border-white/20 bg-transparent text-white/80 hover:text-white" />}>
+          <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
+            <pre className="overflow-x-auto font-mono text-[14px] leading-7 md:text-[15px]"><code>$ curl -i https://bunker-delta-two.vercel.app/api/x402/threat{"\n"}<span className="text-[#ffb454]">HTTP/1.1 402 Payment Required</span></code></pre>
+            <p className="font-display text-[56px] leading-none">$0.001</p>
+          </div>
+        </Frame>
+      </section>
     </div>
+  );
+}
+
+function Ladder({ level }: { level?: number }) {
+  return (
+    <Frame label="example">
+      <Flow>
+        {LEVELS.map((l) => (
+          <Node key={l.n} tone={level === l.n ? undefined : undefined} active={level === l.n} className={cn("md:flex-1", level === l.n ? "border-2" : "opacity-90")}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-display text-[44px] leading-none" style={{ color: l.color }}>{l.code}</span>
+              {level === l.n && <span className="rounded-[3px] bg-ink px-2 py-0.5 font-mono text-[12px] text-bg">now</span>}
+            </div>
+            <p className="mt-1 text-[17px] font-medium" style={{ color: l.color }}>{l.label}</p>
+            <p className="mt-2 text-[15px] leading-6 text-muted-foreground">{l.does}</p>
+          </Node>
+        ))}
+      </Flow>
+    </Frame>
   );
 }
 
@@ -101,7 +142,7 @@ function History({ h }: { h: ThreatData["history"] }) {
   if (real.length) d += `H${X(t1)}`;
   const fmt = (t: number) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   return (
-    <div className="overflow-x-auto rounded-lg border border-hairline bg-surface p-3 md:p-4">
+    <div className="overflow-x-auto rounded-[2px] border border-hairline-strong bg-surface p-3 md:p-5">
       <svg viewBox={`0 0 ${W} ${H}`} className="min-w-[560px] w-full" role="img" aria-label={`Threat level history: ${real.length} real points and ${drill.length} drill points. Latest real level L${real.at(-1)?.level ?? "?"}.`}>
         {LEVELS.map((l) => (
           <g key={l.n}>
@@ -117,7 +158,7 @@ function History({ h }: { h: ThreatData["history"] }) {
         <text x={L} y={H - 8} className="fill-muted-foreground font-mono text-[11px]">{fmt(t0)}</text>
         <text x={W - R} y={H - 8} textAnchor="end" className="fill-muted-foreground font-mono text-[11px]">{fmt(t1)} (now)</text>
       </svg>
-      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[12.5px] text-muted-foreground"><span className="inline-flex items-center gap-1.5"><i className="size-2 rounded-full border-2 border-signal" /> real level</span><span className="inline-flex items-center gap-1.5"><i className="size-2 border border-dashed border-warn" /> drill, not real</span><span>Times are local.</span></p>
+      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[14px] text-muted-foreground"><span className="inline-flex items-center gap-1.5"><i className="size-2 rounded-full border-2 border-signal" /> real level</span><span className="inline-flex items-center gap-1.5"><i className="size-2 border border-dashed border-warn" /> drill, not real</span><span>Times are local.</span></p>
     </div>
   );
 }

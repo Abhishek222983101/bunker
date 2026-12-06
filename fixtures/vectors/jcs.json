@@ -1,0 +1,26 @@
+{
+  "input": {
+    "target": "example.org",
+    "grade": "C",
+    "score": 61.5,
+    "drill": true,
+    "findings": [
+      {
+        "id": "tls.rsa-2048",
+        "severity": "high",
+        "note": "RSA-2048 key exchange\n\"quantum-exposed\""
+      },
+      {
+        "id": "é-unicode",
+        "severity": "low",
+        "note": "ok"
+      }
+    ],
+    "summary": {
+      "exposed": 3,
+      "safe": 11,
+      "ratio": 0.2142857142857143
+    }
+  },
+  "canonical": "{\"drill\":true,\"findings\":[{\"id\":\"tls.rsa-2048\",\"note\":\"RSA-2048 key exchange\\n\\\"quantum-exposed\\\"\",\"severity\":\"high\"},{\"id\":\"é-unicode\",\"note\":\"ok\",\"severity\":\"low\"}],\"grade\":\"C\",\"score\":61.5,\"summary\":{\"exposed\":3,\"ratio\":0.2142857142857143,\"safe\":11},\"target\":\"example.org\"}"
+}

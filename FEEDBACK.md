@@ -21,7 +21,7 @@ Repo URL and a link to this file go in the form. The submission write-up will sa
 | 6 | Permissioned view reads | Medium | Confirmed in practice (reads need a role address) |
 | 7 | Inner `FAILED` inside a mined receipt | Medium | Pattern confirmed; no inner `FAILED` hit live |
 | 8 | No post-quantum signer option | Medium (for us) | Unchanged. PQ stays off-chain |
-| 9 | No ERC-1271 on BasicAccount | Medium (for us) | Source read; not called on the deployed vault |
+| 9 | No ERC-1271 on BasicAccount | Medium (for us) | Source read; worked around by extending (item 17, BLX-H6): our `BunkerAccount` has it, the vaults still do not |
 | 10 | Docs: stale addresses and scattered names | Low to Medium | Partly re-checked; see item |
 | 11 | Pre-signed meta-tx goes stale | **Corrected: Medium** | **Docs wrong in our version.** Bound to owner nonce and deadline, not `txCounter` |
 | 12 | `generateUnsignedMetaTransactionForNew` overwrites `nonce` | Medium | New. Workaround in code |
@@ -29,6 +29,7 @@ Repo URL and a link to this file go in the form. The submission write-up will sa
 | 14 | Grants needed on two selectors; sign and execute can't share a role | Low | New |
 | 15 | Role views return selector hashes only | Low | New |
 | 16 | An offline signer can't verify what a digest approves | Medium (for us) | New. Phone shows "Unverifiable" |
+| 17 | Extending BasicAccount (clone source, library linking, storage) | Low | New. Worked first time; see item |
 
 ### 1. 1-day minimum timelock
 - **What happened:** BasicAccount accepts a timelock of 1 to 90 days. We minted both vaults with 86,400 s. A request made with `executeWithTimeLock` sits `PENDING` for a day, so a direct approve cannot finish in a one-day build.
@@ -140,6 +141,12 @@ Repo URL and a link to this file go in the form. The submission write-up will sa
 4. Put `simulationMode: 'skip'` next to the first rejected step (item 3).
 5. A `nonce` argument on `generateUnsignedMetaTransactionForNew` (item 12).
 6. Say which Account shell has ERC-1271 (item 9).
+
+### 17. Extending BasicAccount: what worked, what was friction
+- **What worked:** `contract BunkerAccount is BasicAccount` compiled first time with the artifacts' own settings (0.8.35, viaIR, optimizer 200, osaka); adding two members cost 682 bytes (runtime 21,776 of 24,576). The `BasicFactory` artifact takes its implementation in the constructor, so a custom account needs no fork: deploy our implementation, deploy the official factory bytecode around it, `cloneBlox`. ERC-1271 was five lines on top of `owner()`. Deployed on Base Sepolia on the first run: `isValidSignature(owner sig)` returns `0x1626ba7e`, a stranger and a wrong message return `0xffffffff`. This closes item 9 for our own account (ENSIP-28 consent can now be signed by the vault).
+- **Friction:** (1) BasicAccount's constructor disables initializers, so it can only be a clone source; this is documented in the NatSpec but not on the "extend" docs page, and a direct `new` + `initialize` reverts. (2) Compiling from source needs the four library addresses (`EngineBlox` and three `*Definitions`); `linkReferences` lists them but nothing says "take them from `official-deployed-addresses.json`", and with solc-js you link the placeholders yourself. (3) A new storage variable must sit after the base layout; there is no storage-gap or namespaced-storage guidance for derived accounts. (4) The `setPqCommitment` path is owner-only and skips the timelock because adding a governed function means registering a function schema; a worked example of a custom governed function would help.
+- **Suggestion:** a short "Extending BasicAccount" page with the clone-source pattern, the library-linking recipe, and a custom governed function example; ship `isValidSignature` in BasicAccount behind the owner check.
+- **Proof:** https://sepolia.basescan.org/address/0xb87c7324004f54ABEfF58EFc16f683e05C6e3c82 (clone), set commitment https://sepolia.basescan.org/tx/0xfd2a86d12a5822cd8c91a4be41d28176c1c517a15ff05eebad3bf81e2500d85f.
 
 ## Build notes
 One row per session. The full timeline with every link is in [`docs/05-sponsors/bloxchain/SESSION-LOG.md`](docs/05-sponsors/bloxchain/SESSION-LOG.md).

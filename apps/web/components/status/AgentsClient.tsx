@@ -1,6 +1,6 @@
 "use client";
-import { ArrowRight } from "lucide-react";
-import { DataTag, EmptyState, H2, Panel, ProofChip, Skeleton, Stat } from "@/components/kit";
+import { DataTag, EmptyState, ProofChip, Skeleton } from "@/components/kit";
+import { Chip, Flow, Frame, Head, Node, VisStyles } from "@/components/check/vis";
 import { ago, useLive, usd } from "@/lib/ui/live";
 import { cn } from "@/lib/utils";
 
@@ -20,73 +20,68 @@ export function AgentsClient() {
   if (error && !d) return <EmptyState title="Agent data did not load" />;
   if (!d) return <div className="grid gap-4"><Skeleton className="h-48" /><Skeleton className="h-64" /></div>;
   return (
-    <div className="grid gap-12">
+    <div className="grid gap-16 md:gap-24"><VisStyles />
       <section>
-        <H2 sub="Each agent is one graph: observe, reason, policy gate, act, record. The lit node is where its last run ended.">Four agents, one loop</H2>
-        <div className="grid gap-3">
+        <Head sub="Each agent is one graph: observe, reason, policy gate, act, record. The lit node is where its last run ended.">Four agents, one loop</Head>
+        <div className="grid gap-5">
           {d.graphs.map((g) => (
-            <div key={g.agent} className="fade-up rounded-lg border border-hairline bg-surface p-4 md:p-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-[19px] font-medium">{g.agent} <span className="ml-2 font-mono text-[12px] font-normal text-muted-foreground">{g.llm ? "uses an LLM" : "no LLM, on purpose"}</span></p>
-                <DataTag at={g.current?.finished_at} stale={stale} />
-              </div>
-              <p className="mt-1 text-[14px] leading-6 text-muted-foreground">{g.role}</p>
-              <ol className="mt-4 flex flex-wrap items-center gap-1.5">
-                {g.nodes.map((n, i) => (
-                  <li key={n} className="flex items-center gap-1.5">
-                    <span className={cn("rounded-sm border px-2 py-1 font-mono text-[12px] transition-colors", g.current?.node === n ? "border-signal bg-brand-soft text-signal" : "border-hairline-strong text-muted-foreground")}>{n}</span>
-                    {i < g.nodes.length - 1 && <ArrowRight className="size-3 text-muted-foreground" />}
-                  </li>
-                ))}
-              </ol>
-              <dl className="mt-4 grid grid-cols-3 gap-3 text-[13px]">
-                <div><dt className="text-muted-foreground">Runs, 24 h</dt><dd className="tabular font-mono text-[16px]">{g.runs_24h}</dd></div>
-                <div><dt className="text-muted-foreground">Failed</dt><dd className={cn("tabular font-mono text-[16px]", g.failed_24h && "text-risk")}>{g.failed_24h}</dd></div>
-                <div><dt className="text-muted-foreground">Paid calls</dt><dd className="tabular font-mono text-[16px]">{g.paid_calls_24h}</dd></div>
+            <Frame key={g.agent} label={g.llm ? "uses an LLM" : "no LLM, on purpose"} right={<DataTag at={g.current?.finished_at} stale={stale} />}>
+              <p className="font-display text-[36px] leading-none md:text-[44px]">{g.agent}</p>
+              <p className="mt-2 max-w-[60ch] text-[16px] leading-7 text-muted-foreground">{g.role}</p>
+              <Flow className="mt-6">
+                {g.nodes.map((n) => {
+                  const on = g.current?.node === n;
+                  return <Node key={n} active={on} tone={on ? "brand" : undefined} className={cn("md:flex-1 md:text-center", on && "border-2 bg-brand-soft")}><span className={cn("font-mono text-[15px]", on ? "font-semibold text-signal" : "text-muted-foreground")}>{on && <i className="bk-pulse mr-2 inline-block size-2 rounded-full bg-signal align-middle" />}{n}</span></Node>;
+                })}
+              </Flow>
+              <dl className="mt-6 grid grid-cols-3 gap-3">
+                <div><dt className="text-[14px] text-muted-foreground">Runs, 24 h</dt><dd className="tabular font-display text-[40px] leading-none">{g.runs_24h}</dd></div>
+                <div><dt className="text-[14px] text-muted-foreground">Failed</dt><dd className={cn("tabular font-display text-[40px] leading-none", g.failed_24h && "text-risk")}>{g.failed_24h}</dd></div>
+                <div><dt className="text-[14px] text-muted-foreground">Paid calls</dt><dd className="tabular font-display text-[40px] leading-none">{g.paid_calls_24h}</dd></div>
               </dl>
-              {g.last?.proposal && <p className="mt-3 border-t border-hairline pt-3 text-[13px] text-muted-foreground">Last proposal: <span className="text-ink">{g.last.proposal.action}</span>, {g.last.proposal.reason}. Policy: {g.last.verdict?.allowed ? "allowed" : "refused"} ({g.last.verdict?.rule}).</p>}
-            </div>
+              {g.last?.proposal && <p className="mt-5 border-t border-hairline pt-4 text-[15px] leading-6 text-muted-foreground">Last proposal: <span className="text-ink">{g.last.proposal.action}</span>, {g.last.proposal.reason}. Policy: <b className={g.last.verdict?.allowed ? "text-good" : "text-risk"}>{g.last.verdict?.allowed ? "allowed" : "refused"}</b> ({g.last.verdict?.rule}).</p>}
+            </Frame>
           ))}
         </div>
       </section>
 
       <section>
-        <H2 sub="A policy gate sits before every transfer. When an agent proposed something outside the committed list, the gate refused it. These are real refusals.">Refused by the gate</H2>
+        <Head sub="A policy gate sits before every transfer. When an agent proposed something outside the committed list, the gate refused it. These are real refusals.">Refused by the gate</Head>
         {d.refusals.length === 0 ? <EmptyState title="No refusals yet">Nothing proposed has hit the gate.</EmptyState> : (
           <ul className="grid gap-2.5">{d.refusals.map((r) => (
-            <li key={r.at} className="rounded-lg border border-good/30 bg-good-soft px-4 py-3 text-[14px] leading-6"><span className="font-mono text-[12.5px] text-good">refused · {r.rule}</span> <span className="text-muted-foreground">{ago(r.at)} · {r.agent} · {r.tool}</span><p>{r.detail}</p></li>
+            <li key={r.at} className="rounded-[3px] border border-good/40 bg-good-soft px-4 py-3.5 text-[16px] leading-7"><span className="font-mono text-[13.5px] text-good">refused · {r.rule}</span> <span className="text-muted-foreground">{ago(r.at)} · {r.agent} · {r.tool}</span><p>{r.detail}</p></li>
           ))}</ul>
         )}
       </section>
 
       <div className="grid gap-8 lg:grid-cols-2">
         <section>
-          <H2>What it bought</H2>
+          <Head>What it bought</Head>
           {d.purchases.length === 0 ? <EmptyState title="No purchases yet" /> : d.purchases.map((p) => (
-            <Panel key={p.tx} title={`${p.agent} bought a data feed`} right={<ProofChip href={`https://hashscan.io/testnet/transaction/${encodeURIComponent(p.tx)}`} label="payment" />}>
-              <p className="text-[14px] leading-6">{p.reason}</p><p className="mt-2 font-mono text-[12px] text-muted-foreground">{p.url} · {Number(p.amount) / 1e6} USDC · decided by {p.decidedBy} · {ago(p.at)}</p>
-            </Panel>
+            <Frame key={p.tx} label={`${p.agent} bought a data feed`} right={<ProofChip href={`https://hashscan.io/testnet/transaction/${encodeURIComponent(p.tx)}`} label="payment" />}>
+              <p className="text-[16px] leading-7">{p.reason}</p><p className="mt-2 font-mono text-[12px] text-muted-foreground">{p.url} · {Number(p.amount) / 1e6} USDC · decided by {p.decidedBy} · {ago(p.at)}</p>
+            </Frame>
           ))}
         </section>
         <section>
-          <H2>Scored decisions</H2>
-          {d.scores.length === 0 ? <EmptyState title="Nothing scored yet" /> : <ul className="grid gap-2.5">{d.scores.map((s) => <li key={s.decision_id} className="rounded-lg border border-hairline bg-surface px-4 py-3 text-[14px]"><span className="font-mono text-[12.5px] text-muted-foreground">{s.agent} · score {s.score} · {ago(s.at)}</span><p>{s.note}</p></li>)}</ul>}
+          <Head>Scored decisions</Head>
+          {d.scores.length === 0 ? <EmptyState title="Nothing scored yet" /> : <ul className="grid gap-2.5">{d.scores.map((s) => <li key={s.decision_id} className="rounded-[3px] border border-hairline-strong bg-surface px-4 py-3.5 text-[16px] leading-7"><span className="font-mono text-[13.5px] text-muted-foreground">{s.agent} · score {s.score} · {ago(s.at)}</span><p>{s.note}</p></li>)}</ul>}
         </section>
       </div>
 
       <section>
-        <H2 sub="Prices follow measured cost. An agent changed one price, with its reason posted on HCS.">Pricing that adapts</H2>
+        <Head sub="Prices follow measured cost. An agent changed one price, with its reason posted on HCS.">Pricing that adapts</Head>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {d.economics.unit.map((u) => <Stat key={u.service} label={`${u.service}, margin`} value={`${Math.round(u.margin * 100)}%`} sub={`${usd(Number(u.price) / 1e6, 4)} price, ${usd(Number(u.cost) / 1e6, 4)} cost. ${u.basis}`} />)}
+          {d.economics.unit.map((u) => <Frame key={u.service} label={u.service}><p className="tabular font-display text-[56px] leading-none">{Math.round(u.margin * 100)}%</p><p className="mt-1 text-[14px] text-muted-foreground">margin</p><p className="mt-3 text-[14px] leading-5 text-muted-foreground">{usd(Number(u.price) / 1e6, 4)} price, {usd(Number(u.cost) / 1e6, 4)} cost</p></Frame>)}
         </div>
-        {d.economics.adaptations.map((a) => <p key={a.at} className="mt-4 rounded-lg border border-hairline bg-surface px-4 py-3 text-[14px] leading-6"><b className="font-medium">{a.service}: {Number(a.from) / 1e6} to {Number(a.to) / 1e6} USDC.</b> {a.reason} <span className="text-muted-foreground">({ago(a.at)})</span></p>)}
-        <p className="mt-4 text-[13.5px] text-muted-foreground">Break-even: about {d.economics.break_even.checks_per_day} Checks a day cover {usd(d.economics.break_even.fixed_per_day_usd)} fixed daily cost at {usd(d.economics.break_even.margin_per_check_usd, 4)} margin each.</p>
+        {d.economics.adaptations.map((a) => <p key={a.at} className="mt-4 rounded-[3px] border border-hairline-strong bg-surface px-4 py-3.5 text-[16px] leading-7"><b className="font-medium">{a.service}: {Number(a.from) / 1e6} to {Number(a.to) / 1e6} USDC.</b> {a.reason} <span className="text-muted-foreground">({ago(a.at)})</span></p>)}
+        <p className="mt-4 text-[15px] text-muted-foreground">Break-even: about {d.economics.break_even.checks_per_day} Checks a day cover {usd(d.economics.break_even.fixed_per_day_usd)} fixed daily cost at {usd(d.economics.break_even.margin_per_check_usd, 4)} margin each.</p>
       </section>
 
       <section>
-        <H2>Recent runs</H2>
-        <div className="overflow-hidden rounded-lg border border-hairline bg-surface"><ul>{d.recent_runs.slice(0, 12).map((r) => (
-          <li key={r.id} className="grid grid-cols-[70px_1fr_auto] items-center gap-3 border-b border-hairline px-4 py-2.5 text-[13px] last:border-b-0"><span className="font-medium">{r.agent}</span><span className="truncate font-mono text-[12px] text-muted-foreground">{r.trigger} → {r.node}</span><span className={cn("font-mono text-[12px]", r.status === "done" ? "text-good" : "text-warn")}>{r.status} · {ago(r.started_at)}</span></li>
+        <Head>Recent runs</Head>
+        <div className="overflow-hidden rounded-[2px] border border-hairline-strong bg-surface"><ul>{d.recent_runs.slice(0, 12).map((r) => (
+          <li key={r.id} className="grid grid-cols-[80px_1fr_auto] items-center gap-3 border-b border-hairline px-4 py-3 text-[15px] last:border-b-0"><span className="font-medium">{r.agent}</span><span className="truncate font-mono text-[13.5px] text-muted-foreground">{r.trigger} → {r.node}</span><span className={cn("font-mono text-[13.5px]", r.status === "done" ? "text-good" : "text-warn")}>{r.status} · {ago(r.started_at)}</span></li>
         ))}</ul></div>
       </section>
     </div>

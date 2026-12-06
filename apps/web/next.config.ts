@@ -40,6 +40,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/docs/:path*.md", destination: "/docs-md/:path*" }];
   },
+  // Sponsor showcases moved from /how/<sponsor> to /<sponsor>.
+  async redirects() {
+    return ["hedera", "ens", "bloxchain"].map((s) => ({ source: `/how/${s}`, destination: `/${s}`, permanent: true }));
+  },
   async headers() {
     return [
       {

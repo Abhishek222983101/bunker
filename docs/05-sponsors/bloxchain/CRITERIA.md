@@ -134,7 +134,7 @@ These apply to every prize. Most are submission-time steps for the owner and the
 #### BLX-H6
 
 - **Criterion (verbatim):** "Extending an Account contract is optional and not required to win."
-- **Status:** ✅ By design: official BasicAccount clones only; the prize says extending is optional.
-- **How we meet it:** Not extended: official BasicAccount clones only
-- **Proof:** none yet
+- **Status:** ✅ Done, although optional: the vaults themselves are official BasicAccount clones, and `contracts/BunkerAccount.sol` extends BasicAccount as a separate, additional account.
+- **How we meet it:** `BunkerAccount is BasicAccount` (inherited, not forked) adds ERC-1271 `isValidSignature` (valid for the OWNER's signature) and an owner-set `pqCommitment` with a `PqCommitmentSet` event. BasicAccount's constructor disables initializers, so it is a clone source: we deploy it, build the official `BasicFactory` bytecode around it, and `cloneBlox` a clone.
+- **Proof:** [BunkerAccount clone](https://sepolia.basescan.org/address/0xb87c7324004f54ABEfF58EFc16f683e05C6e3c82), [set pqCommitment tx](https://sepolia.basescan.org/tx/0xfd2a86d12a5822cd8c91a4be41d28176c1c517a15ff05eebad3bf81e2500d85f)
 

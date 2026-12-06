@@ -122,7 +122,10 @@
     font-variation-settings: "ROND" 12;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    font-size: 16px;
+    line-height: 1.6;
   }
+  @media (min-width: 768px) { body { font-size: 17px; } }
   button { cursor: pointer; }
 }
 
@@ -180,3 +183,22 @@ main#main { animation: fade-up 300ms var(--ease) both; }
 .prose-bk .not-prose li::before { display: none; }
 /* Grid items may shrink below their content width, so wide children scroll inside their own box instead of the page. */
 .grid > * { min-width: 0; }
+
+/* ---- Landing (UI-A): section rhythm, headline scale, motion ---- */
+.sec-pad { padding-block: 72px; }
+@media (min-width: 768px) { .sec-pad { padding-block: 112px; } }
+.h-xl { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; line-height: 0.98; font-size: clamp(44px, 9vw, 88px); }
+.h-lg { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.015em; line-height: 1; font-size: clamp(38px, 6.4vw, 68px); }
+.lead { font-size: 18px; line-height: 1.55; color: var(--ink-muted); }
+@media (min-width: 768px) { .lead { font-size: 20px; } }
+@keyframes coin-run { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(var(--run, 120px)); opacity: 0; } }
+.coin-run { animation: coin-run 1.4s linear infinite; }
+@keyframes scan-y { 0% { top: 0; } 100% { top: calc(100% - 2px); } }
+.scan-y { animation: scan-y 1.6s ease-in-out infinite alternate; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+.pop-in { animation: pop-in 380ms var(--ease) both; }
+@keyframes shake-x { 0%, 100% { transform: none; } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.shake-x { animation: shake-x 0.35s ease-in-out 2; }
+.reveal-pre { opacity: 0; transform: translateY(14px); }
+.reveal-in { opacity: 1; transform: none; transition: opacity 420ms var(--ease), transform 420ms var(--ease); }
+@media (prefers-reduced-motion: reduce) { .reveal-pre { opacity: 1; transform: none; } .coin-run, .scan-y { animation: none; } }

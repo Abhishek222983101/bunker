@@ -72,3 +72,9 @@ Owner steps for the real-phone cancel on camera (drill attacker's withdrawal, RE
 3. Phone (airplane mode): Bunker Key, PIN, **Scan a request**. It reads "Unverifiable" and `Pending request #N`; hold to cancel (under a second). Animated QR appears.
 4. Laptop: Capture a window (scrcpy) to read it. Result: "Cancelled by the phone" with the BaseScan link.
 5. Record: `pnpm tsx scripts/setup/record-p2.ts "row|BLX-H4|base-sepolia||<basescan cancel tx url>|Real phone (Bunker Key, offline) cancelled the drill attacker's pending withdrawal #N on the Bunker Vault via meta-cancel; vault checked the signature on-chain" && pnpm proofs:sync`.
+
+## P9b UI redesign (6 Dec, lane C)
+
+- `/ceremony`: animated explainer (laptop, offline phone, three signatures, animated QR, verify, Hedera schedule 1 of 2, guard at L3, vault to sealed-1), proof strip (schedule 0.0.11759370, HCS message 8), three path cards: Watch it (`public/ceremony/recording.mp4` if present, else looping replay of the real run), Try it without a phone (`components/ceremony/VirtualPhone.tsx`, SIMULATION, throwaway keys, same sign/verify code, never submits), Run it for real (existing logic, mode cards, phone mock, "How the laptop reads the phone": camera, scrcpy 4-step, paste). A captured pairing code now shows an amber hint instead of the red mismatch. Emits `bunker:step-done`.
+- `/key`: home is one huge "Scan a request" button with "Paired with this laptop"; "Show pairing code" moved under "Settings / pair again". SW cache is `bunker-key-v3`.
+- `/drill`: DRILL banner, animated architecture diagram driven by `/api/data/drill`, "Replay last drill".

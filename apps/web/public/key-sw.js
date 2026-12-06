@@ -1,6 +1,6 @@
 // Bunker Key service worker: precaches the /key route so the app opens in airplane mode.
 // The asset list is written by scripts/ops/key-precache.ts into /key-precache.json after `next build`.
-const CACHE = "bunker-key-v2";
+const CACHE = "bunker-key-v3";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

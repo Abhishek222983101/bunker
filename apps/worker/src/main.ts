@@ -42,6 +42,10 @@ every(10 * 60_000, 30_000, () => void runner.wake("desk", "timer:books"));
 every(6 * 3600_000, 6 * 3600_000, () => void runner.wake("desk", "timer:pricing"));
 every(5 * 60_000, 45_000, () => void runner.wake("guard", "timer:guard"));
 every(10 * 60_000, 60_000, () => void runner.wake("cfo", "timer:cfo"));
+// Smart DCA (SDA-H3): checked every 30 min; pacing (6 h apart, 4 a day, kv cfo.caps tighten-only) decides if a tranche runs. A skipped check costs nothing on chain.
+every(30 * 60_000, 5 * 60_000, () => void runner.wake("cfo", "timer:dca"));
+// LP range guard (P7.7 fallback): free while no position is open; exits for real when the trigger fires (cfo/lpguard.ts).
+every(5 * 60_000, 75_000, () => void runner.wake("cfo", "timer:lp"));
 setInterval(beat, 30_000);
 
 async function loop() {

@@ -8,3 +8,4 @@ export * from "./requests.ts";
 export * from "./lockdown.ts";
 export { formatEther, parseEther, getAddress, isAddress, keccak256, toHex } from "viem";
 export type { Address, Hex, PublicClient, WalletClient } from "viem";
+export * from "./extend.ts";

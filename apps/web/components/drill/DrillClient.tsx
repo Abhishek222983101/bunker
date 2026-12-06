@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, X, Loader2, Minus, UserRound } from "lucide-react";
+import { Check, X, Loader2, Minus, UserRound, Lock, Phone, RotateCcw } from "lucide-react";
+import "./drill.css";
 import { toast } from "sonner";
 import { DataTag, EmptyState, H2, Panel, ProofChip, Skeleton } from "@/components/kit";
 import { ago, useLive } from "@/lib/ui/live";
@@ -11,6 +12,57 @@ type Attempt = { id: string; attempt: string; chain: string; expected: string; r
 type Drill = { as_of: string; active: boolean; level: { real: number | null; shown: number | null }; steps: Step[]; attacker: Attempt[]; call: { status: string; at?: string } };
 const SERVER = ["level", "rotate", "tighten", "exit"];
 const CHAINS = [["hedera", "Hedera"], ["base", "Base Sepolia"], ["ens", "ENS Sepolia"]] as const;
+
+const ORDER = ["level", "rotate", "tighten", "exit", "lockdown", "ens", "alert", "owner-cancel", "regrow"];
+const NODE_STEPS = { gauge: ["level", "rotate", "tighten"], exit: ["exit"], fleet: ["lockdown", "owner-cancel"], ens: ["ens"], phone: ["alert"], regrow: ["regrow"] } as const;
+
+function Corners() { return <><i className="c tl" /><i className="c tr" /><i className="c bl" /><i className="c br" /></>; }
+
+/** Animated architecture diagram: lights up from the polled drill data, or from a local replay (labelled). */
+function Diagram({ d }: { d: Drill }) {
+  const [rp, setRp] = useState<number | null>(null); // replay index into ORDER
+  useEffect(() => {
+    if (rp === null) return;
+    if (rp > ORDER.length) { setRp(null); return; }
+    const t = window.setTimeout(() => setRp((v) => (v === null ? null : v + 1)), 1300);
+    return () => window.clearTimeout(t);
+  }, [rp]);
+  const status = (id: string): Step["status"] => {
+    if (rp !== null) { const i = ORDER.indexOf(id); return i < rp ? "done" : i === rp ? "running" : "idle"; }
+    return d.steps.find((x) => x.id === id)?.status ?? "idle";
+  };
+  const group = (ids: readonly string[]): Step["status"] => {
+    const ss = ids.map(status);
+    return ss.every((x) => x === "done") ? "done" : ss.includes("failed") ? "failed" : ss.includes("running") ? "running" : ss.includes("needs_owner") ? "needs_owner" : ss.some((x) => x === "done") ? "running" : "idle";
+  };
+  const level = status("level") === "done" ? 3 : (d.level.shown ?? d.level.real ?? 0);
+  const gs = group(NODE_STEPS.gauge), ex = status("exit"), fl = group(NODE_STEPS.fleet), en = status("ens"), ph = status("alert"), rg = status("regrow");
+  const lockOn = status("lockdown") === "done";
+  const none = d.steps.every((x) => x.status === "idle");
+  return (
+    <div className="dx-panel dx-diagram" data-testid="drill-diagram"><Corners />
+      <div className="dx-head">
+        <div><p className="dx-tag">{rp !== null ? "REPLAY, illustrative order" : none ? "Idle: no drill running" : d.active ? "LIVE DRILL" : "Last drill"}</p>
+          <p className="dx-big" style={{ marginTop: 6 }}>Quantum scare, step by step</p></div>
+        <button className="dx-btn" onClick={() => setRp(0)} data-testid="replay"><RotateCcw className="mr-1.5 inline size-3.5" aria-hidden />Replay {none ? "the drill" : "last drill"}</button>
+      </div>
+      <div className="dx-grid">
+        <div className="dx-node w4" data-s={gs}><h4>1. Threat gauge</h4>
+          <div className="dx-gauge" aria-label={`Threat level ${level}`}>{[0, 1, 2, 3].map((l) => <span key={l} data-on={l <= level ? 1 : 0} data-hot={l === 3 && level >= 3 ? 1 : 0}>L{l}</span>)}</div>
+          <p className="s">DRILL · real L{d.level.real ?? "?"}, shown L{level}</p></div>
+        <div className="dx-node w4" data-s={ex}><h4>2. Guard fires the exit (Hedera)</h4>
+          <div className="dx-move"><span className="a" data-on={ex === "done" ? 0 : 1}>vault A</span><span className="dx-rail"><i data-go={ex === "running" || ex === "done" ? 1 : 0} /></span><span className="a" data-on={ex === "done" ? 1 : 0}>sealed-1 B</span></div>
+          <p className="s">{ex === "done" ? "funds moved A to B" : ex === "running" ? "moving..." : "waiting for level 3"}</p></div>
+        <div className="dx-node w4" data-s={fl}><h4>3. Bloxchain fleet</h4>
+          <div className="dx-locks">{[0, 1, 2, 3].map((i) => <span key={i} className="dx-lock" data-on={lockOn ? 1 : 0}><Lock className="size-4" aria-hidden /></span>)}</div>
+          <p className="s">{lockOn ? "fleet locked" : "open"}{status("owner-cancel") === "done" ? " · attacker's request cancelled by the owner's phone" : ""}</p></div>
+        <div className="dx-node w4" data-s={en}><h4>4. ENS status</h4><span className="dx-ens" data-on={en === "done" ? 1 : 0}>pq.status = {en === "done" ? "evacuating" : "ok"}</span><p className="s">{en === "done" ? "flipped on-chain" : "unchanged"}</p></div>
+        <div className="dx-node w4" data-s={ph}><h4><span className="dx-ring" data-go={ph === "running" || ph === "done" ? 1 : 0}><Phone className="size-4" aria-hidden /></span> 5. Owner&apos;s phone rings</h4><p className="s">{d.call.status === "idle" && ph !== "done" ? "not called" : ph === "done" ? "called" : d.call.status}</p></div>
+        <div className="dx-node w4" data-s={rg}><h4>6. Guard identity regrown</h4><p className="s">{rg === "done" ? "pq.key revealed, next committed" : "pending"}</p></div>
+      </div>
+    </div>
+  );
+}
 
 export function DrillClient() {
   const { data: d, error, refresh } = useLive<Drill>("/api/data/drill", 3000);
@@ -31,9 +83,11 @@ export function DrillClient() {
   const done = d.steps.filter((s) => s.status === "done").length;
   return (
     <div className="grid gap-10">
-      <div className="rounded-lg border border-warn/50 bg-warn-soft px-4 py-3 text-[14px] text-warn" role="status">
-        <b className="font-semibold">DRILL.</b> {d.active ? "A drill is active. Everything below is labelled and carries drill: true." : "No drill is running. This is the last drill result."} Real threat level: {d.level.real != null ? `L${d.level.real}` : "unknown"}, shown: {d.level.shown != null ? `L${d.level.shown}` : "unknown"}.
+      <div className="dx-banner" role="status">
+        <b>DRILL</b>
+        <span>{d.active ? "A drill is active. Everything below is labelled and carries drill: true." : "No drill is running. This is the last drill result."} Real threat level: {d.level.real != null ? `L${d.level.real}` : "unknown"}, shown: {d.level.shown != null ? `L${d.level.shown}` : "unknown"}. Nothing here is mixed into real data.</span>
       </div>
+      <Diagram d={d} />
 
       <section>
         <H2 sub="The attacker holds the old key. Each step below is something that has to happen, and each links to its proof.">The drill, step by step</H2>
@@ -57,9 +111,9 @@ export function DrillClient() {
       </section>
 
       <section>
-        <H2 sub="The attacker's attempts, one column per chain. Rejected is good: it means the system worked.">Attacker attempts</H2>
+        <H2 sub="DRILL: five attempts with the old key, one column per chain. Rejected is good: it means the system worked.">Attacker attempts</H2>
         {d.attacker.length === 0 ? <EmptyState title="No attempts yet">Run the attacker from the laptop: pnpm tsx scripts/demo/drill-attacker.ts --all. Results appear here as they land, each with its revert transaction.</EmptyState> : (
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="dx-att">
             {CHAINS.map(([k, label]) => (
               <Panel key={k} title={label} right={<DataTag kind="drill" />} pad={false}>
                 <ul>{d.attacker.filter((a) => a.chain.toLowerCase().startsWith(k)).map((a, i) => {

@@ -204,9 +204,10 @@
   {
     "id": "MPA-H3",
     "title": "Runs without top-ups after the seed",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://bunker-delta-two.vercel.app/books",
+    "chain": "hedera",
+    "status": "done",
+    "note": "no owner top-ups after the seed (books: topups_after_seed 0, definition in /api/data/books topups); internal rebalances between our own agents (0.1 USDC watch to cfo) are labelled internal and excluded from revenue, cost and top-ups"
   },
   {
     "id": "MPA-H4",
@@ -402,9 +403,47 @@
   {
     "id": "SDA-H3",
     "title": "Smart DCA idea (optional)",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/15",
+    "chain": "hedera",
+    "status": "done",
+    "note": "Smart DCA: de-risk tranches at real L2 sized by threat level x pool/Chainlink volatility, capped by kv cfo.caps, slippage under 1%, three real HBAR to USDC swaps on SaucerSwap V2 (0.25 HBAR each, 25 s to 3 min apart), each a PQ-signed decision of kind cfo.dca on the HCS decisions topic; one drill-labelled L0 accumulate tranche (USDC to HBAR) proves the other direction. Runs on a worker timer",
+    "links": [
+      {
+        "label": "tranche 1 swap",
+        "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796557197.721466850",
+        "chain": "hedera"
+      },
+      {
+        "label": "tranche 1 decision on HCS",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/14",
+        "chain": "hedera"
+      },
+      {
+        "label": "tranche 2 swap",
+        "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796557406.022062261",
+        "chain": "hedera"
+      },
+      {
+        "label": "tranche 3 swap",
+        "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796557570.569008019",
+        "chain": "hedera"
+      },
+      {
+        "label": "tranche 3 decision on HCS",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/16",
+        "chain": "hedera"
+      },
+      {
+        "label": "drill L0 accumulate swap (USDC to HBAR, drill: true)",
+        "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796557641.375000483",
+        "chain": "hedera"
+      },
+      {
+        "label": "drill accumulate decision on HCS",
+        "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/17",
+        "chain": "hedera"
+      }
+    ]
   },
   {
     "id": "ENS-Q1",
@@ -742,9 +781,10 @@
   {
     "id": "BLX-Q4",
     "title": "Root FEEDBACK.md and feedback form",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "url": "https://github.com/Abhishek222983101/bunker/blob/main/FEEDBACK.md",
+    "chain": "github",
+    "status": "done",
+    "note": "Root FEEDBACK.md (17 items with repro and BaseScan links) and the Bloxchain Builder Feedback form submitted by the owner on 6 Dec 2026"
   },
   {
     "id": "BLX-H1",
@@ -881,9 +921,10 @@
   },
   {
     "id": "BLX-H6",
-    "title": "Extending an Account contract (not used)",
-    "url": null,
-    "chain": null,
-    "status": "planned"
+    "title": "Extending an Account contract (BunkerAccount)",
+    "url": "https://sepolia.basescan.org/address/0xb87c7324004f54ABEfF58EFc16f683e05C6e3c82",
+    "chain": "base-sepolia",
+    "status": "done",
+    "note": "BunkerAccount extends BasicAccount: ERC-1271 owner signature -> 0x1626ba7e, stranger -> 0xffffffff, pqCommitment set (tx https://sepolia.basescan.org/tx/0xfd2a86d12a5822cd8c91a4be41d28176c1c517a15ff05eebad3bf81e2500d85f)"
   }
 ]

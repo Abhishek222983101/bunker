@@ -3,10 +3,16 @@
 // /ceremony: the laptop half of an offline approval (P6.2, P6.5). Request QR out, animated signature QR in, server verifies and submits.
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { Check, Copy, ExternalLink } from "lucide-react";
+import { Camera, Check, ClipboardPaste, Copy, ExternalLink, MonitorSmartphone, Smartphone, FlaskConical, Clapperboard, KeyRound } from "lucide-react";
 import { makeScanDecoder, type ScanState } from "@/lib/ur";
 import "./ceremony.css";
 import { PageHeader } from "@/components/kit";
+import { Explainer } from "@/components/ceremony/Explainer";
+import { CornerPanel, HASH } from "@/components/ceremony/Frame";
+import { PhoneMock, type Guide } from "@/components/ceremony/PhoneMock";
+import { VirtualPhone } from "@/components/ceremony/VirtualPhone";
+import { WatchIt } from "@/components/ceremony/WatchIt";
+import "@/components/ceremony/ceremony-ui.css";
 
 type ReadBarcodes = typeof import("zxing-wasm/reader").readBarcodes;
 type Req = { id: string; qr: string; bytes: number; exp: number; summary: string; request_hash: string; kind: string };
@@ -20,6 +26,9 @@ const SCAN_MS = 1000 / 15;
 const mmss = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const clock = () => new Date().toLocaleTimeString("en-GB", { hour12: false });
 const b64 = (u: Uint8Array) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+const looksLikePairing = (b: Uint8Array) => { try { const t = new TextDecoder().decode(b.subarray(0, 400)); return t.trimStart().startsWith("{") && (t.includes('"key_id"') || t.includes('"secp256k1_pub"')); } catch { return false; } };
+const isResponse = (b: Uint8Array) => b.length > 4 && b[0] === 0x42 && b[1] === 0x4b && b[2] === 0x52 && b[3] === 0x31; // "BKR1"
+const PAIR_HINT = "That is the phone's pairing code, not a response. On the phone tap Back, then Scan a request.";
 const hashBlocks = (h: string) => h.slice(0, 24).replace(/(.{8})/g, "$1 ").trim();
 
 export default function Ceremony() {
@@ -44,6 +53,8 @@ export default function Ceremony() {
   const [log, setLog] = useState<Array<{ t: string; m: string }>>([]);
   const [paste, setPaste] = useState("");
   const [copied, setCopied] = useState(false);
+  const [hint, setHint] = useState<string | null>(null);
+  const [path, setPath] = useState<"watch" | "try" | "real">("watch");
 
   const qrRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -61,6 +72,8 @@ export default function Ceremony() {
   const say = useCallback((m: string) => setLog((l) => [{ t: clock(), m }, ...l].slice(0, 40)), []);
 
   useEffect(() => { setToken(sessionStorage.getItem("bunker.op") ?? ""); }, []);
+  useEffect(() => { const h = window.location.hash.replace("#", ""); if (h === "try" || h === "real" || h === "watch") setPath(h); }, []);
+  useEffect(() => { if (result) window.dispatchEvent(new CustomEvent("bunker:step-done")); }, [result]);
   useEffect(() => { setNow(Date.now()); const id = window.setInterval(() => setNow(Date.now()), 250); return () => window.clearInterval(id); }, []);
 
   const expired = !!req && now > req.exp;
@@ -98,7 +111,7 @@ export default function Ceremony() {
   }, [say, token]);
 
   const newRequest = useCallback(async () => {
-    setError(null); setResult(null); setFired(null); setScan(null); setElapsed(null); setStalled(false);
+    setError(null); setResult(null); setFired(null); setScan(null); setElapsed(null); setStalled(false); setHint(null);
     stop();
     sessionStorage.setItem("bunker.op", token);
     setBusy("request");
@@ -126,13 +139,16 @@ export default function Ceremony() {
   }, [api, say, stop]);
 
   const feed = useCallback((text: string) => {
+    if (text.trim().startsWith("{")) { setHint(text.includes('"kind"') ? "That is the laptop's own request code. Point at the phone's screen, not this one." : "That code is not a Bunker response."); lastProgress.current = performance.now(); return; }
     const st = decRef.current.receive(text);
     setScan(st);
     lastProgress.current = performance.now();
     setStalled(false);
     if (st.complete) {
       const bytes = decRef.current.result();
-      if (bytes) { setElapsed(Math.round(performance.now() - startRef.current)); void submit(bytes); }
+      if (bytes && looksLikePairing(bytes)) { decRef.current = makeScanDecoder(); setScan(null); setHint(PAIR_HINT); return; }
+      if (bytes && !isResponse(bytes)) { decRef.current = makeScanDecoder(); setScan(null); setHint("That code is not a Bunker response. On the phone tap Scan a request, approve, then show the animated code."); return; }
+      if (bytes) { setHint(null); setElapsed(Math.round(performance.now() - startRef.current)); void submit(bytes); }
     }
   }, [submit]);
 
@@ -197,41 +213,97 @@ export default function Ceremony() {
   const stepState = (i: number) => (result && !result.ok && i >= 2 ? (i === 2 ? "failed" : "upcoming") : (i < step || (i === 3 && !!fired?.executed)) ? "done" : i === step ? "current" : "upcoming");
   const sizeMax = 7856;
 
+  const mode: "exit" | "cancel" | "approve" | "proposal" = kind === "exit.commit" ? "exit" : kind === "proposal" ? "proposal" : op === "cancel" ? "cancel" : "approve";
+  const pickMode = (m: "exit" | "cancel" | "proposal") => {
+    if (m === "exit") setKind("exit.commit");
+    else if (m === "proposal") setKind("proposal");
+    else { setKind("blox.review"); setOp("cancel"); setTarget("pending"); }
+  };
+  const guide: Guide = result ? 5 : busy === "submit" ? 4 : scan && scan.received > 0 ? 3 : req ? (scanning ? 2 : 1) : 0;
+  const GSTEPS: Array<[string, string, string]> = [
+    ["Laptop", "Pick what to approve, press Show request", "A code appears on this screen. It is valid for about three minutes."],
+    ["Phone", "Tap Scan a request", "Open Bunker Key, enter the PIN, tap the big blue button, point at the code."],
+    ["Phone", "Hold to approve", "Read the amount and where it goes. Hold the button for one second."],
+    ["Laptop", "Read the phone's animated code", "Choose how: camera, mirror the phone, or paste. See below."],
+    ["Laptop", "Verifying three signatures", "ECDSA, ML-DSA-65 and SLH-DSA are checked against the paired keys."],
+    ["Chain", "Result, with links that open", "Schedule on HashScan, or the cancel on BaseScan."],
+  ];
+  const gState = (i: number) => (i < guide ? "done" : i === guide ? "current" : "upcoming");
+  const paths: Array<["watch" | "try" | "real", string, string, string, string, React.ReactNode]> = [
+    ["watch", "A", "Watch it", "The real run, from the owner's own phone, in under a minute. No setup.", "Nothing to install", <Clapperboard key="i" size={18} aria-hidden />],
+    ["try", "B", "Try it without a phone", "A virtual phone in this tab approves a request. The laptop verifies all three signatures.", "Simulation", <FlaskConical key="i" size={18} aria-hidden />],
+    ["real", "C", "Run it for real", "Owner only. Needs the operator token and the paired phone. Touches Hedera testnet.", "Owner", <KeyRound key="i" size={18} aria-hidden />],
+  ];
+
   return (
     <>
-    <PageHeader eyebrow="Ceremony" title="Approve with the Bunker Key">The laptop shows one QR. The phone, offline, approves it. The laptop verifies three kinds of signature before anything touches a chain.</PageHeader>
+    <PageHeader eyebrow="Ceremony" title="Your phone approves. Offline.">The laptop shows a code. The phone, in airplane mode, signs it three ways. The laptop checks all three before anything touches a chain.</PageHeader>
     <div className="cer">
       <div className="cer-wrap">
 
-        <div className="cer-grid">
-          <section className="cer-left" aria-label="Ceremony steps">
-            <ol className="cer-steps" aria-label="Progress">
-              {["Request", "Scan the phone", "Verify", "Result"].map((n, i) => (
-                <li key={n} data-s={stepState(i)} aria-current={stepState(i) === "current" ? "step" : undefined}>
-                  <i style={stepState(i) === "current" && i === 1 && scanning ? { width: `${pct}%` } : stepState(i) === "current" ? { width: i === 3 ? "60%" : "35%" } : undefined} />
-                  <span className="n">{i + 1}</span>{n}
-                </li>
-              ))}
-            </ol>
+        <Explainer />
 
-            <div className="cer-frame cer-pad" style={{ marginTop: 20 }}>
+        <CornerPanel className="cx-proof" data-testid="proof-strip">
+          <div><p className="k">Proof it works</p><p className="v">Executed</p><p style={{ margin: "6px 0 0" }}><span className="st"><Check size={14} aria-hidden /> real phone, real testnet</span></p></div>
+          <div><p className="k">Schedule</p><p className="v cx-mono" style={{ fontSize: 20, fontFamily: "var(--f-mono)" }}>{HASH.schedule}</p><a href={HASH.scheduleUrl} target="_blank" rel="noreferrer">HashScan, executed ↗</a></div>
+          <div><p className="k">Ceremony record</p><p className="v">HCS<small>message 8</small></p><a href={HASH.hcsUrl} target="_blank" rel="noreferrer">Topic 0.0.11757074 ↗</a></div>
+          <div><p className="k">Signature sizes</p><p className="v" style={{ fontSize: 20 }}>64 + 3,309 + 7,856<small>B</small></p><span className="cer-small">ECDSA, ML-DSA-65, SLH-DSA</span><p style={{ margin: "6px 0 0" }}><a href={HASH.pendingUrl} target="_blank" rel="noreferrer">Second phone-signed schedule {HASH.pending} ↗</a></p></div>
+        </CornerPanel>
+
+        <section className="cx-sec" aria-label="Choose a path">
+          <p className="cx-eyebrow">Pick one</p>
+          <h2 className="cx-h" style={{ marginTop: 8 }}>Three ways in.</h2>
+          <div className="cx-paths" role="group" aria-label="Paths">
+            {paths.map(([id, n, t, d, tag, icon]) => (
+              <button key={id} className="cx-panel cx-dots cx-path" aria-pressed={path === id} onClick={() => setPath(id)} data-testid={`path-${id}`}>
+                <i className="cx-c tl" /><i className="cx-c tr" /><i className="cx-c bl" /><i className="cx-c br" />
+                <span className="n">{n}</span><span className="t">{t}</span><span className="d">{d}</span>
+                <span className="tag" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>{icon}{tag}</span>
+                <span className="go">{path === id ? "Showing below" : "Open"} ↓</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {path === "watch" && <WatchIt />}
+        {path === "try" && <VirtualPhone />}
+
+        {path === "real" && (
+        <CornerPanel className="cx-realwrap" style={{ marginTop: 24, padding: 22 }} dots={false}>
+          <p className="cx-eyebrow">Run it for real</p>
+          <h2 className="cx-h" style={{ marginTop: 8 }}>What do you want the phone to approve?</h2>
+          <div className="cx-modes" role="group" aria-label="What to approve">
+            <button className="cx-mode" aria-pressed={mode === "exit"} onClick={() => pickMode("exit")}><span className="t">Approve an exit</span><span className="d">Move funds from the vault to sealed-1. The guard fires it later.</span></button>
+            <button className="cx-mode" aria-pressed={mode === "cancel" || mode === "approve"} onClick={() => pickMode("cancel")}><span className="t">Cancel the attacker&apos;s request</span><span className="d">Review a pending Bloxchain withdrawal and cancel it from the phone.</span></button>
+            <button className="cx-mode" aria-pressed={mode === "proposal"} onClick={() => pickMode("proposal")}><span className="t">Treasury proposal</span><span className="d">A vault to treasury transfer. Not an exit, so the phone asks you to type to confirm.</span></button>
+            <button className="cx-mode" disabled title="Runs in the drill"><span className="t">Rotate to the next key</span><span className="d">Runs inside the drill, step &ldquo;regrow&rdquo;. No separate ceremony.</span></button>
+          </div>
+
+          <div className="cx-guide" style={{ marginTop: 26 }}>
+            <div>
+              <ol className="cx-gsteps" aria-label="Steps">
+                {GSTEPS.map(([who, t, d], i) => (
+                  <li key={t} data-s={gState(i)} aria-current={gState(i) === "current" ? "step" : undefined}>
+                    <span className="b">{gState(i) === "done" ? <Check size={16} aria-hidden /> : i + 1}</span>
+                    <span><span className="who">{who}</span><br /><span className="t">{t}</span><br /><span className="d">{d}</span></span>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="cer-frame cer-pad" style={{ marginTop: 20 }}>
               {/* 1. Request */}
               {!req || step === 0 ? (
                 <div>
-                  <h2 className="cer-h2">1. Show the request</h2>
+                  <h2 className="cer-h2">Show the request</h2>
                   <p className="cer-small" style={{ marginTop: 6 }}>Builds a transaction the phone can read in plain words. It stays valid for about three minutes.</p>
                   <div className="cer-row" style={{ marginTop: 20 }}>
-                    <div className="cer-seg" role="group" aria-label="Request type">
-                      <button aria-pressed={kind === "exit.commit"} onClick={() => setKind("exit.commit")}>Exit to sealed-1</button>
-                      <button aria-pressed={kind === "proposal"} onClick={() => setKind("proposal")}>Treasury proposal</button>
-                      <button aria-pressed={kind === "blox.review"} onClick={() => setKind("blox.review")}>Review a withdrawal</button>
-                    </div>
-                    {kind === "blox.review" ? (
+                    {kind === "blox.review" && (
                       <div className="cer-seg" role="group" aria-label="Decision to ask for">
                         <button aria-pressed={op === "cancel"} onClick={() => setOp("cancel")}>Ask to cancel</button>
                         <button aria-pressed={op === "approve"} onClick={() => setOp("approve")}>Ask to approve</button>
                       </div>
-                    ) : (
+                    )}
+                    {kind !== "blox.review" && (
                     <label className="cer-field" style={{ width: 120 }}>Amount (HBAR)
                       <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
                     </label>)}
@@ -268,7 +340,7 @@ export default function Ceremony() {
                     </div>
                   )}
                   <div style={{ marginTop: 20 }}>
-                    <button className="cer-btn cer-primary" disabled={!token || busy === "request" || (kind === "blox.review" && target === "pending" && !txId)} onClick={newRequest} data-testid="show-request">{busy === "request" ? "Building" : "Show request"}</button>
+                    <button className="cer-btn cer-primary" style={{ minHeight: 56, fontSize: 17 }} disabled={!token || busy === "request" || (kind === "blox.review" && target === "pending" && !txId)} onClick={newRequest} data-testid="show-request">{busy === "request" ? "Building" : "Show request"}</button>
                   </div>
                   {error && <p className="cer-err" role="alert">{error}</p>}
                 </div>
@@ -277,7 +349,7 @@ export default function Ceremony() {
               {/* QR + scan */}
               {req && step >= 1 && step < 3 && (
                 <div>
-                  <h2 className="cer-h2">{step === 1 ? "1. Hold the phone to this code" : "2. Reading the phone"}</h2>
+                  <h2 className="cer-h2">{step === 1 ? "Hold the phone to this code" : "Reading the phone"}</h2>
                   <p className="cer-small" style={{ marginTop: 6 }} data-testid="req-summary">{req.summary}</p>
                   <div className="cer-qr" data-expired={expired ? 1 : 0}>
                     <canvas ref={qrRef} role="img" aria-label="Request code" data-testid="req-qr" />
@@ -286,8 +358,8 @@ export default function Ceremony() {
                   <div className="cer-timer" data-low={left < 30_000 ? 1 : 0} role="timer"><span className="cer-dot" aria-hidden />{expired ? "Expired" : `Window closes in ${mmss(left)}`}</div>
                   <div className="cer-bar" aria-hidden><i style={{ width: `${Math.max(0, Math.min(100, (left / total) * 100))}%` }} /></div>
 
-                  <h2 className="cer-h2" style={{ marginTop: 32 }}>2. Scan the phone</h2>
-                  <p className="cer-small" style={{ marginTop: 6 }}>After the phone signs it shows an animated code. No webcam? Mirror the phone first (<span className="cer-mono">scrcpy</span> over USB), then press <b>Capture a window</b> and pick the scrcpy window.</p>
+                  <h2 className="cer-h2" style={{ marginTop: 32 }}>How the laptop reads the phone</h2>
+                  <p className="cer-small" style={{ marginTop: 6 }}>After the phone signs it shows an animated code. Pick one way to read it.</p>
                   <div className="cer-scan">
                     <video ref={videoRef} muted playsInline aria-label="Scanner preview" />
                     {!scanning && <div className="ph">{busy === "submit" ? "Code read." : "The preview appears here."}</div>}
@@ -306,23 +378,36 @@ export default function Ceremony() {
                       <span className="cer-mono">{pct}%{elapsed != null ? ` in ${(elapsed / 1000).toFixed(1)} s` : ""}</span>
                     </div>
                     <div className="bar" aria-hidden><i style={{ width: `${pct}%` }} /></div>
-                    {scanning && stalled && <p className="cer-small" style={{ marginTop: 8, color: "var(--warn)" }}>{scan ? "Nothing new for 5 s. Keep the phone code in view and raise its brightness." : "No code found in this picture. Pick the scrcpy window that mirrors the phone, not this browser tab."}</p>}
+                    {scanning && stalled && !hint && <p className="cer-small" style={{ marginTop: 8, color: "var(--warn)" }}>{scan ? "Nothing new for 5 s. Keep the phone code in view and raise its brightness." : "No code found in this picture. Pick the scrcpy window that mirrors the phone, not this browser tab."}</p>}
                   </div>
-                  <div className="cer-row" style={{ marginTop: 16 }}>
-                    {!scanning ? (
-                      <>
-                        <button className="cer-btn cer-primary" onClick={() => begin("window")} disabled={expired || busy === "submit"} data-testid="scan-window">Capture a window</button>
-                        <button className="cer-btn cer-secondary" onClick={() => begin("camera")} disabled={expired || busy === "submit"}>Use the camera</button>
-                      </>
-                    ) : <button className="cer-btn cer-secondary" onClick={stop}>Stop</button>}
+                  {hint && <p className="cx-hint" role="status" data-testid="scan-hint">{hint}</p>}
+
+                  <div className="cx-howread">
+                    <div className="cx-panel cx-opt"><i className="cx-c tl" /><i className="cx-c br" />
+                      <h4><Camera size={20} aria-hidden /> Use the camera</h4>
+                      <p>Point the laptop webcam at the phone screen. Raise the phone brightness.</p>
+                      {!scanning ? <button className="cer-btn cer-secondary" onClick={() => begin("camera")} disabled={expired || busy === "submit"}>Use the camera</button> : <button className="cer-btn cer-secondary" onClick={stop}>Stop</button>}
+                    </div>
+                    <div className="cx-panel cx-opt"><i className="cx-c tl" /><i className="cx-c br" />
+                      <h4><MonitorSmartphone size={20} aria-hidden /> Mirror the phone</h4>
+                      <ol>
+                        <li>Phone: Settings, Developer options, turn on <b>USB debugging</b>.</li>
+                        <li>Plug the phone into the laptop by USB.</li>
+                        <li>Run <code>adb devices</code>: the phone is listed.</li>
+                        <li>Run <code>scrcpy</code>: the phone screen opens in a window.</li>
+                      </ol>
+                      <p>Then press the button and pick the <b>scrcpy window</b>.</p>
+                      {!scanning ? <button className="cer-btn cer-primary" onClick={() => begin("window")} disabled={expired || busy === "submit"} data-testid="scan-window">Capture a window</button> : <button className="cer-btn cer-secondary" onClick={stop}>Stop</button>}
+                    </div>
+                    <div className="cx-panel cx-opt"><i className="cx-c tl" /><i className="cx-c br" />
+                      <h4><ClipboardPaste size={20} aria-hidden /> Paste the text</h4>
+                      <p>One <code>ur:bytes</code> line per fragment, copied from the phone.</p>
+                      <label className="cer-field"><span className="cer-small">Response text</span>
+                        <textarea value={paste} onChange={(e) => setPaste(e.target.value)} spellCheck={false} />
+                      </label>
+                      <button className="cer-btn cer-secondary" onClick={() => paste.split(/\s+/).filter(Boolean).forEach(feed)} disabled={!paste.trim()}>Read text</button>
+                    </div>
                   </div>
-                  <details style={{ marginTop: 16 }}>
-                    <summary className="cer-small" style={{ cursor: "pointer" }}>Paste the response text instead</summary>
-                    <label className="cer-field" style={{ marginTop: 8 }}>One ur:bytes line per fragment
-                      <textarea value={paste} onChange={(e) => setPaste(e.target.value)} spellCheck={false} />
-                    </label>
-                    <button className="cer-btn cer-secondary" style={{ marginTop: 8 }} onClick={() => paste.split(/\s+/).filter(Boolean).forEach(feed)} disabled={!paste.trim()}>Read text</button>
-                  </details>
                   {error && <p className="cer-err" role="alert">{error}</p>}
                 </div>
               )}
@@ -330,7 +415,7 @@ export default function Ceremony() {
               {/* 3. Verify + 4. Result */}
               {(step === 2 || step === 3) && (
                 <div style={{ marginTop: step === 3 ? 0 : 32 }}>
-                  <h2 className="cer-h2">3. Verify</h2>
+                  <h2 className="cer-h2">Verify</h2>
                   <p className="cer-small" style={{ marginTop: 6 }}>Three signature families, checked against the keys paired with this phone.</p>
                   <ul className="cer-sigs" data-testid="sigs">
                     {([
@@ -359,11 +444,11 @@ export default function Ceremony() {
 
               {step === 3 && result && (
                 <div style={{ marginTop: 32 }}>
-                  <h2 className="cer-h2">4. Result</h2>
+                  <h2 className="cer-h2">Result</h2>
                   {result.ok ? (
                     <div className="cer-result" data-tone={fired?.executed ? "good" : undefined} style={{ marginTop: 16 }} data-testid="result" role="status">
-                      <h3 className="cer-h3">{result.blox ? (result.blox.status === "CANCELLED" ? "Cancelled by the phone" : "Approved by the phone: " + result.blox.status) : fired?.executed ? "Executed: the funds moved to sealed-1" : "Signed. Waiting for the guard"}</h3>
-                      <p className="cer-small" style={{ marginTop: 6, color: "var(--ink)" }}>
+                      <h3 className="cer-h3" style={{ fontSize: 24, lineHeight: "30px" }}>{result.blox ? (result.blox.status === "CANCELLED" ? "Cancelled by the phone" : "Approved by the phone: " + result.blox.status) : fired?.executed ? "Executed: the funds moved to sealed-1" : "Signed. Waiting for the guard"}</h3>
+                      <p className="cer-small" style={{ marginTop: 6, color: "var(--ink)", fontSize: 16, lineHeight: "24px" }}>
                         {result.blox
                           ? `The vault checked the phone's signature on-chain and the pending request ended ${result.blox.status}. The agent that asked for it could not review its own request.`
                           : fired?.executed
@@ -385,39 +470,43 @@ export default function Ceremony() {
                     </div>
                   ) : (
                     <div className="cer-result" data-tone="risk" style={{ marginTop: 16 }} role="alert" data-testid="result-error">
-                      <h3 className="cer-h3" style={{ color: "var(--risk)" }}>{result.status === "denied" ? "The phone denied this request" : "Stopped. Nothing was sent to the chain."}</h3>
-                      <p className="cer-small" style={{ marginTop: 6, color: "var(--ink)" }}>{result.error}</p>
+                      <h3 className="cer-h3" style={{ color: "var(--risk)", fontSize: 24, lineHeight: "30px" }}>{result.status === "denied" ? "The phone denied this request" : "Stopped. Nothing was sent to the chain."}</h3>
+                      <p className="cer-small" style={{ marginTop: 6, color: "var(--ink)", fontSize: 16, lineHeight: "24px" }}>{result.error}</p>
                     </div>
                   )}
-                  <div style={{ marginTop: 20 }}><button className="cer-btn cer-secondary" onClick={() => { setReq(null); setResult(null); setFired(null); setScan(null); }}>Start another</button></div>
+                  <div style={{ marginTop: 20 }}><button className="cer-btn cer-secondary" onClick={() => { setReq(null); setResult(null); setFired(null); setScan(null); setHint(null); }}>Start another</button></div>
                   {error && <p className="cer-err" role="alert">{error}</p>}
                 </div>
               )}
+              </div>
             </div>
-          </section>
 
-          <aside className="cer-right" aria-label="Details and log">
-            <div className="cer-frame cer-pad">
-              <h2 className="cer-h3">Request details</h2>
-              {req ? (
-                <dl className="cer-dl">
-                  <div><dt>Type</dt><dd>{req.kind === "exit.commit" ? "Exit commit" : req.kind === "blox.review" ? "Bloxchain review" : "Treasury proposal"}</dd></div>
-                  <div><dt>Request</dt><dd className="cer-mono" title={req.request_hash}>{hashBlocks(req.request_hash)}</dd></div>
-                  <div><dt>Size</dt><dd className="cer-mono">{req.bytes} B in one code</dd></div>
-                  <div><dt>{req.kind === "blox.review" ? "Chain" : "Paid by"}</dt><dd>{req.kind === "blox.review" ? "Base Sepolia, broadcast by the requester role" : "desk, never the guard or a vault key (D35)"}</dd></div>
-                  <div><dt>Destination</dt><dd>{req.kind === "exit.commit" ? "A sealed account the phone derived. The laptop never sees its key." : "An account outside the exit list. The phone asks for typed confirmation."}</dd></div>
-                  <div><dt>Copy</dt><dd><button className="cer-btn cer-secondary" style={{ minHeight: 32, padding: "0 10px", fontSize: 13 }} onClick={() => navigator.clipboard.writeText(req.qr).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}>{copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}{copied ? "Copied" : "Request text"}</button></dd></div>
-                </dl>
-              ) : <p className="cer-small" style={{ marginTop: 8 }}>No request yet. Show one to see its hash, size and who pays.</p>}
-            </div>
-            <div className="cer-frame cer-pad" style={{ marginTop: 24 }}>
-              <h2 className="cer-h3">Ceremony log</h2>
-              {log.length ? (
-                <ul className="cer-log" aria-live="polite" data-testid="log">{log.map((l, i) => <li key={i}><time>{l.t}</time><span>{l.m}</span></li>)}</ul>
-              ) : <p className="cer-small" style={{ marginTop: 8 }}>Events appear here as the ceremony runs.</p>}
-            </div>
-          </aside>
-        </div>
+            <aside className="cx-sticky" aria-label="Phone, details and log">
+              <p className="cx-eyebrow" style={{ textAlign: "center", marginBottom: 10 }}><Smartphone size={13} aria-hidden style={{ verticalAlign: "-2px" }} /> The phone should show</p>
+              <PhoneMock g={guide} kind={mode} />
+              <div className="cer-frame cer-pad" style={{ marginTop: 24 }}>
+                <h2 className="cer-h3">Request details</h2>
+                {req ? (
+                  <dl className="cer-dl">
+                    <div><dt>Type</dt><dd>{req.kind === "exit.commit" ? "Exit commit" : req.kind === "blox.review" ? "Bloxchain review" : "Treasury proposal"}</dd></div>
+                    <div><dt>Request</dt><dd className="cer-mono" title={req.request_hash}>{hashBlocks(req.request_hash)}</dd></div>
+                    <div><dt>Size</dt><dd className="cer-mono">{req.bytes} B in one code</dd></div>
+                    <div><dt>{req.kind === "blox.review" ? "Chain" : "Paid by"}</dt><dd>{req.kind === "blox.review" ? "Base Sepolia, broadcast by the requester role" : "desk, never the guard or a vault key (D35)"}</dd></div>
+                    <div><dt>Destination</dt><dd>{req.kind === "exit.commit" ? "A sealed account the phone derived. The laptop never sees its key." : "An account outside the exit list. The phone asks for typed confirmation."}</dd></div>
+                    <div><dt>Copy</dt><dd><button className="cer-btn cer-secondary" style={{ minHeight: 32, padding: "0 10px", fontSize: 13 }} onClick={() => navigator.clipboard.writeText(req.qr).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}>{copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}{copied ? "Copied" : "Request text"}</button></dd></div>
+                  </dl>
+                ) : <p className="cer-small" style={{ marginTop: 8 }}>No request yet. Show one to see its hash, size and who pays.</p>}
+              </div>
+              <div className="cer-frame cer-pad" style={{ marginTop: 24 }}>
+                <h2 className="cer-h3">Ceremony log</h2>
+                {log.length ? (
+                  <ul className="cer-log" aria-live="polite" data-testid="log">{log.map((l, i) => <li key={i}><time>{l.t}</time><span>{l.m}</span></li>)}</ul>
+                ) : <p className="cer-small" style={{ marginTop: 8 }}>Events appear here as the ceremony runs.</p>}
+              </div>
+            </aside>
+          </div>
+        </CornerPanel>
+        )}
         <p className="cer-proof cer-small">Every step ends in a link that opens: the schedule and the guard&apos;s signature on HashScan, the ceremony record on HCS.</p>
       </div>
     </div>

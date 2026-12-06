@@ -11,6 +11,8 @@ import { takeSnapshot, type Snapshot } from "./snapshot.ts";
 import { buildOptions, liquidationTrigger, naiveRule, rejectedOf, type Option } from "./options.ts";
 import { PROMPT_SHA256, decide, promptInput } from "./decide.ts";
 import { executeAction } from "./execute.ts";
+import { runDcaTranche } from "./dca.ts";
+import { runLpGuard } from "./lpguard.ts";
 import { newId, recordDecision, type DecisionRecord } from "./record.ts";
 
 const live = new Map<string, { snap: Snapshot; options: Option[]; level: number; caps: Caps; drillLevel: boolean; forced: string | null; naive: string; levelSource: string }>();
@@ -37,13 +39,17 @@ export const cfoSpec: AgentSpec = {
     const [last] = await ctx.db.select().from(kv).where(eq(kv.key, "cfo.last_level"));
     const changed = (last?.value as { level?: number } | undefined)?.level !== level;
     const manual = /^(manual|drill)/.test(s.trigger);
-    const mode = manual || guardHit || (s.trigger.startsWith("hcs:threat") && changed) ? "decide" : "observe";
+    const dca = /^(timer|manual):dca/.test(s.trigger);
+    const lp = /^(timer|manual):lp/.test(s.trigger);
+    const mode = lp ? "lp" : dca ? "dca" : manual || guardHit || (s.trigger.startsWith("hcs:threat") && changed) ? "decide" : "observe";
     live.set(ctx.runId, { snap, options, level, caps, drillLevel: drill, forced: guardHit && !manual ? "liquidation_guard" : null, naive: naiveRule(level, snap), levelSource });
     return { observation: { mode, level, levelSource, hf: snap.bonzo.hf, hbar: Number(snap.balances.hbar) / 1e8, usdc5449: Number(snap.balances.usdcDefi) / 1e6, guardHit, scenario: ev.scenario ?? null }, log: [`observe: level L${level} (${levelSource}); mode ${mode}${guardHit ? "; liquidation guard tripped" : ""}`] };
   },
 
   async reason(ctx, s) {
     const l = live.get(ctx.runId);
+    if (l && s.observation.mode === "lp") return { proposal: { action: "LP_GUARD", reason: "range guard check on the open V2 position (deterministic, no paid call)", params: {} }, log: ["reason: LP range guard (no LLM)"] };
+    if (l && s.observation.mode === "dca") return { proposal: { action: "DCA", reason: "scheduled DCA tranche (deterministic sizing, no paid call)", params: {} }, log: ["reason: DCA tranche (no LLM)"] };
     if (!l || s.observation.mode !== "decide") return { proposal: null, log: ["reason: observing only (no event worth a paid decision)"] };
     const input = promptInput(l.snap, l.level, l.options, s.trigger, l.caps);
     const r = await decide(ctx.db, input);
@@ -60,6 +66,14 @@ export const cfoSpec: AgentSpec = {
     const pr = (p.params ?? {}) as { pct?: number; expected_effect?: string; confidence?: number; llm?: boolean; model?: string | null; paymentTx?: string | null };
     const cfo = await asAgent("cfo", ctx.db);
     try {
+      if (p.action === "LP_GUARD") {
+        const r = await runLpGuard(ctx.db, cfo, { trigger: s.trigger });
+        return { result: r.skipped ? { lp: "no exit", reason: r.skipped } : { lp: "exited", decisionId: r.decisionId, trigger: r.verdict?.trigger, txs: r.txs, hcs: r.hcs, error: r.error ?? null }, log: [r.skipped ? `act: LP guard no exit (${r.skipped})` : `act: LP guard EXIT ${r.verdict?.trigger}; HCS seq ${r.hcs?.seq}`] };
+      }
+      if (p.action === "DCA") {
+        const r = await runDcaTranche(ctx.db, cfo, { trigger: s.trigger, runId: ctx.runId });
+        return { result: r.skipped ? { dca: "skipped", reason: r.skipped } : { decisionId: r.decisionId, dca: r.plan.mode, txs: r.txs, hcs: r.hcs, error: r.error ?? null }, log: [r.skipped ? `act: DCA skipped (${r.skipped})` : `act: DCA ${r.plan.mode}${r.txs?.length ? ` (${r.txs.length} tx)` : ""}; HCS seq ${r.hcs?.seq}`] };
+      }
       const out = await executeAction(ctx.db, cfo, { action: p.action, asset: p.asset, amountPct: pr.pct ?? 0, level: l.level, caps: l.caps, drillLevel: l.drillLevel });
       const pol = out.policy;
       const chosen = pol.allowed ? pol.action : "HOLD";

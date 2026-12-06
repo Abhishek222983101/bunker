@@ -11,6 +11,10 @@ const routerAbi = parseAbi([
   "function unwrapWHBAR(uint256 minAmount, address recipient) payable",
   "function multicall(bytes[] data) payable returns (bytes[] results)",
 ]);
+// Gas limits were tested at 300k/150k: the charged fee did not move (0.339 HBAR at a 1.2M limit, 0.341 at 300k; fee follows gas USED, ~196k)
+// [OBSERVED 6 Dec], so the original generous limits are kept (no revert risk) and the cost lever is fewer, fee-efficient swaps (cfo/dca.ts).
+export const SWAP_GAS = 1_200_000;
+export const APPROVE_GAS = 800_000;
 const erc20Abi = parseAbi(["function approve(address spender, uint256 amount) returns (bool)"]);
 
 /** tokenIn(20) | fee(3) | tokenOut(20). */
@@ -39,12 +43,12 @@ export async function swapHbarForUsdc(client: Client, o: { recipientEvm: Hex; am
   const swap = encodeFunctionData({ abi: routerAbi, functionName: "exactInput", args: [{ path: PATH_HBAR_TO_USDC, recipient: o.recipientEvm, deadline, amountIn: o.amountInTinybars, amountOutMinimum: o.minOut }] });
   const refund = encodeFunctionData({ abi: routerAbi, functionName: "refundETH" });
   const data = encodeFunctionData({ abi: routerAbi, functionName: "multicall", args: [[swap, refund]] });
-  return execute(client, { contractId: IDS.swapRouter, data, gas: 1_200_000, payableTinybars: o.amountInTinybars });
+  return execute(client, { contractId: IDS.swapRouter, data, gas: SWAP_GAS, payableTinybars: o.amountInTinybars });
 }
 
 /** ERC-20 (HTS facade) approve of the router. */
 export const approveRouter = (client: Client, token: "usdc", amount: bigint) =>
-  execute(client, { contractId: IDS.usdcDefi, data: encodeFunctionData({ abi: erc20Abi, functionName: "approve", args: [EVM.swapRouter, amount] }), gas: 800_000 });
+  execute(client, { contractId: IDS.usdcDefi, data: encodeFunctionData({ abi: erc20Abi, functionName: "approve", args: [EVM.swapRouter, amount] }), gas: APPROVE_GAS });
 
 /** USDC (5449) → WHBAR → unwrapped to HBAR for the agent: multicall[exactInput(recipient=router), unwrapWHBAR]. Needs a prior approve. */
 export async function swapUsdcForHbar(client: Client, o: { recipientEvm: Hex; amountIn: bigint; minOut: bigint; deadlineSec?: number }): Promise<ExecResult> {
@@ -52,5 +56,5 @@ export async function swapUsdcForHbar(client: Client, o: { recipientEvm: Hex; am
   const swap = encodeFunctionData({ abi: routerAbi, functionName: "exactInput", args: [{ path: PATH_USDC_TO_HBAR, recipient: EVM.swapRouter, deadline, amountIn: o.amountIn, amountOutMinimum: o.minOut }] });
   const unwrap = encodeFunctionData({ abi: routerAbi, functionName: "unwrapWHBAR", args: [o.minOut, o.recipientEvm] });
   const data = encodeFunctionData({ abi: routerAbi, functionName: "multicall", args: [[swap, unwrap]] });
-  return execute(client, { contractId: IDS.swapRouter, data, gas: 1_200_000 });
+  return execute(client, { contractId: IDS.swapRouter, data, gas: SWAP_GAS });
 }

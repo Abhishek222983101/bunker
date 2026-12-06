@@ -10,3 +10,5 @@ import { registerAgent } from "../runtime/runs.ts";
 import { cfoSpec } from "./graph.ts";
 /** Replaces the observer placeholder. Call before registerDefaultGraphs() (which keeps an already-registered graph). */
 export const registerCfo = () => registerAgent(cfoSpec);
+export * from "./dca.ts";
+export * from "./lpguard.ts";

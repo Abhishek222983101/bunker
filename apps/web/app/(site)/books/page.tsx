@@ -9,7 +9,7 @@ export default function BooksPage() {
     <>
       <PageHeader eyebrow="Books" title="What the desk earned and spent."
         actions={<LinkButton href="https://hashscan.io/testnet/account/0.0.11757048" external variant="secondary">Open the desk on HashScan</LinkButton>}>
-        Outside buyers and our own accounts are kept apart. Only outside buyers count as revenue.
+        Only outside buyers count as revenue.
       </PageHeader>
       <Section><BooksClient /></Section>
     </>

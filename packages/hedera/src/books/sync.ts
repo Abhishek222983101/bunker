@@ -8,6 +8,8 @@ import { AGENTS, OWNER_SOURCES, BLOCKY402, RHIZO } from "../constants.ts";
 import { classifyTx, type ClassifyCtx, type Line } from "./classify.ts";
 import { MirrorSchemas } from "../mirror/index.ts";
 
+/** kv: transaction id -> transaction name for network-fee lines (lets the operating P&L tell setup, drills and treasury from recurring fees). */
+export const NAMES_KEY = "books.txnames";
 const cursorKey = (a: string) => `books.cursor.${a}`;
 
 export async function syncBooks(db: Db, m: Mirror = defaultMirror()): Promise<{ lines: number; accounts: number }> {
@@ -25,6 +27,9 @@ export async function syncBooks(db: Db, m: Mirror = defaultMirror()): Promise<{ 
     paidOut: new Set(pout.filter((p) => p.tx).map((p) => toMirrorTxId(p.tx!))),
   };
   let total = 0;
+  const [nm] = await db.select().from(kv).where(eq(kv.key, NAMES_KEY));
+  const names = { ...((nm?.value ?? {}) as Record<string, string>) };
+  let namesDirty = false;
   for (const account of agentIds) {
     const [cur] = await db.select().from(kv).where(eq(kv.key, cursorKey(account)));
     const after = (cur?.value as { ts?: string } | undefined)?.ts;
@@ -32,7 +37,9 @@ export async function syncBooks(db: Db, m: Mirror = defaultMirror()): Promise<{ 
     let last = after;
     for await (const raw of m.transactions(account, { after, order: "asc", max: 2_000 })) {
       const tx = MirrorSchemas.Transaction.parse(raw);
-      lines.push(...classifyTx(tx, account, ctx));
+      const ls = classifyTx(tx, account, ctx);
+      lines.push(...ls);
+      if (ls.some((l) => l.category === "cost.network") && names[tx.transaction_id] !== tx.name) { names[tx.transaction_id] = tx.name; namesDirty = true; }
       last = tx.consensus_timestamp;
     }
     for (let i = 0; i < lines.length; i += 200) {
@@ -41,6 +48,7 @@ export async function syncBooks(db: Db, m: Mirror = defaultMirror()): Promise<{ 
     if (last && last !== after) await db.insert(kv).values({ key: cursorKey(account), value: { ts: last } }).onConflictDoUpdate({ target: kv.key, set: { value: { ts: last } } });
     total += lines.length;
   }
+  if (namesDirty) await db.insert(kv).values({ key: NAMES_KEY, value: names }).onConflictDoUpdate({ target: kv.key, set: { value: names } });
   await classifyCounterparties(db, m, ours);
   return { lines: total, accounts: agentIds.length };
 }

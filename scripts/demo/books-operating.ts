@@ -1,0 +1,20 @@
+// Free: prints totals vs the operating block from the live ledger (same pure functions the /api/data/books route uses).
+import "../lib/env.ts";
+import { eq } from "drizzle-orm";
+import { db, counterparties, decisions, kv, ledgerLines } from "@bunker/db";
+import { NAMES_KEY, operating, totals } from "@bunker/hedera/books";
+import { usdPerHbar, toMirrorTxId } from "@bunker/hedera/mirror";
+import { readRegistry } from "@bunker/hedera/registry";
+import { OWNER_SOURCES } from "@bunker/hedera/constants";
+const d = db();
+const [rows, cps, reg, rate, nm, dd] = await Promise.all([d.select().from(ledgerLines), d.select().from(counterparties), readRegistry(d), usdPerHbar(), d.select().from(kv).where(eq(kv.key, NAMES_KEY)), d.select({ llm: decisions.llmRaw }).from(decisions).where(eq(decisions.drill, true))]);
+const cm = new Map(cps.map((c) => [c.account, c.class]));
+const classOf = (cp: string | null) => (cp ? ((cm.get(cp) as "outside" | "ours" | undefined) ?? "unknown") : "unknown") as "outside" | "ours" | "unknown";
+const L = rows.map((r) => ({ ...r, amount: BigInt(r.amount) }));
+const t = totals(L, { classOf, ownerSources: new Set(Object.values(OWNER_SOURCES)), booksOpenAt: reg.booksOpenAt ?? null, usdPerHbar: rate, spendableUsd: 10 });
+const drillTx = new Set(dd.map((x) => (x.llm as { payment_tx?: string } | null)?.payment_tx).filter((x): x is string => !!x).map(toMirrorTxId));
+const o = operating(L, { classOf, booksOpenAt: reg.booksOpenAt ?? null, usdPerHbar: rate, names: (nm[0]?.value ?? {}) as Record<string, string>, drillInferenceTx: drillTx });
+console.log("usd/hbar", rate);
+console.log("TOTALS", JSON.stringify({ outside_revenue: t.outside_revenue, ours_revenue: t.ours_revenue, costs: t.costs, profit: t.profit, profit_incl_ours: t.profit_incl_ours, topups: t.topups_after_seed, internal: t.internal }));
+console.log("OPERATING", JSON.stringify(o, null, 1));
+process.exit(0);

@@ -24,7 +24,6 @@ type Screen =
   | { t: "ceremony" }
   | { t: "bench" };
 
-const short = (s: string, head = 8, tail = 6) => (s.length > head + tail + 1 ? `${s.slice(0, head)}…${s.slice(-tail)}` : s);
 
 function Err({ msg }: { msg: string | null }) {
   if (!msg) return null;
@@ -362,48 +361,13 @@ export default function KeyApp() {
     case "home":
       if (!pairing) return null;
       return (
-        <main className="key-main">
-          <p className="k-small" style={{ margin: 0 }}>
-            Key ID
-          </p>
-          <p className="k-id key-mono" style={{ margin: "4px 0 0", wordBreak: "break-all" }} data-testid="key-id">
-            {pairing.key_id.slice(0, 16)}
-            <br />
-            {pairing.key_id.slice(16)}
-          </p>
-          <dl className="k-dl">
-            <div>
-              <dt>Approver</dt>
-              <dd className="key-mono">{short(pairing.evm_reviewer, 8, 6)}</dd>
-            </div>
-            <div>
-              <dt>Sealed accounts</dt>
-              <dd className="key-mono">2</dd>
-            </div>
-            <div>
-              <dt>Recovery</dt>
-              <dd className="key-mono">{short(pairing.recovery_addr, 8, 6)}</dd>
-            </div>
-            <div>
-              <dt>Post-quantum, gen 0</dt>
-              <dd className="key-mono">ML-DSA + SLH-DSA</dd>
-            </div>
-          </dl>
-          <div className="k-actions">
-            <button className="k-btn k-btn-primary" onClick={() => setScreen({ t: "ceremony" })} data-testid="scan-request">
-              Scan a request
-            </button>
-            <button className="k-btn k-btn-quiet" onClick={() => setScreen({ t: "pair" })}>
-              Show pairing code
-            </button>
-            <button className="k-btn k-btn-quiet" onClick={startBench}>
-              Benchmark signing
-            </button>
-            <button className="k-btn k-btn-quiet" onClick={lock}>
-              Lock
-            </button>
-          </div>
-        </main>
+        <HomeScreen
+          pairing={pairing}
+          onScan={() => setScreen({ t: "ceremony" })}
+          onPair={() => setScreen({ t: "pair" })}
+          onBench={startBench}
+          onLock={lock}
+        />
       );
 
     case "ceremony":
@@ -460,6 +424,47 @@ export default function KeyApp() {
         </main>
       );
   }
+}
+
+
+/** Home: one huge action ("Scan a request"). Pairing code and other tools live under Settings. */
+function HomeScreen({ pairing, onScan, onPair, onBench, onLock }: { pairing: Pairing; onScan: () => void; onPair: () => void; onBench: () => void; onLock: () => void }) {
+  const [settings, setSettings] = useState(false);
+  return (
+    <main className="key-main">
+      <p className="k-paired" data-testid="paired">
+        <span aria-hidden>&#10003;</span> Paired with this laptop
+      </p>
+      <h1 className="k-h1" style={{ marginTop: 14 }}>Ready to approve.</h1>
+      <p className="k-lead" style={{ marginTop: 10 }}>When the laptop shows a code, tap the button and point the camera at it.</p>
+      <button className="k-scan" onClick={onScan} data-testid="scan-request">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+          <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" />
+          <rect x="7" y="7" width="4" height="4" /><rect x="13" y="7" width="4" height="4" /><rect x="7" y="13" width="4" height="4" /><path d="M13 13h4v4" />
+        </svg>
+        Scan a request
+        <small>Opens the camera</small>
+      </button>
+      <p className="k-small" style={{ margin: "14px 0 0" }}>Key ID <span className="key-mono">{pairing.key_id.slice(0, 8)}…{pairing.key_id.slice(-6)}</span></p>
+      <div className="k-actions" style={{ paddingTop: 20 }}>
+        <button className="k-link" onClick={() => setSettings((v) => !v)} aria-expanded={settings}>{settings ? "Hide settings" : "Settings / pair again"}</button>
+        {settings && (
+          <div className="k-settings">
+            <p className="k-small" style={{ margin: 0 }}>Pairing teaches a laptop which keys to trust. Do it once per laptop. The code holds public keys and addresses only. It is not a request, so the laptop will not accept it as an answer.</p>
+            <button className="k-btn k-btn-quiet" onClick={onPair}>Show pairing code</button>
+            <dl className="k-dl" style={{ margin: 0 }}>
+              <div><dt>Approver</dt><dd className="key-mono">{pairing.evm_reviewer.slice(0, 8)}…{pairing.evm_reviewer.slice(-6)}</dd></div>
+              <div><dt>Sealed accounts</dt><dd className="key-mono">2</dd></div>
+              <div><dt>Post-quantum</dt><dd className="key-mono">ML-DSA + SLH-DSA</dd></div>
+            </dl>
+            <p className="k-small key-mono" style={{ margin: 0, wordBreak: "break-all" }} data-testid="key-id">{pairing.key_id}</p>
+            <button className="k-btn k-btn-quiet" onClick={onBench}>Benchmark signing</button>
+          </div>
+        )}
+        <button className="k-btn k-btn-quiet" onClick={onLock}>Lock</button>
+      </div>
+    </main>
+  );
 }
 
 /** Copies all 24 words in order (space separated), then wipes the clipboard after 60 s if the page still has focus. */

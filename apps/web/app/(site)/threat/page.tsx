@@ -8,7 +8,7 @@ export default function ThreatPage() {
   return (
     <>
       <PageHeader eyebrow="Threat" title="Why the level is what it is.">
-        One number from 0 to 3, scored from advisories, papers, market odds and a canary, signed and posted to HCS. Every input links to its source.
+        One level, 0 to 3. Signed, posted to HCS, every input sourced.
       </PageHeader>
       <Section><ThreatClient /></Section>
     </>

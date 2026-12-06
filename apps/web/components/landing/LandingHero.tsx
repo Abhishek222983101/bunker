@@ -1,110 +1,55 @@
 "use client";
 
-import { useMemo } from "react";
-import { Anchor, Bitcoin, FileSearch, FileText, Landmark, LineChart, Link2, ScrollText, Shield, Stamp, Siren, KeyRound } from "lucide-react";
-import RevopsPipelineHero, { type PartnerLogo, type PipelineNode, type QueryPreset } from "./pipeline-hero";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { StoryPanel } from "./StoryPanel";
+import { btn, DataTag } from "@/components/kit";
 import { LEVELS, useLive, type ThreatData } from "@/lib/ui/live";
+import { cn } from "@/lib/utils";
 
-/* The hero shell, wires and motion are the 21st.dev "RevOps Pipeline Hero" as used on NiryatIQ. Node ids are fixed by its path
-   layout; every name, icon and line below is Bunker's. The result lists are built from live data. */
-const ic = "size-[18px] text-foreground";
-const sw = 1.6;
+type Books = { totals: { outside_revenue: number; jobs: { paid: number; outside: number } }; as_of: string };
+type Fleet = { topics: { name: string; last_seq: number }[]; as_of: string };
 
-const SOURCES: PipelineNode[] = [
-  { id: "salesforce", name: "Advisories", role: "source", status: "CISA, NSA, NIST", category: "Official", icon: <Landmark className={ic} strokeWidth={sw} /> },
-  { id: "intercom", name: "Papers", role: "source", status: "arXiv, IACR ePrint", category: "Research", icon: <FileText className={ic} strokeWidth={sw} /> },
-  { id: "segment", name: "Market odds", role: "source", status: "Polymarket Q-Day", category: "Market", icon: <LineChart className={ic} strokeWidth={sw} /> },
-  { id: "mailchimp", name: "Canary", role: "source", status: "Optional tripwire", category: "Proof", icon: <Bitcoin className={ic} strokeWidth={sw} /> },
-  { id: "snowflake", name: "Chain keys", role: "source", status: "Mirror node, ENS", category: "Targets", icon: <Link2 className={ic} strokeWidth={sw} /> },
-];
+export function LandingHero({ proofsDone, proofsTotal }: { proofsDone: number; proofsTotal: number }) {
+  const { data: t, stale: st } = useLive<ThreatData>("/api/data/threat", 30000);
+  const { data: b, stale: sb } = useLive<Books>("/api/data/books", 30000);
+  const { data: f } = useLive<Fleet>("/api/data/fleet", 30000);
+  const c = t?.current;
+  const lvl = c ? LEVELS[c.level] : null;
+  const dec = f?.topics.find((x) => x.name === "decisions")?.last_seq;
+  const outside = b ? `$${b.totals.outside_revenue.toFixed(2)}` : undefined;
 
-const DESTS: PipelineNode[] = [
-  { id: "slack", name: "Check", role: "destination", status: "$0.01 over x402", category: "Sell", icon: <FileSearch className={ic} strokeWidth={sw} /> },
-  { id: "linkedin", name: "Threat feed", role: "destination", status: "$0.001 over x402", category: "Sell", icon: <Siren className={ic} strokeWidth={sw} /> },
-  { id: "hubspot", name: "Notary", role: "destination", status: "$0.0025 over x402", category: "Sell", icon: <Stamp className={ic} strokeWidth={sw} /> },
-  { id: "salesforce-dest", name: "Exits", role: "destination", status: "Committed by a human", category: "Move", icon: <KeyRound className={ic} strokeWidth={sw} /> },
-];
-
-const dot = (tone: "ok" | "warn" | "risk" | "info") => {
-  const c = { ok: "bg-[var(--good)]", warn: "bg-[var(--warn)]", risk: "bg-[var(--risk)]", info: "bg-[var(--signal)]" }[tone];
-  return <span className="flex size-4 items-center justify-center"><span className={`size-2 rounded-full ${c}`} /></span>;
-};
-const ICON = { shield: <Shield className="size-3.5" strokeWidth={2} />, scroll: <ScrollText className="size-3.5" strokeWidth={2} />, anchor: <Anchor className="size-3.5" strokeWidth={2} /> };
-void ICON;
-
-const ISSUERS = ["Hedera", "ENS", "Bloxchain", "x402", "ML-DSA-65", "SLH-DSA"];
-const PARTNERS: PartnerLogo[] = ISSUERS.map((n) => ({ id: n, name: n, logo: <span className="text-[15px] font-semibold tracking-[-0.01em]">{n}</span> }));
-
-type Board = { rows: { grade: string; account: string; headline: string }[] };
-
-export function LandingHero() {
-  const { data: t } = useLive<ThreatData>("/api/data/threat", 30000);
-  const { data: lb } = useLive<Board>("/api/data/agents/leaderboard", 60000);
-
-  const presets: QueryPreset[] = useMemo(() => {
-    const c = t?.current;
-    const lvl = c ? LEVELS[c.level] : null;
-    const threat: QueryPreset = {
-      id: "threat",
-      label: "What is the threat level?",
-      segments: [{ text: "What is the " }, { text: "post-quantum threat level", bold: true }, { text: " right now?" }],
-      activeSourceIds: ["salesforce", "intercom", "segment"],
-      activeDestinationIds: ["linkedin", "salesforce-dest"],
-      contacts: c
-        ? [
-            { id: "t1", name: `${lvl!.code} ${lvl!.label}, score ${c.score}`, company: "", lastSeen: "", avatar: dot(c.level >= 2 ? "warn" : "info") },
-            ...(c.market ? [{ id: "t2", name: `Polymarket: ${(c.market.probability * 100).toFixed(1)}% by end-2027`, company: "", lastSeen: "", avatar: dot("info") }] : []),
-            ...c.sources.slice(0, 3).map((s, i) => ({ id: `ts${i}`, name: `${s.source}: ${s.title.slice(0, 44)}${s.title.length > 44 ? "…" : ""}`, company: "", lastSeen: "", avatar: dot(s.severity >= 2 ? "warn" : "ok") })),
-          ]
-        : [{ id: "t0", name: "Reading the feeds…", company: "", lastSeen: "", avatar: dot("info") }],
-    };
-    const rows = lb?.rows ?? [];
-    const check: QueryPreset = {
-      id: "check",
-      label: "Is this counterparty exposed?",
-      segments: [{ text: "Is " }, { text: "this agent's key", bold: true }, { text: " quantum-exposed before I pay it?" }],
-      activeSourceIds: ["snowflake", "salesforce"],
-      activeDestinationIds: ["slack", "hubspot"],
-      contacts: rows.length
-        ? rows.slice(0, 5).map((r, i) => ({ id: `c${i}`, name: `Grade ${r.grade}: ${r.account}`, company: "", lastSeen: "", avatar: dot(r.grade <= "B" ? "ok" : r.grade === "C" ? "warn" : "risk") }))
-        : [{ id: "c0", name: "Grade A–F with evidence links", company: "", lastSeen: "", avatar: dot("info") }],
-    };
-    const exits: QueryPreset = {
-      id: "exits",
-      label: "Where does the money go at L3?",
-      segments: [{ text: "At " }, { text: "L3", bold: true }, { text: ", where does the treasury go?" }],
-      activeSourceIds: ["mailchimp", "salesforce", "intercom"],
-      activeDestinationIds: ["salesforce-dest", "linkedin"],
-      contacts: [
-        { id: "e1", name: "Hedera: vault to sealed-1, phone co-signs", company: "", lastSeen: "", avatar: dot("ok") },
-        { id: "e2", name: "Base: Bloxchain lockdown across vaults", company: "", lastSeen: "", avatar: dot("ok") },
-        { id: "e3", name: "ENS: pq.status becomes evacuating", company: "", lastSeen: "", avatar: dot("ok") },
-        { id: "e4", name: "The owner gets a phone call", company: "", lastSeen: "", avatar: dot("warn") },
-        { id: "e5", name: "No agent names a new destination", company: "", lastSeen: "", avatar: dot("risk"), dimmed: true },
-      ],
-    };
-    return [threat, check, exits];
-  }, [t, lb]);
+  const facts = [
+    { h: "Watches", p: lvl ? `Level ${lvl.code} now, score ${c!.score}. Read from official advisories, papers and odds.` : "Reads advisories, papers and odds, and publishes a level.", href: "/threat", tag: <DataTag at={c?.as_of} stale={st} /> },
+    { h: "Sells", p: b ? `${outside} outside revenue from ${b.totals.jobs.outside} paid calls. Our own buys never count.` : "Post-quantum checks for other agents, over x402.", href: "/books", tag: <DataTag at={b?.as_of} stale={sb} /> },
+    { h: "Moves", p: `Only through exits a human committed. ${dec !== undefined ? `${dec} decisions anchored on HCS.` : "Every decision anchored on HCS."}`, href: "/decisions", tag: null },
+    { h: "Proves", p: `${proofsDone} of ${proofsTotal} requirement rows resolve to a link that opens.`, href: "/proofs", tag: null },
+  ];
 
   return (
-    <RevopsPipelineHero
-      showNavbar={false}
-      headline="When the math under the agent economy cracks, Bunker moves first."
-      subtitle="Agents can pull the alarm. They can never pick the exit. Bunker watches the evidence, sells post-quantum checks to other agents over x402, and moves its own money only through exits a human committed in advance."
-      ctaLabel="Run a free check"
-      ctaHref="/check"
-      secondaryCtaLabel="See the proofs"
-      secondaryCtaHref="/proofs"
-      connectLabel="Watch"
-      syncLabel="Act"
-      sources={SOURCES}
-      destinations={DESTS}
-      presets={presets}
-      defaultPresetId="threat"
-      showPartnerStrip={false}
-      backedByLabel="Built on"
-      partners={PARTNERS}
-      animatePulses
-    />
+    <section className="relative border-b border-hairline">
+      <div className="mx-auto w-full max-w-[1200px] px-5 pb-16 pt-14 md:px-10 md:pb-24 md:pt-24">
+        <div className="mx-auto max-w-[980px] text-center">
+          <p className="font-mono text-[14px] text-muted-ink">Bunker · post-quantum desk for agents</p>
+          <h1 className="h-xl mt-5 text-balance">Agents can pull the alarm. They can never pick the exit.</h1>
+          <p className="lead mx-auto mt-6 max-w-[40ch]">Bunker watches for a quantum break, sells checks to other agents, and moves its own money only to exits a human chose first.</p>
+          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link href="/live?tour=1" className={cn(btn.primary, "h-14 px-8 text-[17px]")}>Start the judge tour <ArrowRight className="size-5" /></Link>
+            <Link href="/check" className={cn(btn.secondary, "h-14 px-8 text-[17px]")}>Run a free check</Link>
+          </div>
+        </div>
+
+        <div className="mt-14 md:mt-20"><StoryPanel live={{ level: lvl?.code, score: c?.score, outside, decisions: dec }} /></div>
+
+        <dl className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {facts.map((x) => (
+            <Link key={x.h} href={x.href} className="group border-t-2 border-ink pt-4">
+              <dt className="flex items-center justify-between text-[19px] font-medium">{x.h}<span className="text-[13px] font-normal">{x.tag}</span></dt>
+              <dd className="mt-2 text-[16px] leading-[1.55] text-muted-ink transition-colors group-hover:text-ink">{x.p}</dd>
+            </Link>
+          ))}
+        </dl>
+      </div>
+    </section>
   );
 }

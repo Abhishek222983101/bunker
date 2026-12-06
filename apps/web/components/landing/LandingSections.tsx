@@ -1,47 +1,57 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { ArrowRight, ArrowUpRight, Check, X, FileSearch, Rocket, KeyRound, Siren } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Marquee } from "@/components/ui/marquee";
-import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
 import { Eyebrow } from "./Frame";
-import { CodeBlock, DataTag, ProofChip, Stat, Tabs, btn } from "@/components/kit";
+import { DataTag, ProofChip, Stat, btn } from "@/components/kit";
+import { Terminal } from "./Terminal";
+import { DotGrid } from "@/components/ui/DotGrid";
 import { useLive } from "@/lib/ui/live";
 
 /* ---------------- why now: two real statements, quoted exactly ---------------- */
 export function WhyNow() {
   return (
     <div>
-      <Eyebrow>Why now</Eyebrow>
-      <h2 className="font-display max-w-[18ch] text-[40px] leading-[0.98] text-balance md:text-[60px]">Two statements, three days apart.</h2>
-      <div className="mt-8 grid gap-4 md:mt-12 md:grid-cols-2">
+      <SectionHead eyebrow="Why now" title="Two statements, three days apart." />
+      <div className="mt-10 grid gap-5 md:grid-cols-2">
         <Quote
-          who="US government (ONCD, NSA, CISA)"
+          badges={["ONCD", "NSA", "CISA"]}
+          who="US government"
           date="2 Dec 2026"
           quote="Our current assessment, in consultation with these technology companies, is that recent SI advances do not present an immediate and widespread threat to that cryptography. However, … it is incumbent upon industry and the government to work together to expeditiously upgrade our digital infrastructure."
           href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities"
         />
         <Quote
+          badges={["OpenAI", "Anthropic"]}
           who="OpenAI and Anthropic"
           date="5 Dec 2026"
           quote="OpenAI and Anthropic are aggressively bringing forward the migration of our own systems from several years out to the first half of 2027 with critical systems finishing migration earlier."
           href="https://openai.com/index/joint-statement-recent-advances-cryptography/"
         />
       </div>
-      <p className="mt-6 max-w-[64ch] text-[15px] leading-7 text-muted-foreground">
-        Both say it is not an immediate threat, and both say move faster. Bunker does not claim a break is coming. It reads this kind of evidence, publishes a level, and keeps its own exits ready. The CISA statement is already in our watch agent&apos;s feed.{" "}
-        <Link href="/threat" className="text-signal underline underline-offset-4">See the level</Link>.
-      </p>
+      <p className="mt-8 text-[17px] text-muted-ink">Both say no immediate break, both say move faster. Bunker publishes a level and keeps its exits ready. <Link href="/threat" className="text-signal underline underline-offset-4">See the level</Link></p>
     </div>
   );
 }
-function Quote({ who, date, quote, href }: { who: string; date: string; quote: string; href: string }) {
+export function SectionHead({ eyebrow, title, sub, center }: { eyebrow: string; title: string; sub?: string; center?: boolean }) {
   return (
-    <figure className="flex flex-col justify-between rounded-lg border border-hairline bg-surface p-5 md:p-6">
-      <blockquote className="text-[16px] leading-7">“{quote}”</blockquote>
-      <figcaption className="mt-5 flex flex-wrap items-center justify-between gap-3 text-[13px] text-muted-foreground">
+    <div className={center ? "mx-auto max-w-[900px] text-center" : "max-w-[900px]"}>
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 className="h-lg text-balance">{title}</h2>
+      {sub && <p className={"lead mt-5 max-w-[48ch] " + (center ? "mx-auto" : "")}>{sub}</p>}
+    </div>
+  );
+}
+function Quote({ badges, who, date, quote, href }: { badges: string[]; who: string; date: string; quote: string; href: string }) {
+  return (
+    <figure className="flex flex-col justify-between rounded-2xl border border-hairline-strong bg-surface p-6 md:p-8">
+      <div>
+        <div className="flex flex-wrap gap-2">{badges.map((b) => <span key={b} className="rounded-full border border-ink bg-ink px-3 py-1 font-mono text-[13px] text-white">{b}</span>)}</div>
+        <blockquote className="mt-5 text-[18px] leading-[1.6]">“{quote}”</blockquote>
+      </div>
+      <figcaption className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[15px] text-muted-ink">
         <span>{who} · {date}</span>
         <ProofChip href={href} label="Read the statement" />
       </figcaption>
@@ -91,23 +101,22 @@ export function KpiStrip({ proofsDone, proofsTotal }: { proofsDone: number; proo
 export function OneRule() {
   return (
     <div>
-      <Eyebrow>The one rule</Eyebrow>
-      <h2 className="font-display max-w-[18ch] text-[40px] leading-[0.98] text-balance md:text-[60px]">Pull the alarm. Never pick the exit.</h2>
-      <div className="mt-8 grid items-stretch gap-3 md:mt-12 md:grid-cols-[1fr_auto_1.2fr_auto_1fr] md:gap-0">
+      <SectionHead eyebrow="The one rule" title="Pull the alarm. Never pick the exit." />
+      <div className="mt-10 grid items-stretch gap-3 md:mt-14 md:grid-cols-[1fr_auto_1.2fr_auto_1fr] md:gap-0">
         <RuleCard n="1" title="Human, while calm" lines={["Picks where money may go", "Signs it twice, post-quantum", "Anchors it on HCS and ENS"]} />
         <Wire />
-        <div className="rounded-lg border border-signal/40 bg-brand-soft p-5">
-          <p className="font-mono text-[12px] text-signal">committed exits</p>
-          <ul className="mt-3 grid gap-2.5 text-[15px]">
+        <div className="rounded-lg border border-signal/40 bg-brand-soft p-6">
+          <p className="font-mono text-[14px] text-signal">committed exits</p>
+          <ul className="mt-3 grid gap-3 text-[17px]">
             {[["Sealed accounts", "never signed, key never revealed"], ["Lockdown rules", "pre-signed, tighten-only"], ["Next key set", "pq.next on ENS"]].map(([a, b]) => (
               <li key={a} className="flex items-baseline gap-2"><span className="size-1.5 shrink-0 translate-y-[-2px] bg-signal" /><span><b className="font-medium">{a}</b> <span className="text-muted-foreground">{b}</span></span></li>
             ))}
           </ul>
         </div>
         <Wire />
-        <div className="rounded-lg border border-hairline bg-surface p-5">
-          <p className="font-mono text-[12px] text-muted-foreground">3 · agent, under threat</p>
-          <ul className="mt-3 grid gap-2.5 text-[15px]">
+        <div className="rounded-lg border border-hairline bg-surface p-6">
+          <p className="font-mono text-[14px] text-muted-foreground">3 · agent, under threat</p>
+          <ul className="mt-3 grid gap-3 text-[17px]">
             <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-good" strokeWidth={2.25} /> Fire a committed exit</li>
             <li className="flex gap-2"><X className="mt-1 size-4 shrink-0 text-risk" strokeWidth={2.25} /> Name a new destination</li>
             <li className="flex gap-2"><X className="mt-1 size-4 shrink-0 text-risk" strokeWidth={2.25} /> Loosen a rule</li>
@@ -125,9 +134,9 @@ export function OneRule() {
 }
 function RuleCard({ n, title, lines }: { n: string; title: string; lines: string[] }) {
   return (
-    <div className="rounded-lg border border-hairline bg-surface p-5">
-      <p className="font-mono text-[12px] text-muted-foreground">{n} · {title.toLowerCase()}</p>
-      <ul className="mt-3 grid gap-2.5 text-[15px]">{lines.map((l) => <li key={l} className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-good" strokeWidth={2.25} />{l}</li>)}</ul>
+    <div className="rounded-lg border border-hairline bg-surface p-6">
+      <p className="font-mono text-[14px] text-muted-foreground">{n} · {title.toLowerCase()}</p>
+      <ul className="mt-3 grid gap-3 text-[17px]">{lines.map((l) => <li key={l} className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-good" strokeWidth={2.25} />{l}</li>)}</ul>
     </div>
   );
 }
@@ -158,25 +167,18 @@ check.bunkerdesk.eth   (ENS Sepolia)
   payment-preference            USDC on Hedera first
   pq.key  ·  pq.next            who signs, and who signs next`;
 export function ForAgents() {
-  const [t, setT] = useState("curl");
-  const code = { curl: CURL, mcp: MCP, ens: ENS }[t as "curl"];
   return (
     <div>
-      <Eyebrow>For agents</Eyebrow>
-      <h2 className="font-display max-w-[20ch] text-[40px] leading-[0.98] text-balance md:text-[56px]">Check any account in 60 seconds. No wallet.</h2>
-      <p className="mt-4 max-w-[54ch] text-[16px] leading-7 text-muted-foreground">Pick how you call us. All three reach the same service.</p>
-      <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <div className="grid content-start gap-4">
-          <Tabs tabs={[{ id: "curl", label: "curl" }, { id: "mcp", label: "MCP" }, { id: "ens", label: "ENS name" }]} value={t} onChange={setT} />
-          <ol className="grid gap-4">
-            {[["Call", "Free grade first. One line, JSON back."], ["Pay", "The paid route answers 402. Any x402 client pays 0.01 USDC."], ["Verify", "Every report is signed twice and anchored on HCS."]].map(([a, b], i) => (
-              <li key={a} className="flex gap-4"><span className="font-mono text-[13px] text-signal">{i + 1}</span><span><b className="font-medium">{a}.</b> <span className="text-muted-foreground">{b}</span></span></li>
-            ))}
-          </ol>
-          <div className="flex flex-wrap gap-2"><ProofChip href="/llms.txt" label="llms.txt" /><ProofChip href="/openapi.json" label="openapi.json" /><ProofChip href="/docs/quickstart" label="Quickstart" /></div>
-        </div>
-        <CodeBlock code={code} lang={t === "mcp" ? "mcp.json" : t === "ens" ? "ENS records" : "shell"} />
+      <SectionHead eyebrow="For agents" title="Check any account in 60 seconds. No wallet." sub="Pick how you call us. All three reach the same service." />
+      <div className="mt-10">
+        <Terminal tabs={[{ id: "curl", label: "curl", code: CURL }, { id: "mcp", label: "MCP", code: MCP }, { id: "ens", label: "ENS", code: ENS }]} />
       </div>
+      <div className="mt-6 grid gap-4 md:grid-cols-3">
+        {[["Call", "Free grade first. One line, JSON back."], ["Pay", "The paid route answers 402. Any x402 client pays 0.01 USDC."], ["Verify", "Every report is signed twice and anchored on HCS."]].map(([a, b], i) => (
+          <p key={a} className="text-[16px]"><span className="mr-2 font-mono text-signal">{i + 1}</span><b className="font-medium">{a}.</b> <span className="text-muted-ink">{b}</span></p>
+        ))}
+      </div>
+      <div className="mt-6 flex flex-wrap gap-2"><ProofChip href="/llms.txt" label="llms.txt" /><ProofChip href="/openapi.json" label="openapi.json" /><ProofChip href="/docs/quickstart" label="Quickstart" /></div>
     </div>
   );
 }
@@ -209,19 +211,19 @@ export function Explore() {
 
 /* ---------------- faq ---------------- */
 const QA = [
-  { q: "Is this post-quantum hype?", a: "The 2 Dec statement from the US government says recent advances are not an immediate, widespread threat, and still tells industry to upgrade faster. Bunker does not predict a break. Its level is a judgement from evidence; only a canary would be proof. What is real today: Hedera publishes every account key, so a Check can tell you whose key could be forged." },
-  { q: "Is the revenue real?", a: "It is real testnet USDC from real x402 calls, and small. The books split outside buyers from our own accounts and count only outside buyers as revenue. Every line has a HashScan link." },
-  { q: "Can the agent drain the vault?", a: "On Hedera the vault needs two of two: the guard key and the Bunker Key phone, and the destination is fixed when the schedule is created. On Base, Bloxchain gates by target and selector, not amount or recipient, so that vault holds a small float. We say so on the Security page." },
-  { q: "Why a phone in airplane mode?", a: "The approval key must be somewhere a prompt cannot reach. The phone has no network path; it takes a QR in and gives a QR out. It signs only transfers to exits it created itself." },
-  { q: "Is the post-quantum signature enforced on-chain?", a: "No. ML-DSA-65 and SLH-DSA signatures are evidence that survives an ECDSA break. On-chain enforcement is classical ECDSA until Hedera ships post-quantum keys." },
+  { q: "Is this post-quantum hype?", a: "No claim of a break. The 2 Dec government statement says no immediate threat and still says upgrade faster. Bunker publishes a level from evidence, and Hedera shows every account key, so a Check can tell whose key could be forged." },
+  { q: "Is the revenue real?", a: "Real testnet USDC from real x402 calls, and small. Our own accounts are never counted. Every line links to HashScan." },
+  { q: "Can the agent drain the vault?", a: "On Hedera the vault needs two of two keys and the destination is fixed up front. The Base vault holds a small float, and we say why on the Security page." },
+  { q: "Why a phone in airplane mode?", a: "The approval key has to sit where a prompt cannot reach. It takes a QR in, gives a QR out, and signs only exits it made itself." },
+  { q: "Is the signature enforced on-chain?", a: "No. ML-DSA-65 and SLH-DSA are evidence that survives an ECDSA break. On-chain it is still ECDSA." },
 ];
 export function Faq() {
   return (
     <Accordion className="w-full">
       {QA.map((x) => (
         <AccordionItem key={x.q} value={x.q} className="border-hairline">
-          <AccordionTrigger className="py-5 text-left text-[17px] font-medium hover:no-underline">{x.q}</AccordionTrigger>
-          <AccordionContent className="pb-5 text-[15px] leading-7 text-muted-ink">{x.a}</AccordionContent>
+          <AccordionTrigger className="py-6 text-left text-[19px] font-medium hover:no-underline">{x.q}</AccordionTrigger>
+          <AccordionContent className="pb-6 text-[17px] leading-7 text-muted-ink">{x.a}</AccordionContent>
         </AccordionItem>
       ))}
     </Accordion>
@@ -230,16 +232,32 @@ export function Faq() {
 
 /* ---------------- final cta ---------------- */
 export function FinalCta() {
+  const examples = [
+    { label: "USDC on Hedera", value: "0.0.429274" },
+    { label: "our desk", value: "0.0.11757048" },
+    { label: "check.bunkerdesk.eth", value: "check.bunkerdesk.eth" },
+  ];
   return (
-    <div className="relative overflow-hidden rounded-lg border border-hairline bg-surface px-6 py-14 text-center md:px-16 md:py-24">
-      <AnimatedGridPattern numSquares={28} maxOpacity={0.12} duration={3} width={44} height={44} className="pointer-events-none absolute inset-0 size-full fill-[var(--signal)]/25 stroke-[var(--hairline-strong)] [mask-image:radial-gradient(520px_circle_at_center,white,transparent)]" />
-      <div className="relative">
-        <h2 className="font-display mx-auto max-w-[18ch] text-[36px] leading-[1.04] text-balance md:text-[60px]">Is the account you are about to pay exposed?</h2>
-        <p className="mx-auto mt-4 max-w-[44ch] text-[16px] leading-7 text-muted-foreground">Paste an account, token, EVM address or ENS name. The grade is free.</p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link href="/check" className={btn.primary + " h-12 px-6 text-[15px]"}>Run a free check <ArrowRight className="size-4" /></Link>
-          <Link href="/docs/quickstart" className={btn.secondary + " h-12 px-6 text-[15px]"}>Call it as an agent <ArrowUpRight className="size-4" /></Link>
+    <div className="relative overflow-hidden rounded-xl bg-ink px-6 py-16 text-bg md:px-16 md:py-24">
+      <DotGrid className="text-white/[0.14]" size={16} />
+      <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[640px] -translate-x-1/2 rounded-full bg-[var(--brand)]/30 blur-[120px]" />
+      <span className="absolute left-5 top-4 font-mono text-[12px] tracking-wide text-white/45">[ free check ]</span>
+      <div className="relative mx-auto max-w-[760px] text-center">
+        <h2 className="font-display mx-auto max-w-[15ch] text-[44px] leading-[1.02] text-balance md:text-[80px]">Is the account you are about to pay exposed?</h2>
+        <p className="mx-auto mt-5 max-w-[46ch] text-[17px] leading-7 text-white/70">Paste an account, token, EVM address or ENS name. You get a grade in a second, free.</p>
+        <form action="/check" method="get" className="mx-auto mt-10 flex max-w-[600px] flex-col gap-2 rounded-lg border border-white/15 bg-white/[0.06] p-2 backdrop-blur sm:flex-row">
+          <label htmlFor="cta-target" className="sr-only">Account, token, EVM address or ENS name</label>
+          <input id="cta-target" name="target" required autoComplete="off" spellCheck={false} placeholder="0.0.429274 · 0x… · name.eth"
+            className="h-12 min-w-0 flex-1 rounded-md bg-transparent px-4 font-mono text-[16px] text-white placeholder:text-white/40 outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]" />
+          <button type="submit" className={btn.primary + " h-12 shrink-0 px-6 text-[15px]"}>Run a free check <ArrowRight className="size-4" /></button>
+        </form>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[14px] text-white/55">
+          <span>Try</span>
+          {examples.map((e) => (
+            <Link key={e.value} href={`/check?target=${encodeURIComponent(e.value)}`} className="rounded-full border border-white/15 px-3 py-1 font-mono text-[13px] text-white/80 transition-colors hover:border-white/40 hover:text-white">{e.label}</Link>
+          ))}
         </div>
+        <Link href="/docs/quickstart" className="mt-10 inline-flex items-center gap-1.5 text-[15px] text-white/70 underline-offset-4 hover:text-white hover:underline">Or call it from your agent over x402 <ArrowUpRight className="size-4" /></Link>
       </div>
     </div>
   );

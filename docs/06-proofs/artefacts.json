@@ -1356,5 +1356,81 @@
     "url": "https://hashscan.io/testnet/transaction/0.0.9185802%401796549402.051958915",
     "note": "endpoint read from ENS auditor.mysteryshopper-x402.eth",
     "at": "2026-12-06T09:51:34.475Z"
+  },
+  {
+    "name": "blox.extend.implementation",
+    "kind": "contract",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/address/0x77d896ac41be5576dc0eecdd3ba4e2cd2eac6779",
+    "id": "0x77d896ac41be5576dc0eecdd3ba4e2cd2eac6779",
+    "note": "BunkerAccount: BasicAccount + ERC-1271 + pqCommitment (clone source)",
+    "at": "2026-12-06T11:43:24.044Z"
+  },
+  {
+    "name": "blox.extend.factory",
+    "kind": "contract",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/address/0x2d8080379240c93e3ae1ff1217470105433744c8",
+    "id": "0x2d8080379240c93e3ae1ff1217470105433744c8",
+    "note": "official BasicFactory bytecode, pinned to the BunkerAccount implementation",
+    "at": "2026-12-06T11:43:24.273Z"
+  },
+  {
+    "name": "blox.extend.account",
+    "kind": "contract",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/address/0xb87c7324004f54ABEfF58EFc16f683e05C6e3c82",
+    "id": "0xb87c7324004f54ABEfF58EFc16f683e05C6e3c82",
+    "note": "BunkerAccount clone; owner = owner wallet; isValidSignature(owner) = 0x1626ba7e",
+    "at": "2026-12-06T11:43:24.500Z"
+  },
+  {
+    "name": "blox.extend.set-pq",
+    "kind": "tx",
+    "chain": "base-sepolia",
+    "url": "https://sepolia.basescan.org/tx/0xfd2a86d12a5822cd8c91a4be41d28176c1c517a15ff05eebad3bf81e2500d85f",
+    "id": "0xfd2a86d12a5822cd8c91a4be41d28176c1c517a15ff05eebad3bf81e2500d85f",
+    "note": "setPqCommitment(sha256 of desk ML-DSA-65 + SLH-DSA-128s public keys)",
+    "at": "2026-12-06T11:43:24.780Z"
+  },
+  {
+    "name": "cfo-hbar-rebalance",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757048%401796558441.378408403",
+    "note": "internal, ours: 6 HBAR desk -> cfo for DeFi gas (the books label it internal; not an owner top-up)",
+    "at": "2026-12-06T12:00:50.663Z"
+  },
+  {
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "name": "cfo-lp-open",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796558050.385747767",
+    "note": "SaucerSwap V2 position #567 minted by the CFO (USDC 0.0.5449 / WHBAR 0.3%, ticks 42720 to 42900): the live position for the range guard (P7.7 fallback; Bonzo blocked upstream). Decision on HCS message 18",
+    "at": "2026-12-06T12:03:34.065Z"
+  },
+  {
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "name": "cfo-lp-guard-exit",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796558310.047580556",
+    "note": "LP range guard exit, DRILL-labelled trigger (threat L3 override, drill: true): decreaseLiquidity(all) + collect + burn, proceeds to the CFO's own account. Decision on HCS message 20. A price-based trigger could not be fired live: a 0.45 HBAR sell moved the deep V2 pool by 1 tick (tx 0.0.11757056@1796558214.578709928)",
+    "at": "2026-12-06T12:03:35.472Z"
+  },
+  {
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "name": "cfo-lp-guard-exit-first-try",
+    "url": "https://hashscan.io/testnet/transaction/0.0.11757056%401796558251.295546977",
+    "note": "first exit attempt REVERTED (burn needs an NFT allowance for the position manager); recorded honestly as a HOLD decision, HCS message 19; fixed by approving the NFT first (success tx above)",
+    "at": "2026-12-06T12:03:36.578Z"
+  },
+  {
+    "kind": "hcs",
+    "chain": "hedera-testnet",
+    "name": "cfo-lp-hcs-open",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757070/message/18",
+    "note": "CFO decision anchor, kind cfo.lp_open",
+    "at": "2026-12-06T12:03:36.882Z"
   }
 ]

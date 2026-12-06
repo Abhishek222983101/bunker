@@ -1,28 +1,42 @@
 import proofs from "@/content/proofs.json";
+import { BONUS_NOT_ENTERED } from "@/content/proof-display";
 import { LandingHero } from "@/components/landing/LandingHero";
 import { Frame } from "@/components/landing/Frame";
-import { HowItWorks } from "@/components/landing/HowItWorks";
-import { Explore, FinalCta, Faq, ForAgents, KpiStrip, OneRule, UsedMarquee, WhyNow } from "@/components/landing/LandingSections";
-import { Eyebrow } from "@/components/landing/Frame";
+import { Reveal } from "@/components/landing/Reveal";
+import { Sponsors } from "@/components/landing/Sponsors";
+import { JudgePath } from "@/components/landing/JudgePath";
+import { Faq, FinalCta, ForAgents, OneRule, SectionHead, WhyNow } from "@/components/landing/LandingSections";
 
 export default function Home() {
-  const done = proofs.filter((p) => p.status === "done").length;
+  const entered = proofs.filter((p) => !(p.id in BONUS_NOT_ENTERED));
+  const done = entered.filter((p) => p.status === "done").length;
   return (
     <>
-      <LandingHero />
-      <UsedMarquee />
-      <Frame inner="py-10 md:py-14"><KpiStrip proofsDone={done} proofsTotal={proofs.length} /></Frame>
-      <Frame id="why" tone="muted" inner="py-14 md:py-24"><WhyNow /></Frame>
-      <Frame id="how" inner="py-14 md:py-24"><HowItWorks /></Frame>
-      <Frame id="rule" tone="muted" inner="py-14 md:py-24"><OneRule /></Frame>
-      <Frame id="agents" inner="py-14 md:py-24"><ForAgents /></Frame>
-      <Frame tone="muted" inner="py-14 md:py-24"><Explore /></Frame>
-      <Frame id="faq" inner="py-14 md:py-24">
-        <Eyebrow>Questions</Eyebrow>
-        <h2 className="font-display max-w-[16ch] text-[40px] leading-[0.98] md:text-[56px]">Straight answers.</h2>
-        <div className="mt-8 max-w-[820px]"><Faq /></div>
+      <LandingHero proofsDone={done} proofsTotal={entered.length} />
+      <Frame id="sponsors" inner="sec-pad !py-0">
+        <div className="sec-pad">
+          <Reveal>
+            <SectionHead eyebrow="Built on three sponsors" title="Each one is a load-bearing wall." sub="Remove any one and the one rule stops holding." />
+            <div className="mt-12"><Sponsors /></div>
+          </Reveal>
+        </div>
       </Frame>
-      <Frame tone="muted" inner="py-14 md:py-20"><FinalCta /></Frame>
+      <Frame id="judge" tone="muted" inner="!py-0">
+        <div className="sec-pad"><Reveal>
+          <SectionHead eyebrow="Try it in 2 minutes" title="Seven stops, one story." />
+          <div className="mt-12"><JudgePath /></div>
+        </Reveal></div>
+      </Frame>
+      <Frame id="why" inner="!py-0"><div className="sec-pad"><Reveal><WhyNow /></Reveal></div></Frame>
+      <Frame id="rule" tone="muted" inner="!py-0"><div className="sec-pad"><Reveal><OneRule /></Reveal></div></Frame>
+      <Frame id="agents" inner="!py-0"><div className="sec-pad"><Reveal><ForAgents /></Reveal></div></Frame>
+      <Frame id="faq" tone="muted" inner="!py-0">
+        <div className="sec-pad"><Reveal>
+          <SectionHead eyebrow="Questions" title="Straight answers." />
+          <div className="mt-10 max-w-[900px]"><Faq /></div>
+        </Reveal></div>
+      </Frame>
+      <Frame inner="!py-0"><div className="sec-pad"><Reveal><FinalCta /></Reveal></div></Frame>
     </>
   );
 }

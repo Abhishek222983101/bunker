@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Decisions", description: "The CFO's 
 export default function DecisionsPage() {
   return (
     <>
-      <PageHeader eyebrow="Decisions" title="Why the money moved.">Each decision shows what the CFO saw, what it weighed, what it chose, which guardrails it passed and the transactions. Open the latest one.</PageHeader>
+      <PageHeader eyebrow="Decisions" title="Why the money moved.">Saw, weighed, chose, checked, paid. Open the latest.</PageHeader>
       <Section><DecisionsClient /></Section>
     </>
   );

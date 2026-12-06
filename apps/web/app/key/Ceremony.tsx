@@ -107,8 +107,8 @@ function Scan({ onText, error, onPaste }: { onText: (t: string) => void; error?:
   }, [onText]);
   return (
     <main className="kc">
-      <h1 className="kc-h">Scan the request from the laptop</h1>
-      <p className="kc-p">Hold the camera to the code on the laptop screen.</p>
+      <h1 className="kc-h">Point at the laptop</h1>
+      <p className="kc-p">Hold the camera to the code on the laptop screen. Do not scan another phone.</p>
       <div className="kc-cam">
         <video ref={video} muted playsInline aria-label="Camera preview" />
         <i className="br tl" /><i className="br tr" /><i className="br bl" /><i className="br brr" />

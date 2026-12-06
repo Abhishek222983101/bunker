@@ -118,3 +118,14 @@
 @media (max-width: 380px) { .k-h1 { font-size: 32px; } .k-words .w { font-size: 19px; } }
 
 .k-note-small { margin: 8px 2px 0; font-size: 14px; line-height: 1.45; color: var(--ink-muted); }
+
+/* Home: one huge primary action */
+.k-paired { margin: 0; display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: rgb(15 123 75 / 0.09); color: var(--good); font-size: 15px; font-weight: 500; }
+.k-scan { appearance: none; width: 100%; margin-top: 26px; min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 16px; background: var(--signal); color: #fff; font: inherit; font-size: 32px; font-weight: 500; letter-spacing: -0.02em; cursor: pointer; animation: k-ring 2s infinite; }
+.k-scan small { font-size: 15px; font-weight: 400; opacity: .8; letter-spacing: 0; }
+.k-scan:active { background: var(--signal-hover); }
+.k-scan:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+@keyframes k-ring { 0% { box-shadow: 0 0 0 0 rgb(29 60 255 / .35); } 100% { box-shadow: 0 0 0 18px rgb(29 60 255 / 0); } }
+.k-link { appearance: none; background: none; border: 0; padding: 10px 0; font: inherit; font-size: 16px; color: var(--signal); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; min-height: 44px; }
+.k-settings { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--hairline-strong); border-radius: var(--radius); background: var(--surface-2); }
+@media (prefers-reduced-motion: reduce) { .k-scan { animation: none; } }
