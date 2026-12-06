@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 24" width="1100" height="24" role="presentation" aria-hidden="true"><style>
+.bg{fill:#fff}
+.n{font:600 15px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;fill:#09090b}
+.s{font:13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;fill:#5f6068}
+.t{font:600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;fill:#5f6068;letter-spacing:.08em}
+.al{font:12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;fill:#5f6068}
+.b{font:13px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;fill:#09090b}
+.bm{font:13px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;fill:#5f6068}
+.box{fill:#fff;stroke:#09090b;stroke-opacity:.38}
+.foc{fill:#eef0ff;stroke:#1d3cff;stroke-width:1.5}
+.w{fill:none;stroke:#5f6068;stroke-width:1.25}
+.wa{fill:none;stroke:#1d3cff;stroke-width:1.5}
+.d{stroke-dasharray:5 4}
+.mk{fill:#fff}
+.tick{animation:bk-tick 6s linear infinite}
+@keyframes bk-tick{0%{transform:translateX(0)}8%{transform:translateX(0)}92%{transform:translateX(1090px)}100%{transform:translateX(1090px)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#5f6068" stroke-width="1.5"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#1d3cff" stroke-width="1.5"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#c2261b" stroke-width="1.5"/></marker>
+</defs><rect class="bg" width="1100" height="24"/><line x1="0" y1="12" x2="1100" y2="12" stroke="#e4e4e7"/><rect x="0" y="8" width="4" height="8" fill="#e4e4e7"/><rect x="1096" y="8" width="4" height="8" fill="#e4e4e7"/><rect class="tick" x="0" y="9" width="6" height="6" fill="#1d3cff"/></svg>

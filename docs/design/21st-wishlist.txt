@@ -1,0 +1,5 @@
+21515 # number ticker with live pulse (landing live numbers, /books)
+25163 # audit log (decisions trail, ceremony log)
+23604 # records table (books ledger, fleet, proofs)
+35184 # server-rendered SVG QR code (ceremony request QR frame)
+769 # stepper (ceremony progress, how it works)
