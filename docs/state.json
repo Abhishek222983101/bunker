@@ -11,8 +11,9 @@
     "C": "starts P5 at 10:00"
   },
   "blocked_on_owner": [
-    "ENS parent name",
-    "database choice",
+    "ENS parent name (default bunkerdesk.eth at 10:45)",
     "phone pairing at 10:10"
-  ]
+  ],
+  "repo": "https://github.com/Abhishek222983101/bunker",
+  "db": "Neon personal org (create project bunker in P0.4)"
 }
