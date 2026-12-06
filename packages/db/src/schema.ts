@@ -82,6 +82,7 @@ export const paymentsOut = pgTable("payments_out", {
   id: serial("id").primaryKey(),
   agent: text("agent").notNull(),
   sellerUrl: text("seller_url").notNull(),
+  payTo: text("pay_to"),
   amount: money("amount").notNull(),
   asset: text("asset").notNull(),
   txId: text("tx_id"),

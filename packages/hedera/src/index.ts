@@ -5,3 +5,5 @@ export * from "./agent.ts";
 export * from "./mirror/index.ts";
 export * from "./keys/index.ts";
 export * from "./hcs/index.ts";
+export * from "./x402/buyer.ts";
+export * from "./books/index.ts";

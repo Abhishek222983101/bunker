@@ -108,3 +108,9 @@ export const tokenBalance = (acct: S.Account, tokenId: string): bigint =>
 
 let shared: Mirror | undefined;
 export const mirror = () => (shared ??= new Mirror());
+
+/** USD per HBAR from the mirror node's current exchange rate (the network's own fee rate). */
+export async function usdPerHbar(m: Mirror = mirror()): Promise<number> {
+  const r = (await m.raw("/network/exchangerate")) as { current_rate?: { cent_equivalent: number; hbar_equivalent: number } } | null;
+  return r?.current_rate ? r.current_rate.cent_equivalent / r.current_rate.hbar_equivalent / 100 : 0;
+}

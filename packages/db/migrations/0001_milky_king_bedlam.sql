@@ -1,0 +1,1 @@
+ALTER TABLE "payments_out" ADD COLUMN "pay_to" text;

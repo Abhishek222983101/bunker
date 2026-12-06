@@ -151,5 +151,23 @@
     "url": "https://hashscan.io/testnet/schedule/0.0.11757101",
     "note": "P1.6: guard as ScheduleCreate payer executes at once → payer must be outside the vault KeyList",
     "at": "2026-12-06T05:12:50.890Z"
+  },
+  {
+    "name": "x402:first-paid-check",
+    "kind": "tx",
+    "chain": "hedera-testnet",
+    "id": "0.0.7162784@1796534751.163744835",
+    "url": "https://hashscan.io/testnet/transaction/0.0.7162784%401796534751.163744835",
+    "note": "P2.6: demo buyer 0.0.11333306 (ours) paid 0.01 USDC to desk via Blocky402; report 01M94X1T57EZHJEWAJ5463BBYR",
+    "at": "2026-12-06T05:26:26.320Z"
+  },
+  {
+    "name": "hcs:first-report-anchor",
+    "kind": "message",
+    "chain": "hedera-testnet",
+    "id": "0.0.11757068#2",
+    "url": "https://hashscan.io/testnet/topic/0.0.11757068",
+    "note": "Report anchor: sha384 + ML-DSA sig hash + verify URL; ML-DSA and SLH both verify",
+    "at": "2026-12-06T05:26:31.233Z"
   }
 ]

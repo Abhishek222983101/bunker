@@ -30,7 +30,8 @@
     "@bunker/hedera": "workspace:*",
     "@bunker/db": "workspace:*",
     "viem": "2.58.10",
-    "drizzle-orm": "0.45.4"
+    "drizzle-orm": "0.45.4",
+    "ulid": "3.0.1"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1"

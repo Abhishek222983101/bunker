@@ -10,7 +10,9 @@
     "./registry": "./src/registry.ts",
     "./mirror": "./src/mirror/index.ts",
     "./keys": "./src/keys/index.ts",
-    "./hcs": "./src/hcs/index.ts"
+    "./hcs": "./src/hcs/index.ts",
+    "./x402": "./src/x402/buyer.ts",
+    "./books": "./src/books/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
