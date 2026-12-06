@@ -11,7 +11,7 @@ const EDGES = [["observe", "reason"], ["reason", "policy_gate"], ["policy_gate",
 const ROLE: Record<AgentName, string> = {
   desk: "Sells Check, Threat, Notary and Watchlist; books every payment; adapts prices to measured cost",
   watch: "Reads feeds, scores the threat level, publishes it; grades the bazaar; buys data under a budget; monitors the Watchlist",
-  cfo: "Treasury: moves funds only through exits the humans committed in advance (observer graph until lane C's CFO lands)",
+  cfo: "Treasury: reads prices and the HCS threat level, swaps on SaucerSwap under strict rules, logs every decision on HCS, and moves funds only through exits humans committed in advance",
   guard: "Deterministic, no LLM: pauses on a vault release until the owner's phone signs",
 };
 const kvLike = async (db: Db, pat: string, n: number) => (await db.select().from(kv).where(like(kv.key, pat)).orderBy(desc(kv.createdAt)).limit(n)).map((r) => r.value);

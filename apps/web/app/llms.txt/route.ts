@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { DOCS } from "@/lib/docs";
 import { BRAND, PAYMENT, SERVICES, priceLabel, originFrom, refreshLivePrices } from "@/lib/catalog";
 
 export async function GET(req: Request) {
@@ -20,6 +21,11 @@ ${SERVICES.map((s) => `- ${s.title}: GET ${o}${s.path}${s.params.length ? "?" + 
 - Report: GET ${o}/api/r/reports/{report_id} (payload, envelope, verification result, HCS anchor)
 - Public PQ keys: GET ${o}/api/r/keys/{desk|watch|cfo|guard} (current generation and committed successor)
 - Books: GET ${o}/api/data/books (every ledger line with a HashScan link; outside and own revenue kept apart)
+
+## Docs (each page as plain markdown)
+${DOCS.map((d) => `- ${d.title}: ${o}/docs/${d.slug}.md. ${d.blurb}`).join("\n")}
+- Everything in one file: ${o}/llms-full.txt
+- Proof wall (every requirement, with links): ${o}/proofs
 
 ## Machine interfaces
 - MCP (streamable HTTP): ${o}/api/mcp — tools bunker_threat, bunker_check_preview, bunker_pricing, bunker_verify

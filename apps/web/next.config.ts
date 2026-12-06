@@ -36,6 +36,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // /docs/<slug>.md serves each doc as plain markdown for agents.
+  async rewrites() {
+    return [{ source: "/docs/:path*.md", destination: "/docs-md/:path*" }];
+  },
   async headers() {
     return [
       {

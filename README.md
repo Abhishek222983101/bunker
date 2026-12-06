@@ -117,6 +117,35 @@ pnpm tsx scripts/demo/cold-agent.ts check.<parent>
 - The ENS app on Sepolia: `check.<parent>`.
 - The HCS topics on HashScan.
 
+## Repo map (for agents and judges)
+Orient from files, not from a tour. Each folder's `README.md` is its catalog: what is inside, the entry point, the commands.
+
+```text
+bunker/
+├─ AGENTS.md            rules and reading order for coding agents
+├─ apps/
+│  ├─ web/              Next.js 16: site, /docs, x402 routes, read API, MCP, the Bunker Key   (apps/web/README.md)
+│  └─ worker/           always-on agent runtime on Railway
+├─ packages/            core · hedera · ens · bloxchain · agents · db   (packages/README.md)
+├─ scripts/             setup/ demo/ ops/ and proof scripts            (scripts/README.md)
+├─ FEEDBACK.md          partner feedback (Bloxchain requires it at the root)
+└─ docs/                numbered in reading order, each folder has a README catalog
+   ├─ 01-product  02-architecture  03-design  04-build  05-sponsors  06-proofs  07-submission
+   └─ state.json        the current phase (agents read this first)
+```
+
+| You want | Open |
+|---|---|
+| What it is, in one page | [`docs/OVERVIEW.md`](docs/OVERVIEW.md) or `/docs` on the live site |
+| Names, IDs, addresses | [`docs/02-architecture/DESIGN-KERNEL.md`](docs/02-architecture/DESIGN-KERNEL.md) |
+| Every claim with its explorer link | [`docs/06-proofs/PROOFS.md`](docs/06-proofs/PROOFS.md) or `/proofs` |
+| The live system as files | `GET /api/data/{threat,books,fleet,ens,blox,agents,status}`, `/llms.txt`, `/llms-full.txt`, `/openapi.json` |
+| Each doc as plain markdown | `/docs/<slug>.md`, sources in `apps/web/content/docs/` |
+
+**Walk test:** an agent with no memory can orient, act and report status from `AGENTS.md`, `docs/state.json` and the folder READMEs alone.
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
+
 ## Partner integrations
 Proof links fill in as each phase lands. The live list is [docs/06-proofs/PROOFS.md](docs/06-proofs/PROOFS.md); the requirement IDs come from [SPONSOR-MATRIX.md](docs/01-product/SPONSOR-MATRIX.md).
 
@@ -241,19 +270,6 @@ pnpm doctor                 # prints every account, topic, name and vault with i
 6. `blox-fleet`
 7. `hedera-vault`, after pairing the phone
 
-## Repo map
-```
-apps/web            Next.js 16: landing, control room, /docs portal, API routes, Bunker Key PWA at /key
-packages/core       types, PQ envelopes, threat model, grading, policy
-packages/hedera     key manager, HCS, schedules, mirror node, books, x402 seller/buyer, DeFi
-packages/ens        ENSv2 records, EAC, UserRegistry, ERC-8004 + ERC-7930, ENSIP-28 consent
-packages/bloxchain  fleet mint, roles, guard, requests, review, lockdown
-packages/agents     watch, desk, cfo and guard loops; prompts
-crates/pqverify     Rust: an independent ML-DSA/SLH-DSA verifier
-scripts/            setup (owner-run), demo, ops
-docs/               01-product · 02-architecture · 03-design · 04-build · 05-sponsors · 06-proofs · 07-submission
-FEEDBACK.md         partner feedback (Bloxchain requires it at the root)
-```
 Start with [docs/OVERVIEW.md](docs/OVERVIEW.md) for the plain-words tour, or [docs/README.md](docs/README.md) for the map of every document.
 
 ## Build status
