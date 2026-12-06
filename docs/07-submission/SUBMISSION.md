@@ -103,3 +103,12 @@ Short on purpose. Every claim here matches the README and PROOFS.
 | 12 | Why two signature families, and the cost? | ML-DSA-65 (lattices) and SLH-DSA-128s (hashes) fail independently. Sizes are 3,309 B and 7,856 B, so the phone answers with an animated QR of about 11 KB |
 
 Judge-time facts to read from the screen, not from here: live outside revenue and job counts (`/books`), the current threat level (`/threat`), and the drill step states (`/drill`).
+
+## For judges: run the real ceremony
+
+You can run a real post-quantum ceremony on Hedera testnet yourself, in your own sandbox vault (labelled JUDGE SANDBOX; the owner's vault is never touched).
+1. Open https://bunker-delta-two.vercel.app/ceremony, pick **Run it for real**, then **I'm a judge**.
+2. Enter the judge code `<JUDGE_CODE>`.
+3. Phone: open https://bunker-delta-two.vercel.app/key on your phone (works offline) and show the pairing code to the laptop camera. No phone? Press **Use the virtual phone** (simulated key, real chain run).
+4. We create a 2-of-2 vault for you (our guard plus your phone key). Press **Show request**, then on the phone **Scan a request** and hold to approve. The laptop verifies ECDSA, ML-DSA-65 and SLH-DSA, then creates the Hedera schedule (HashScan link).
+5. Press **Fire as a drill**: the guard signs and the schedule executes (HashScan link). You never choose the amount (0.1 HBAR) or the destination (your phone's own exit account). Limits: 12 sandboxes in total, one per session.

@@ -11,6 +11,7 @@ import { Explainer } from "@/components/ceremony/Explainer";
 import { CornerPanel, HASH } from "@/components/ceremony/Frame";
 import { PhoneMock, type Guide } from "@/components/ceremony/PhoneMock";
 import { VirtualPhone } from "@/components/ceremony/VirtualPhone";
+import { JudgeFlow } from "@/components/ceremony/JudgeFlow";
 import { WatchIt } from "@/components/ceremony/WatchIt";
 import "@/components/ceremony/ceremony-ui.css";
 
@@ -55,6 +56,7 @@ export default function Ceremony() {
   const [copied, setCopied] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
   const [path, setPath] = useState<"watch" | "try" | "real">("watch");
+  const [role, setRole] = useState<"judge" | "owner">("judge");
 
   const qrRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -232,7 +234,7 @@ export default function Ceremony() {
   const paths: Array<["watch" | "try" | "real", string, string, string, string, React.ReactNode]> = [
     ["watch", "A", "Watch it", "The real run, from the owner's own phone, in under a minute. No setup.", "Nothing to install", <Clapperboard key="i" size={18} aria-hidden />],
     ["try", "B", "Try it without a phone", "A virtual phone in this tab approves a request. The laptop verifies all three signatures.", "Simulation", <FlaskConical key="i" size={18} aria-hidden />],
-    ["real", "C", "Run it for real", "Owner only. Needs the operator token and the paired phone. Touches Hedera testnet.", "Owner", <KeyRound key="i" size={18} aria-hidden />],
+    ["real", "C", "Run it for real", "Judges get their own sandbox vault on Hedera testnet with the judge code. The owner uses the operator token.", "Judge or owner", <KeyRound key="i" size={18} aria-hidden />],
   ];
 
   return (
@@ -269,6 +271,12 @@ export default function Ceremony() {
         {path === "try" && <VirtualPhone />}
 
         {path === "real" && (
+        <div className="cx-modes" role="group" aria-label="Who is running this" style={{ marginTop: 24 }}>
+          <button className="cx-mode" aria-pressed={role === "judge"} onClick={() => setRole("judge")} data-testid="role-judge"><span className="t">I&apos;m a judge</span><span className="d">Enter the judge code and run a real ceremony in your own sandbox vault. Judges: the code is in our ETHGlobal submission.</span></button>
+          <button className="cx-mode" aria-pressed={role === "owner"} onClick={() => setRole("owner")} data-testid="role-owner"><span className="t">Owner</span><span className="d">Operator token. Controls the real vault with the owner&apos;s paired phone.</span></button>
+        </div>)}
+        {path === "real" && role === "judge" && <JudgeFlow />}
+        {path === "real" && role === "owner" && (
         <CornerPanel className="cx-realwrap" style={{ marginTop: 24, padding: 22 }} dots={false}>
           <p className="cx-eyebrow">Run it for real</p>
           <h2 className="cx-h" style={{ marginTop: 8 }}>What do you want the phone to approve?</h2>

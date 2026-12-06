@@ -12,7 +12,9 @@ export type Books = {
 };
 
 export type Kind = "outside" | "ours" | "supplier" | "infra";
-export type NodeDef = { id: string; label: string; sub: string; kind: Kind; x: number; z: number };
+/** group: which column / block the node sits in. order: row index inside the group. */
+export type Group = "outside" | "owner" | "bunker" | "pay" | "reserve";
+export type NodeDef = { id: string; label: string; sub: string; kind: Kind; group: Group; order: number };
 export type EvKind = "revenue" | "cost" | "swap" | "vault" | "internal" | "ours";
 export type Ev = { key: string; from: string; to: string; kind: EvKind; ts: number; usd: number | null; text: string; category: string; link: string; fromLabel: string; toLabel: string };
 
@@ -29,21 +31,19 @@ export function buildNodes(b: Books | undefined): NodeDef[] {
   for (const a of [ACC.koyuri, ACC.alienx]) if (!outside.includes(a)) outside.push(a);
   // known teams first so the story reads top to bottom
   outside.sort((a, c) => Number(c in KNOWN) - Number(a in KNOWN));
-  const n = outside.length;
-  const nodes: NodeDef[] = outside.map((a, i) => ({
-    id: a, label: KNOWN[a] ?? "Outside agent", sub: a, kind: "outside" as const, x: -0.86 + (i % 2) * 0.1, z: n === 1 ? 0.5 : 0.1 + (0.78 * i) / (n - 1),
-  }));
+  const nodes: NodeDef[] = outside.map((a, i) => ({ id: a, label: KNOWN[a] ?? "Outside agent", sub: a, kind: "outside" as const, group: "outside" as const, order: i }));
   nodes.push(
-    { id: "owner", label: "Owner test buyer", sub: "ours, not revenue", kind: "ours", x: -0.5, z: 0.98 },
-    { id: "desk", label: "desk", sub: "sells checks", kind: "ours", x: -0.2, z: 0.6 },
-    { id: "watch", label: "watch", sub: "reads threats", kind: "ours", x: -0.2, z: 0.2 },
-    { id: "cfo", label: "cfo", sub: "decides, swaps", kind: "ours", x: 0.24, z: 0.62 },
-    { id: "guard", label: "guard", sub: "locks, rotates", kind: "ours", x: 0.24, z: 0.2 },
-    { id: ACC.rhizo, label: "Rhizo", sub: "inference", kind: "supplier", x: 0.9, z: 0.3 },
-    { id: ACC.scout, label: "Scoutbook", sub: "data feed", kind: "supplier", x: 0.9, z: 0.58 },
-    { id: ACC.whbar, label: "SaucerSwap", sub: "WHBAR swap", kind: "infra", x: 0.62, z: 0.92 },
-    { id: ACC.vault, label: "Hedera vault", sub: "2 of 2 keys", kind: "infra", x: 0.56, z: 0.03 },
-    { id: "sealed", label: "Sealed exits", sub: "never signed", kind: "infra", x: 0.86, z: 0.04 },
+    { id: "owner", label: "Our test buyer", sub: "ours · not revenue", kind: "ours", group: "owner", order: 0 },
+    // order inside Bunker is chosen so the three paid edges to Rhizo and the swap edge never cross
+    { id: "watch", label: "watch", sub: "reads threats", kind: "ours", group: "bunker", order: 0 },
+    { id: "desk", label: "desk", sub: "sells checks", kind: "ours", group: "bunker", order: 1 },
+    { id: "cfo", label: "cfo", sub: "decides, swaps", kind: "ours", group: "bunker", order: 2 },
+    { id: "guard", label: "guard", sub: "locks, rotates", kind: "ours", group: "bunker", order: 3 },
+    { id: ACC.scout, label: "Scoutbook", sub: "data feed", kind: "supplier", group: "pay", order: 0 },
+    { id: ACC.rhizo, label: "Rhizo", sub: "inference", kind: "supplier", group: "pay", order: 1 },
+    { id: ACC.whbar, label: "SaucerSwap", sub: "WHBAR swaps", kind: "supplier", group: "pay", order: 2 },
+    { id: ACC.vault, label: "Hedera vault", sub: "2 of 2 keys", kind: "infra", group: "reserve", order: 0 },
+    { id: "sealed", label: "Sealed exits", sub: "never signed", kind: "infra", group: "reserve", order: 1 },
   );
   return nodes;
 }
@@ -85,5 +85,15 @@ export function buildEvents(b: Books | undefined, nodes: NodeDef[]): Ev[] {
   return out.sort((a, c) => a.ts - c.ts);
 }
 
-export const KIND_COLOR: Record<EvKind, string> = { revenue: "#3ddc97", cost: "#f2b441", swap: "#7aa2ff", vault: "#c4a1ff", internal: "#9aa0b4", ours: "#6f86ff" };
+// Three colours only: green = outside pays us, blue = ours, amber = we pay.
+export const KIND_COLOR: Record<EvKind, string> = { revenue: "#3ddc97", cost: "#f2b441", swap: "#f2b441", vault: "#aab0c4", internal: "#6f86ff", ours: "#6f86ff" };
 export const NODE_COLOR: Record<Kind, string> = { outside: "#3ddc97", ours: "#6f86ff", supplier: "#f2b441", infra: "#aab0c4" };
+/** Short badge for the log: revenue / inference / data / swap / internal (+ ours, reserve). */
+export function badgeOf(e: Ev): { label: string; color: string } {
+  if (e.kind === "revenue") return { label: "revenue", color: KIND_COLOR.revenue };
+  if (e.kind === "ours") return { label: "ours", color: KIND_COLOR.ours };
+  if (e.kind === "swap") return { label: "swap", color: KIND_COLOR.swap };
+  if (e.kind === "vault") return { label: "reserve", color: KIND_COLOR.vault };
+  if (e.kind === "cost") return e.category === "cost.data" ? { label: "data", color: KIND_COLOR.cost } : { label: "inference", color: KIND_COLOR.cost };
+  return { label: "internal", color: KIND_COLOR.internal };
+}

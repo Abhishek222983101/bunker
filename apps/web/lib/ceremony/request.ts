@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { ulid } from "ulid";
 import { ceremonies, db as makeDb, type Db } from "@bunker/db";
 import { asAgent } from "@bunker/hedera";
-import { loadCtx, type Profile } from "./profile";
+import { loadCtx, type Ctx, type Profile } from "./profile";
 import { toHex } from "@bunker/core";
 import { buildTransferSchedule, type AcctRef } from "../../../../packages/hedera/src/schedule/index.ts";
 import { encodeRequest, requestHashOf, type CeremonyRequest, type RequestKind } from "./payload";
@@ -20,12 +20,14 @@ export type NewRequest = {
   profile?: Profile;
   /** agent thread to resume after a verified submit (PE.5) */
   threadId?: string;
+  /** Judge sandbox (lane J): an explicit vault/pairing context instead of the owner's; rows and the summary are labelled JUDGE SANDBOX. */
+  judge?: { session: string; ctx: Ctx };
 };
 
 export type CreatedRequest = { id: string; qr: string; request: CeremonyRequest; bytes: number };
 
 export async function createRequest(spec: NewRequest, database: Db = makeDb()): Promise<CreatedRequest> {
-  const ctx = await loadCtx(database, spec.profile ?? "real");
+  const ctx = spec.judge?.ctx ?? await loadCtx(database, spec.profile ?? "real");
   const vault = ctx.vault;
   const desk = await asAgent("desk", database);
   try {
@@ -47,12 +49,12 @@ export async function createRequest(spec: NewRequest, database: Db = makeDb()): 
     const base = { v: 1 as const, id, kind: spec.kind, chain: "hedera-testnet" as const, body_hex: toHex(frozen.bytes), exp: frozen.validUntil.getTime() };
     const request: CeremonyRequest = {
       ...base,
-      summary: `Move ${formatHbar(amount)} HBAR from vault ${vault} to ${toLabel} (${memo})`.slice(0, 160),
+      summary: `${spec.judge ? "JUDGE SANDBOX: " : ""}Move ${formatHbar(amount)} HBAR from vault ${vault} to ${toLabel} (${memo})`.slice(0, 160),
       request_hash: requestHashOf(base),
     };
     const qr = encodeRequest(request);
     await database.insert(ceremonies).values({
-      id, kind: spec.kind, request: { ...request, memo, vault, toLabel, amount: amount.toString(), drill: spec.drill ?? undefined, profile: ctx.label, threadId: spec.threadId },
+      id, kind: spec.kind, request: { ...request, memo, vault, toLabel, amount: amount.toString(), drill: spec.drill ?? undefined, profile: ctx.label, threadId: spec.threadId, ...(spec.judge ? { judge: true, judgeSession: spec.judge.session } : {}) },
       requestHash: request.request_hash, status: "shown", expiresAt: frozen.validUntil,
     });
     return { id, qr, request, bytes: qr.length };

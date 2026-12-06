@@ -202,3 +202,7 @@ main#main { animation: fade-up 300ms var(--ease) both; }
 .reveal-pre { opacity: 0; transform: translateY(14px); }
 .reveal-in { opacity: 1; transform: none; transition: opacity 420ms var(--ease), transform 420ms var(--ease); }
 @media (prefers-reduced-motion: reduce) { .reveal-pre { opacity: 1; transform: none; } .coin-run, .scan-y { animation: none; } }
+
+/* While the judge tour bar is showing, keep the end of every page clear of it. */
+html[data-tour] body { padding-bottom: 112px; }
+@media (min-width: 768px) { html[data-tour] body { padding-bottom: 96px; } }

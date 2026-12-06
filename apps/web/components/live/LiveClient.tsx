@@ -2,14 +2,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink, RotateCcw, X } from "lucide-react";
 import { CornerFrame } from "@/components/ui/CornerFrame";
 import { CodeBlock, DataTag, ErrorState, Skeleton } from "@/components/kit";
 import { useLive } from "@/lib/ui/live";
 import { cn } from "@/lib/utils";
 import { STEP_DONE } from "@/components/guide/tour";
 import { EconomyMap } from "./EconomyMap";
-import { KIND_COLOR, NODE_COLOR, buildEvents, buildNodes, type Books, type Ev } from "./economy";
+import { NODE_COLOR, badgeOf, buildEvents, buildNodes, type Books, type Ev } from "./economy";
 
 const SITE = "https://bunker-delta-two.vercel.app";
 const CURL = `# 1. Ask for the threat level with no payment
@@ -31,7 +31,13 @@ payment-required: eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOi...   (base64 JSON)
     "amount": "1000",               // 0.001 USDC
     "payTo": "0.0.11757048" }] }    // our desk`;
 
-const KIND_LABEL: Record<Ev["kind"], string> = { revenue: "revenue in", cost: "paid out", swap: "swap", vault: "to vault", internal: "internal", ours: "ours (not revenue)" };
+type Filter = "all" | "revenue" | "costs" | "swaps";
+const FILTERS: { id: Filter; label: string; test: (e: Ev) => boolean }[] = [
+  { id: "all", label: "All", test: () => true },
+  { id: "revenue", label: "Revenue", test: (e) => e.kind === "revenue" },
+  { id: "costs", label: "Costs", test: (e) => e.kind === "cost" },
+  { id: "swaps", label: "Swaps", test: (e) => e.kind === "swap" || e.kind === "vault" },
+];
 const time = (ms: number) => new Date(ms).toLocaleTimeString("en-GB", { hour12: false });
 
 export function LiveClient() {
@@ -43,6 +49,9 @@ export function LiveClient() {
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const [replay, setReplay] = useState<{ key: string; n: number } | null>(null);
   const [network, setNetwork] = useState(false);
+  const [focus, setFocus] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
+  const mapRef = useRef<HTMLDivElement>(null);
   const clear = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
     const q = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -63,7 +72,15 @@ export function LiveClient() {
   const suppliers = useMemo(() => new Set(events.filter((e) => e.kind === "cost").map((e) => e.to)).size, [events]);
   const paidOut = useMemo(() => events.filter((e) => e.kind === "cost").reduce((n, e) => n + (e.usd ?? 0), 0), [events]);
   const outsideBuyers = useMemo(() => new Set(events.filter((e) => e.kind === "revenue").map((e) => e.from)).size, [events]);
-  const log = useMemo(() => [...events].reverse().slice(0, 60), [events]);
+  const log = useMemo(() => {
+    const test = FILTERS.find((f) => f.id === filter)!.test;
+    return [...events].reverse().filter((e) => test(e) && (!focus || e.from === focus || e.to === focus)).slice(0, 80);
+  }, [events, filter, focus]);
+  const focusLabel = useMemo(() => nodes.find((n) => n.id === focus)?.label ?? null, [nodes, focus]);
+  const replayNow = (key: string) => {
+    setReplay((r) => ({ key, n: (r?.n ?? 0) + 1 }));
+    mapRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+  };
   const networkLines = useMemo(() => (network ? (data?.lines ?? []).filter((l) => l.category === "cost.network").slice(0, 20) : []), [network, data]);
 
   return (
@@ -76,56 +93,75 @@ export function LiveClient() {
       </div>
 
       <div className="space-y-5">
+        <div ref={mapRef} className="scroll-mt-24">
         <CornerFrame tone="dark" label="agent economy · hedera testnet" className="min-w-0 rounded-sm">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-b border-white/10 px-4 py-3 pr-4 text-[12px] text-white/70 md:pr-80">
-            <Key color={NODE_COLOR.outside} label="Outside agent" />
-            <Key color={NODE_COLOR.ours} label="Ours" />
-            <Key color={NODE_COLOR.supplier} label="Supplier" />
-            <Key color={NODE_COLOR.infra} label="Chain" />
-            <span className="text-white/30">|</span>
-            <Key color={KIND_COLOR.revenue} label="coin in" round />
-            <Key color={KIND_COLOR.cost} label="coin out" round />
-            <Key color={KIND_COLOR.swap} label="swap" round />
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-b border-white/10 px-4 py-3 pt-9 text-[12.5px] text-white/75">
+            <Key color={NODE_COLOR.outside} label="Green: outside pays us" />
+            <Key color={NODE_COLOR.ours} label="Blue: ours" />
+            <Key color={NODE_COLOR.supplier} label="Amber: we pay" />
+            <span className="text-white/50 sm:ml-auto">Tap a box to filter the log to it.</span>
           </div>
-          <div className="overflow-x-auto px-1 py-2">
-            {!data && !error ? <Skeleton className="m-3 h-[420px] bg-white/10" /> : <EconomyMap nodes={nodes} events={events} onFly={onFly} replayKey={replay} reduced={reduced} />}
+          <div className="px-3 py-4 md:px-5">
+            {!data && !error ? <Skeleton className="h-[420px] bg-white/10" /> : <EconomyMap nodes={nodes} events={events} onFly={onFly} replayKey={replay} reduced={reduced} focus={focus} onFocus={setFocus} />}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-4 py-2.5 font-mono text-[11.5px] text-white/55">
-            <span>Replays the last 40 real payments, then flies each new one when it lands. Idle coins are replays.</span>
+            <span>Replays recent real payments, then flies each new one when it lands.</span>
             <span className="inline-flex items-center gap-1.5"><span className={cn("size-1.5 rounded-full", stale ? "bg-[#f2b441]" : "pulse-dot bg-[#3ddc97]")} />{stale ? "stale" : "polling every 10 s"}</span>
           </div>
         </CornerFrame>
+        </div>
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <CornerFrame label="payments" className="min-w-0 rounded-sm border border-hairline">
-          <div className="flex items-center justify-between border-b border-hairline px-4 py-3 pt-9">
-            <p className="text-[14px] font-medium">Live log</p>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[12px] text-muted-foreground"><input type="checkbox" checked={network} onChange={(e) => setNetwork(e.target.checked)} /> network fees</label>
+          <div className="space-y-3 border-b border-hairline px-4 pb-3 pt-9">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[16px] font-medium">Live log</p>
+              <button type="button" role="switch" aria-checked={network} onClick={() => setNetwork((v) => !v)} className="inline-flex min-h-10 items-center gap-2.5 rounded-sm px-1 text-[13px] text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal">
+                <span className={cn("relative inline-block h-6 w-11 rounded-full transition-colors", network ? "bg-good" : "bg-hairline-strong")}><span className={cn("absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform", network && "translate-x-5")} /></span>
+                Network fees
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter payments">
+              {FILTERS.map((f) => (
+                <button key={f.id} type="button" aria-pressed={filter === f.id && (f.id !== "all" || !focus)} onClick={() => { setFilter(f.id); if (f.id === "all") setFocus(null); }}
+                  className={cn("min-h-10 rounded-full border px-4 text-[13.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal", filter === f.id && (f.id !== "all" || !focus) ? "border-ink bg-ink text-white" : "border-hairline-strong text-ink hover:bg-surface-2")}>{f.label}</button>
+              ))}
+              {focus && (
+                <button type="button" onClick={() => setFocus(null)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-signal px-3.5 text-[13.5px] text-signal hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal">
+                  Only {focusLabel ?? "node"} <X className="size-3.5" aria-hidden /><span className="sr-only">clear filter</span>
+                </button>
+              )}
+            </div>
           </div>
-          <ul className="max-h-[560px] divide-y divide-hairline overflow-y-auto" aria-live="off">
+          <ul className="max-h-[640px] divide-y divide-hairline overflow-y-auto" aria-live="off">
             {!data && <li className="p-4"><Skeleton className="h-40" /></li>}
             {networkLines.map((l) => (
-              <li key={l.tx + l.amount}><a href={l.link} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-2 px-4 py-2 font-mono text-[11.5px] text-muted-foreground hover:bg-surface-2"><span>{time(Number(l.ts) * 1000)} · {l.agent ?? "?"} fee</span><span>{(Number(l.amount) / 1e8).toFixed(4)} HBAR</span></a></li>
-            ))}
-            {log.map((e) => (
-              <li key={e.key} className={cn("group transition-colors", active === e.key ? "bg-brand-soft" : "hover:bg-surface-2")}>
-                <div className="flex items-start gap-3 px-4 py-2.5">
-                  <span className="mt-1.5 size-2 shrink-0 rounded-full" style={{ background: KIND_COLOR[e.kind] }} aria-hidden />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px]"><span className="font-medium">{e.fromLabel}</span> <ArrowRight className="mx-0.5 inline size-3 text-muted-foreground" aria-hidden /> <span className="font-medium">{e.toLabel}</span>{fresh.has(e.key) && <span className="ml-2 rounded-sm bg-good px-1 font-mono text-[10px] text-white">NEW</span>}</p>
-                    <p className="font-mono text-[11.5px] text-muted-foreground">{time(e.ts)} · {KIND_LABEL[e.kind]} · {e.category}</p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="tabular text-[13px] font-medium">{e.text}</p>
-                    <span className="flex items-center justify-end gap-2 text-[11.5px]">
-                      <button type="button" onClick={() => setReplay({ key: e.key, n: (replay?.n ?? 0) + 1 })} className="text-muted-foreground hover:text-ink">replay</button>
-                      <a href={e.link} target="_blank" rel="noreferrer" onClick={() => window.dispatchEvent(new CustomEvent(STEP_DONE))} className="inline-flex items-center gap-0.5 text-signal hover:underline">HashScan<ExternalLink className="size-3" aria-hidden /></a>
-                    </span>
-                  </div>
-                </div>
+              <li key={l.tx + l.amount} className="relative min-h-14 hover:bg-surface-2 focus-within:bg-surface-2">
+                <a href={l.link} target="_blank" rel="noreferrer" aria-label={`Open network fee on HashScan`} className="absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-signal" />
+                <div className="pointer-events-none relative flex min-h-14 items-center justify-between gap-3 px-4 py-2 text-[13px] text-muted-foreground"><span><span className="mr-2 rounded-sm border border-hairline px-1.5 py-0.5 font-mono text-[11px]">fee</span>{l.agent ?? "?"} · {time(Number(l.ts) * 1000)}</span><span className="tabular">{(Number(l.amount) / 1e8).toFixed(4)} HBAR</span></div>
               </li>
             ))}
-            {data && !log.length && <li className="p-4 text-[13px] text-muted-foreground">No payments yet.</li>}
+            {log.map((e) => {
+              const bd = badgeOf(e);
+              return (
+                <li key={e.key} className={cn("relative min-h-16 transition-colors focus-within:bg-surface-2", active === e.key ? "bg-brand-soft" : "hover:bg-surface-2")}>
+                  <a href={e.link} target="_blank" rel="noreferrer" aria-label={`${bd.label}: ${e.fromLabel} to ${e.toLabel}, ${e.text}. Open on HashScan`} onClick={() => window.dispatchEvent(new CustomEvent(STEP_DONE))} className="absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-signal" />
+                  <div className="pointer-events-none relative flex min-h-16 items-center gap-3 px-4 py-2.5">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[14.5px]"><span className="font-medium">{e.fromLabel}</span> <ArrowRight className="mx-0.5 inline size-3.5 text-muted-foreground" aria-hidden /> <span className="font-medium">{e.toLabel}</span>{fresh.has(e.key) && <span className="ml-2 rounded-sm bg-good px-1 font-mono text-[10px] text-white">NEW</span>}</p>
+                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-muted-foreground">
+                        <span className="rounded-full border px-2 py-px text-[11.5px] font-medium text-ink" style={{ borderColor: bd.color, background: `${bd.color}22` }}>{bd.label}</span>
+                        <span className="tabular font-medium text-ink">{e.text}</span>
+                        <span className="font-mono text-[11.5px]">{time(e.ts)}</span>
+                        <span className="inline-flex items-center gap-0.5 text-signal">HashScan<ExternalLink className="size-3" aria-hidden /></span>
+                      </p>
+                    </div>
+                    <button type="button" onClick={() => replayNow(e.key)} aria-label={`Replay ${e.fromLabel} to ${e.toLabel} on the map`} className="pointer-events-auto relative z-10 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm border border-hairline-strong bg-surface px-3 text-[13.5px] font-medium text-ink hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"><RotateCcw className="size-4" aria-hidden />Replay</button>
+                  </div>
+                </li>
+              );
+            })}
+            {data && !log.length && <li className="p-4 text-[13.5px] text-muted-foreground">No payments match this filter. <button type="button" className="text-signal underline" onClick={() => { setFilter("all"); setFocus(null); }}>Show all</button></li>}
           </ul>
         </CornerFrame>
       {error && !data && <ErrorState what="the books" onRetry={() => refresh()} />}

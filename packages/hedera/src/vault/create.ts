@@ -7,13 +7,13 @@ import { USDC } from "../constants.ts";
 export type Funder = { client: Client; accountId: string };
 
 /** vault = KeyList([guardPub, phonePub], threshold 2). Token associations are automatic (-1), so no vault signature is needed. */
-export async function createVault(funder: Funder, guardPub: PublicKey, phonePubCompressed: string, hbar: bigint): Promise<{ vaultId: string; txId: string }> {
+export async function createVault(funder: Funder, guardPub: PublicKey, phonePubCompressed: string, hbar: bigint, memo = "bunker:vault"): Promise<{ vaultId: string; txId: string }> {
   const phonePub = PublicKey.fromBytesECDSA(Buffer.from(phonePubCompressed, "hex"));
   const resp = await new AccountCreateTransaction()
     .setKeyWithoutAlias(new KeyList([guardPub, phonePub], 2))
     .setInitialBalance(Hbar.fromTinybars(hbar.toString()))
     .setMaxAutomaticTokenAssociations(-1)
-    .setAccountMemo("bunker:vault")
+    .setAccountMemo(memo)
     .execute(funder.client);
   const receipt = await resp.getReceipt(funder.client);
   return { vaultId: receipt.accountId!.toString(), txId: resp.transactionId.toString() };

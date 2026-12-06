@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { ceremonies, schedules, db as makeDb, type Db } from "@bunker/db";
 import { asAgent, hashscan, readRegistry, publishEnvelope } from "@bunker/hedera";
 import { loadCtx } from "./profile";
+import { loadJudgePairing } from "./judge";
 import { broadcastReview, recoverEvm } from "./blox";
 import { fromHex, toHex } from "@bunker/core";
 import { submitPhoneSigned, waitForSchedule } from "../../../../packages/hedera/src/schedule/index.ts";
@@ -32,7 +33,7 @@ export async function submitResponse(id: string, frame: Uint8Array, database: Db
   const [row] = await database.select().from(ceremonies).where(eq(ceremonies.id, id));
   if (!row) return { ok: false, status: "unknown", error: "unknown ceremony" };
   if (row.status !== "shown" && row.status !== "requested") return { ok: false, status: "done", error: `ceremony is already ${row.status}` };
-  const req = row.request as CeremonyRequest & { memo: string; vault: string; amount: string; toLabel: string; drill?: boolean; profile?: "real" | "test" };
+  const req = row.request as CeremonyRequest & { memo: string; vault: string; amount: string; toLabel: string; drill?: boolean; profile?: "real" | "test"; judge?: boolean; judgeSession?: string };
   if (Date.now() > req.exp) {
     await database.update(ceremonies).set({ status: "expired" }).where(eq(ceremonies.id, id));
     return { ok: false, status: "expired", error: "The transaction window passed. Request a new one." };
@@ -43,7 +44,7 @@ export async function submitResponse(id: string, frame: Uint8Array, database: Db
     await database.update(ceremonies).set({ status: "denied" }).where(eq(ceremonies.id, id));
     return { ok: false, status: "denied", error: "The phone denied this request." };
   }
-  const pairing = (await loadCtx(database, req.profile ?? "real")).pairing;
+  const pairing = req.judge && req.judgeSession ? await loadJudgePairing(req.judgeSession, database) : (await loadCtx(database, req.profile ?? "real")).pairing;
   if (req.kind === "blox.review") {
     const digest = fromHex(req.body_hex);
     const want = (pairing.evm_reviewer ?? "").toLowerCase();
@@ -77,7 +78,7 @@ export async function submitResponse(id: string, frame: Uint8Array, database: Db
     const sched = await waitForSchedule(sub.scheduleId, () => true, 30_000).catch(() => null);
     await database.insert(schedules).values({
       scheduleId: sub.scheduleId, purpose: req.kind === "proposal" ? "proposal" : "exit", memo: req.memo,
-      inner: { from: view.simple?.from, to: req.toLabel, toAlias: view.simple?.to, tinybar: view.simple?.tinybar.toString(), drill: req.drill },
+      inner: { from: view.simple?.from, to: req.toLabel, toAlias: view.simple?.to, tinybar: view.simple?.tinybar.toString(), drill: req.drill, ...(req.judge ? { judge: true, label: "JUDGE SANDBOX" } : {}) },
       status: "pending", createdTx: sub.txId,
     }).onConflictDoNothing();
     // Anchor the ceremony on HCS (guard posts to the `ceremony` topic).
@@ -88,7 +89,7 @@ export async function submitResponse(id: string, frame: Uint8Array, database: Db
       if (topic && verified.envelope) {
         const guard = await asAgent("guard", database);
         try {
-          hcs = await publishEnvelope(guard.client, topic, verified.envelope, { x: { sched: sub.scheduleId, kind: req.kind, req: row.requestHash.slice(0, 16) } });
+          hcs = await publishEnvelope(guard.client, topic, verified.envelope, { x: { sched: sub.scheduleId, kind: req.kind, req: row.requestHash.slice(0, 16), ...(req.judge ? { judge: true, label: "JUDGE SANDBOX" } : {}) } });
         } finally { guard.client.close(); }
       }
     } catch { /* anchoring is best effort; the schedule is already on chain */ }
@@ -97,7 +98,7 @@ export async function submitResponse(id: string, frame: Uint8Array, database: Db
       status: "onchain",
       phoneSig: { secp256k1: toHex(resp.secpSig), pub: pairing.secp256k1_pub, sizes: verified.sizes },
       attestation: verified.envelope ?? null,
-      chainRefs: { scheduleId: sub.scheduleId, txId: sub.txId, hcs, links },
+      chainRefs: { scheduleId: sub.scheduleId, txId: sub.txId, hcs, links, ...(req.judge ? { judge: true } : {}) },
     }).where(eq(ceremonies.id, id));
     await resumeAsker(row, { status: "onchain", kind: req.kind, scheduleId: sub.scheduleId, tx: sub.txId });
     return { ok: true, status: "onchain", scheduleId: sub.scheduleId, txId: sub.txId, links, signatures: sched?.signatures ?? 0, pending: !sched?.executed, verified: strip(verified) };

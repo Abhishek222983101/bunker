@@ -78,3 +78,18 @@ Owner steps for the real-phone cancel on camera (drill attacker's withdrawal, RE
 - `/ceremony`: animated explainer (laptop, offline phone, three signatures, animated QR, verify, Hedera schedule 1 of 2, guard at L3, vault to sealed-1), proof strip (schedule 0.0.11759370, HCS message 8), three path cards: Watch it (`public/ceremony/recording.mp4` if present, else looping replay of the real run), Try it without a phone (`components/ceremony/VirtualPhone.tsx`, SIMULATION, throwaway keys, same sign/verify code, never submits), Run it for real (existing logic, mode cards, phone mock, "How the laptop reads the phone": camera, scrcpy 4-step, paste). A captured pairing code now shows an amber hint instead of the red mismatch. Emits `bunker:step-done`.
 - `/key`: home is one huge "Scan a request" button with "Paired with this laptop"; "Show pairing code" moved under "Settings / pair again". SW cache is `bunker-key-v3`.
 - `/drill`: DRILL banner, animated architecture diagram driven by `/api/data/drill`, "Replay last drill".
+
+## Judge mode (6 Dec, lane J)
+
+Judges run a REAL ceremony without the operator token. `/ceremony` > "Run it for real" now asks "I'm a judge" or "Owner" (owner flow unchanged).
+
+Flow (UI `components/ceremony/JudgeFlow.tsx`, routes `app/api/ceremony/judge/{session,pair,sandbox,request,submit,fire}`, logic `lib/ceremony/judge.ts`):
+1. Enter the judge code (`JUDGE_CODE`, same constant-time check as the judge call-me).
+2. Phone: the judge opens `/key` on their own phone and the laptop captures the pairing code (camera / scrcpy / paste), or uses the in-browser virtual phone (SIMULATION-KEY, throwaway seed in sessionStorage; real signing code, real chain run). Pairing is stored at kv `judge.pairing.<session>`, never `pairing`.
+3. Sandbox: new Hedera testnet account, key = 2-of-2 KeyList [guard, judge phone secp256k1], memo `bunker:JUDGE SANDBOX vault`, 0.5 HBAR from cfo (the funder the setup scripts use; the owner key is never on the server). The exit destination is the judge phone's own sealed-1 hollow account (0.1 HBAR to open it), so it is clearly not the owner's exit. Row: kv `judge.sandbox.<session>`.
+4. Request: `createRequest` with a judge context (same payload builder, `exit.commit`, 0.1 HBAR fixed, memo `JUDGE-SANDBOX EXIT`, summary prefixed `JUDGE SANDBOX:`). Phone signs ECDSA + ML-DSA-65 + SLH-DSA; `submitResponse` (same verify + submit code) loads the judge pairing, writes `judge: true` in the ceremony and schedule rows and posts the HCS record with `x.judge = true`.
+5. Fire as a drill: guard ScheduleSign on that session's own schedule only (`fireExit`), schedule row marked `drill: true, judge: true`, second HCS record `kind exit.fired`, `d: true`, `x.judge`.
+
+Limits (in code, `lib/ceremony/judge.ts` + `lib/server/judge-gate.ts`): JUDGE_CODE on every call (Bearer or `x-judge-code`; session id in `x-judge-session`); never logged; fail closed when unset; 1 sandbox per session; MAX_SANDBOXES = 12 in total (counted from kv rows); per-IP rate limit per bucket (sandbox 10/h, request/submit 30/h, fire 20/h, others 200/h); amount, destination and memo fixed server-side; 3-minute request window; a submit is refused unless the ceremony belongs to the caller's session. Owner routes and `ceremony.test.ts` are untouched. `createVault` got an optional `memo` parameter.
+
+Proof links: see the run record below (filled after the end-to-end run).
